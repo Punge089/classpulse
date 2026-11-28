@@ -409,3 +409,7 @@ A/Punge089 used Codex GPT-6.2 Sol to implement the section storage, owner config
 A/Punge089 used Codex GPT-6.2 Sol to add the executable migration and owner UI tests requested by B in exact-head PR review. A ran both focused suites and built both applications before requesting re-review.
 
 A/Punge089 used Codex GPT-6.2 Sol to reproduce the owner-summary scale failure, retain the failing API test, and change how selection rows are loaded within the existing transaction. A reran the unchanged test after the correction.
+
+## D2 verification gap closure (#153) — Student A, 29 November 2026
+
+A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to audit the D2 review PDF, then close the gaps it found. Claude wrote the F-08 TEST-183/185/187/189/190/192/196/197/198 and F-10 TEST-207/209 verification cases, plus the TEST-191 migration rehearsal. It ran them on disposable PostgreSQL against the unchanged implementation and recorded the results in `evidence/sprint-2/F-08/d2-verification-153.md`. No application source, schema or deployment changed. A asked for and submits the work. B/book6349 is the independent reviewer of the exact head. Claude does not approve or merge.

@@ -277,3 +277,142 @@ test("TEST-213 preserves the owner aggregate at 500 responses and 20 questions",
     type: "MULTI_CHOICE", multiChoice: { answeredCount: 500, options: [{ count: 500 }, { count: 250 }] }
   });
 }, 30_000);
+
+// D2 verification additions (#153). They check already reviewed F-10 behavior on the unchanged implementation.
+
+/** Wait until `count` sessions of this test database are blocked on a lock. */
+async function waitForLockWaiters(count: number): Promise<void> {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const [row] = await prisma.$queryRaw<{ waiting: number }[]>`
+      SELECT count(*)::int AS waiting FROM pg_stat_activity
+      WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+    if (row.waiting >= count) return;
+    await new Promise(resolve => setTimeout(resolve, 15));
+  }
+  throw new Error(`Expected ${count} blocked sessions`);
+}
+
+/** Hold one enrollment row lock in a separate transaction until `release()` is called. */
+async function holdEnrollmentLock(courseId: number, userId: number) {
+  let acquired!: () => void;
+  let release!: () => void;
+  const locked = new Promise<void>(resolve => { acquired = resolve; });
+  const released = new Promise<void>(resolve => { release = resolve; });
+  const holder = prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT "userId" FROM "Enrollment" WHERE "courseId" = ${courseId} AND "userId" = ${userId} FOR UPDATE`;
+    acquired();
+    await released;
+  }, { timeout: 10_000 });
+  await Promise.race([locked, holder]);
+  return { release, holder };
+}
+
+async function alphaOnlySurvey() {
+  const courseId = fixture.cpe334.id;
+  const [alpha, beta] = await Promise.all([
+    prisma.courseSection.create({ data: { courseId, code: "A", label: "Alpha" } }),
+    prisma.courseSection.create({ data: { courseId, code: "B", label: "Beta" } })
+  ]);
+  const move = (userId: number, sectionId: number) => prisma.$executeRaw`
+    UPDATE "Enrollment" SET "sectionId" = ${sectionId} WHERE "courseId" = ${courseId} AND "userId" = ${userId}`;
+  await move(fixture.student1.id, alpha.id);
+  await move(fixture.student2.id, alpha.id);
+  const survey = await makeSurvey({ owner: fixture.owner1, course: fixture.cpe334, status: "PUBLISHED" });
+  await prisma.surveySection.create({ data: { surveyId: survey.id, courseId, sectionId: alpha.id } });
+  const [rating, choice] = survey.questions;
+  const body = { answers: [
+    { questionId: rating.id, ratingValue: 4 },
+    { questionId: choice.id, optionId: choice.options[0].id }
+  ] };
+  return { courseId, alpha, beta, survey, body, move };
+}
+
+test("TEST-207 enrollment movement on either side of admission has one serial result and keeps the section snapshot", async () => {
+  const { courseId, alpha, beta, survey, body, move } = await alphaOnlySurvey();
+  const student = await loginAs(app, fixture.student1.email);
+  const submit = () => student.post(`/api/surveys/${survey.id}/responses`).send(body).then(reply => reply);
+
+  // Movement queued before admission: the submission waits for the move and is refused against Beta.
+  let lock = await holdEnrollmentLock(courseId, fixture.student1.id);
+  const movedFirst = move(fixture.student1.id, beta.id).then(count => count);
+  await waitForLockWaiters(1);
+  const refusedSubmit = submit();
+  await waitForLockWaiters(2);
+  lock.release();
+  await lock.holder;
+  await movedFirst;
+  const refused = await refusedSubmit;
+  expect([refused.status, refused.body.error.code]).toEqual([403, "NOT_ELIGIBLE"]);
+  expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(0);
+
+  // Admission queued before movement: the response commits with the Alpha snapshot, then the move applies.
+  await move(fixture.student1.id, alpha.id);
+  lock = await holdEnrollmentLock(courseId, fixture.student1.id);
+  const admittedSubmit = submit();
+  await waitForLockWaiters(1);
+  const movedLater = move(fixture.student1.id, beta.id).then(count => count);
+  await waitForLockWaiters(2);
+  lock.release();
+  await lock.holder;
+  const admitted = await admittedSubmit;
+  await movedLater;
+  expect(admitted.status).toBe(201);
+  const saved = await prisma.response.findUniqueOrThrow({ where: { id: admitted.body.response.id }, include: { answers: true } });
+  expect(saved.sectionIdAtSubmission).toBe(alpha.id);
+  expect(saved.answers).toHaveLength(2);
+  const [enrollment] = await prisma.$queryRaw<{ sectionId: number }[]>`
+    SELECT "sectionId" FROM "Enrollment" WHERE "courseId" = ${courseId} AND "userId" = ${fixture.student1.id}`;
+  expect(enrollment.sectionId).toBe(beta.id);
+
+  const owned = await student.get(`/api/responses/${saved.id}`);
+  expect(owned.status).toBe(200);
+  const again = await submit();
+  expect([again.status, again.body.error.code]).toEqual([403, "NOT_ELIGIBLE"]);
+  expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(1);
+}, 20_000);
+
+test("TEST-209 the owner rate reads one roster snapshot while a roster update is in flight", async () => {
+  const { courseId, beta, survey, body, move } = await alphaOnlySurvey();
+  const respondent = await loginAs(app, fixture.student1.email);
+  expect((await respondent.post(`/api/surveys/${survey.id}/responses`).send(body)).status).toBe(201);
+  const owner = await loginAs(app, fixture.owner1.email);
+  const summary = async () => {
+    const reply = await owner.get(`/api/owner/surveys/${survey.id}/summary`);
+    expect(reply.status).toBe(200);
+    return reply.body.summary;
+  };
+  const before = await summary();
+  expect([before.responseCount, before.responseRate]).toEqual([1, { respondedEligible: 1, eligible: 2, percent: 50 }]);
+
+  // An uncommitted move of the responding student is invisible: both rate counts still come from the old roster.
+  let release!: () => void;
+  let moved!: () => void;
+  const released = new Promise<void>(resolve => { release = resolve; });
+  const movedInside = new Promise<void>(resolve => { moved = resolve; });
+  const mover = prisma.$transaction(async tx => {
+    await tx.$executeRaw`UPDATE "Enrollment" SET "sectionId" = ${beta.id} WHERE "courseId" = ${courseId} AND "userId" = ${fixture.student1.id}`;
+    moved();
+    await released;
+  }, { timeout: 10_000 });
+  await Promise.race([movedInside, mover]);
+  try {
+    const during = await summary();
+    expect([during.responseCount, during.responseRate]).toEqual([1, { respondedEligible: 1, eligible: 2, percent: 50 }]);
+  } finally {
+    release();
+  }
+  await mover;
+
+  // After commit both counts move together to the new roster; the historical response count is unchanged.
+  const after = await summary();
+  expect([after.responseCount, after.responseRate]).toEqual([1, { respondedEligible: 0, eligible: 1, percent: 0 }]);
+  await move(fixture.student2.id, beta.id);
+  const emptied = await summary();
+  expect([emptied.responseCount, emptied.responseRate]).toEqual([1, { respondedEligible: 0, eligible: 0, percent: null }]);
+  for (const rate of [before.responseRate, after.responseRate]) {
+    expect(rate.respondedEligible).toBeLessThanOrEqual(rate.eligible);
+    expect(rate.percent).toBeGreaterThanOrEqual(0);
+    expect(rate.percent).toBeLessThanOrEqual(100);
+  }
+  expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(1);
+}, 20_000);
