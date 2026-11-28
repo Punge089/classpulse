@@ -24,7 +24,7 @@ These are verification tests for behavior that was already implemented and revie
 | TEST-197 | AC-181, AC-183, AC-186 | API/DB | Lock-queued winners. Schedule-first: reopen 200 with the committed new deadline and one REOPEN event. Reopen-first: queued schedule 409 STALE_SURVEY, and a fresh token on PUBLISHED gets 409 INVALID_TRANSITION, final state and audit unchanged. |
 | TEST-198 | AC-183, AC-187 | API/DB | Survey with a prior response: deadline reopen denial leaves the full snapshot (schedule, timestamps, version, questions, answers, audit) identical. A synthetic trigger failing the audit insert gives 500 INTERNAL_ERROR with an identical snapshot. The trigger is dropped in `finally`. |
 | TEST-207 | AC-204, AC-206 | API/DB `server/tests/api/sectionEligibility.test.ts` | Enrollment row lock with both requests observed waiting. Move-first: submission 403 NOT_ELIGIBLE, no response. Admission-first: 201 with `sectionIdAtSubmission` Alpha, then the move to Beta commits, and the saved detail stays readable. A resubmit is refused. |
-| TEST-209 | AC-205 | API/DB | While an uncommitted roster move is in flight, the owner rate still reports one consistent old-roster pair (1/2, 50%). After commit both counts move together (0/1, 0%), then 0/0 with `percent` null. The historical response count stays 1. |
+| TEST-209 | AC-205 | API/DB `server/tests/api/sectionEligibility.test.ts` | A separate transaction locks Enrollment and moves the responding student. PostgreSQL confirms the summary has already read Survey and is blocked on the rate read by that exact mover. The move commits before the roster read continues. The in-flight summary still reports the old pair (1/2, 50%), a fresh summary reports the new pair (0/1, 0%), and the empty roster reports 0/0 with `percent` null. The historical response count stays 1. |
 
 ## Executed results on the branch head
 
@@ -40,3 +40,9 @@ Disposable PostgreSQL 18.4 on loopback port 56452 with trust authentication. Syn
 Server and client counts rose from 321/32 on `567b4fc` by exactly the 11 server and 4 client cases above. The F-08/F-10 files were also run three consecutive times, with 23/23 passing each time. CI on the PR head is the authoritative exact-head check.
 
 The first server run used a scratch working directory and showed 8 failures. All 8 were path-resolution failures in tests that read `prisma/`, `.env.example` or the CLI relative to `server/`. Rerunning from `server/` passed 332/332. This is reported for completeness. No test was changed between those runs.
+
+## TEST-209 follow-up after B's review
+
+B found that the test at `deb9e8d` did not commit the change while the summary was using its original snapshot. From `server/` in a detached copy with a freshly migrated disposable PostgreSQL database, `npm test -- tests/api/sectionEligibility.test.ts` passed all 8 tests with zero failures or skips. The earlier working-directory attempt stopped in fixture setup because an existing `.env.test` overrode the selected database and the lifecycle table was absent. The detached copy had no such override.
+
+For a negative control, the same command ran after temporarily substituting Read Committed for the summary transaction's Repeatable Read in the detached copy. Seven tests passed and only TEST-209 failed, with zero skips. The blocked summary returned the newly committed 0/1 (0%) instead of its original 1/2 (50%). The route was restored immediately, and no application source change is part of this PR.

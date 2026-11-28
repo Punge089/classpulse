@@ -371,7 +371,7 @@ test("TEST-207 enrollment movement on either side of admission has one serial re
   expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(1);
 }, 20_000);
 
-test("TEST-209 the owner rate reads one roster snapshot while a roster update is in flight", async () => {
+test("TEST-209 the owner rate keeps its snapshot when a roster move commits mid-summary", async () => {
   const { courseId, beta, survey, body, move } = await alphaOnlySurvey();
   const respondent = await loginAs(app, fixture.student1.email);
   expect((await respondent.post(`/api/surveys/${survey.id}/responses`).send(body)).status).toBe(201);
@@ -384,26 +384,49 @@ test("TEST-209 the owner rate reads one roster snapshot while a roster update is
   const before = await summary();
   expect([before.responseCount, before.responseRate]).toEqual([1, { respondedEligible: 1, eligible: 2, percent: 50 }]);
 
-  // An uncommitted move of the responding student is invisible: both rate counts still come from the old roster.
+  // Pause the roster read until after the summary has read Survey and the roster change can commit.
   let release!: () => void;
-  let moved!: () => void;
+  let moveReady!: (pid: number) => void;
   const released = new Promise<void>(resolve => { release = resolve; });
-  const movedInside = new Promise<void>(resolve => { moved = resolve; });
+  const moveLocked = new Promise<number>(resolve => { moveReady = resolve; });
   const mover = prisma.$transaction(async tx => {
+    await tx.$executeRaw`LOCK TABLE "Enrollment" IN ACCESS EXCLUSIVE MODE`;
     await tx.$executeRaw`UPDATE "Enrollment" SET "sectionId" = ${beta.id} WHERE "courseId" = ${courseId} AND "userId" = ${fixture.student1.id}`;
-    moved();
+    const [{ pid }] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    moveReady(pid);
     await released;
+    return pid;
   }, { timeout: 10_000 });
-  await Promise.race([movedInside, mover]);
+  const moverPid = await Promise.race([moveLocked, mover]);
+  const inFlight = summary();
+  void inFlight.catch(() => undefined);
   try {
-    const during = await summary();
-    expect([during.responseCount, during.responseRate]).toEqual([1, { respondedEligible: 1, eligible: 2, percent: 50 }]);
+    let waiting = false;
+    const stopAt = Date.now() + 2_000;
+    do {
+      const [lock] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_locks roster
+          JOIN pg_locks survey ON survey.pid = roster.pid
+          WHERE roster.relation = '"Enrollment"'::regclass
+            AND roster.mode = 'AccessShareLock' AND NOT roster.granted
+            AND ${moverPid} = ANY(pg_blocking_pids(roster.pid))
+            AND survey.relation = '"Survey"'::regclass
+            AND survey.mode = 'AccessShareLock' AND survey.granted
+        ) AS waiting`;
+      waiting = lock.waiting;
+      if (!waiting) await new Promise(resolve => setTimeout(resolve, 15));
+    } while (!waiting && Date.now() < stopAt);
+    expect(waiting, "summary must reach the roster lock after reading the survey").toBe(true);
   } finally {
     release();
+    await Promise.allSettled([mover, inFlight]);
   }
   await mover;
+  const during = await inFlight;
+  expect([during.responseCount, during.responseRate]).toEqual([1, { respondedEligible: 1, eligible: 2, percent: 50 }]);
 
-  // After commit both counts move together to the new roster; the historical response count is unchanged.
+  // A fresh summary sees the committed move; the historical response count is unchanged.
   const after = await summary();
   expect([after.responseCount, after.responseRate]).toEqual([1, { respondedEligible: 0, eligible: 1, percent: 0 }]);
   await move(fixture.student2.id, beta.id);
