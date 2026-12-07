@@ -11,3 +11,11 @@ test-and-docker	Test server	2026-11-28T03:54:42.3852649Z AssertionError: expecte
 test-and-docker	Test server	2026-11-28T03:54:42.4032694Z       Tests  1 failed | 272 passed (273)
 test-and-docker	Test server	2026-11-28T03:54:42.4078848Z ##[error]AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
 test-and-docker	Test server	2026-11-28T03:54:42.4357113Z ##[error]Process completed with exit code 1.
+
+Current-staging RED replay (8 December 2026 ICT)
+Run 47894478444; npm test in server; head 4147e80898e83f58ddcaa12f398fbc9518f61580; checkout 7de107e027d7a36471d4d203dd86370c2fed8678; base 5bf38b583f20a69a74e642532ecf810e962e09bd.
+test-and-docker	Test server	2026-12-07T18:47:35.4773097Z  FAIL  tests/api/anonymousMode.test.ts > TEST-220 creates each supported mode and rejects an unsupported mode
+test-and-docker	Test server	2026-12-07T18:47:35.4788597Z AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+test-and-docker	Test server	2026-12-07T18:47:35.4935654Z       Tests  1 failed | 332 passed (333)
+test-and-docker	Test server	2026-12-07T18:47:35.4969581Z ##[error]AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+The failed server step prevented client, Chromium, build and Docker steps from running.
