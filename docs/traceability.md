@@ -1,6 +1,6 @@
 # Requirements traceability — ClassPulse
 
-**Version 1.5 · 15 Nov 2026 · Author: Punge089 · Reviewer: book6349 (review requested for this extension)** · see the version history at the end
+**Version 1.7 · 29 Nov 2026 · Author: Punge089 · Reviewer: book6349** · the complete current matrix is in [Current verification matrix](#current-verification-matrix-d2-candidate-v17). The 42-row table directly below is the historical Sprint 1 baseline (v1.4/v1.5), kept unchanged · see the version history at the end
 
 One row per baseline requirement (18 FR + 14 BR + 10 NFR = 42). Sprint 1 AC and test IDs come from the
 Sprint 1 contracts (`docs/sprints/sprint-1/`). The last two columns of the Sprint 1 rows were filled from the output of `python tools/test_results.py` on the release tag `v1.0.0-sprint1` (commit `d4bad74`, Issue I-10 and I-11);
@@ -51,7 +51,10 @@ the full table is `docs/sprints/sprint-1/test-results.md`. Rows planned for Spri
 | NFR-09 | SR-01 Persistence foundation: schema, migrations, seed, test DB | 1 | review checklist in PR template + `git grep` secret check | manual, release PR | manual check on the release PR (template checklist and secret scan) | manual, evidence in the release PR |
 | NFR-10 | F-14 Hardening: performance, responsive UI, error handling | 3 | to be defined in the Sprint 2/3 contract | planned later | not run yet | not run yet |
 
-## Coverage gaps
+## Coverage gaps (historical, Sprint 1 baseline)
+
+Current gaps are listed under [Current coverage gaps](#current-coverage-gaps-v17).
+
 
 - NFR-05 is split: the restart half is checked manually in Sprint 1 (DEMO-1); the redeployment half is verified in Lab 5.
 - NFR-06 (performance) has no acceptance criterion yet; it is specified and measured in Sprint 3 (F-14).
@@ -64,7 +67,7 @@ the full table is `docs/sprints/sprint-1/test-results.md`. Rows planned for Spri
 
 | Change | Date | Reason | Approved by |
 |---|---|---|---|
-| (none yet) | | | |
+| (none at v1.5; see [Approved changes since v1.5](#approved-changes-since-v15)) | | | |
 
 ## Lab 5 verification extension - NFR-05
 
@@ -86,7 +89,10 @@ The 42 baseline requirement rows above retain the assessed Sprint 1 results and 
 | 1.5 | 15 Nov 2026 | Issue33: add the verified Lab5 NFR-05 persistence extension with exact accepted evidence/review links and manual-readback limits. Preserve all42 baseline rows, Sprint1 result counts and protected tag; extension review requested from B. |
 
 
-## Lab 7 proposed traceability revision v1.6 - Issue #87
+## Lab 7 traceability revision v1.6 - Issue #87 (proposal record)
+
+*Status at v1.7: the change was accepted (B C3 on #87) and released through #143. The NOT RUN wording below is the preserved pre-implementation record. Current results are in the v1.7 matrix.*
+
 
 The42 original baseline rows/results above are historical; none is relabeled as proof of new code. Proposed new/current behavior is NOT IMPLEMENTED, NOT RUN, NOT ACCEPTED. B C3 pending. [Contract and complete STS](labs/lab-07/maintenance-contract.md).
 
@@ -97,3 +103,70 @@ The42 original baseline rows/results above are historical; none is relabeled as 
 | BR-15 (new) | F-03 / Lab 7 | AC-102/103/104/106/107/109 | TEST-101/102/105/106/108/109/111 | NOT RUN; contract proposed |
 
 Preserved cross-cutting NFR-02/03 are explicitly tested by AC-105/TEST-107; persistence NFR-05 by AC-109/111 and TEST-111/113; original BR-04..10 by AC-108/TEST-110 and full regression. These are planned mappings, not new baseline requirements or passing results. Version1.6 proposed,25Nov2026,A: add changed requirement mappings and disclose unimplemented/unexecuted status before tests/code.
+
+## Current verification matrix (D2 candidate, v1.7)
+
+Results come from the D2 candidate `567b4fc`. Its release CI [46153110914](https://github.com/Punge089/classpulse/actions/runs/46153110914) and main-push Deploy [46155482624](https://github.com/Punge089/classpulse/actions/runs/46155482624) each passed server 321, client 32 and Chromium 16, with 0 failed and 0 skipped. A local replay of `567b4fc` on disposable PostgreSQL produced the same counts. Checks added by #153 are marked **#153**: they ran on head `ff3fc5c` (PR #154) with server 332, client 36 and Chromium 16 passed, 0 failed, 0 skipped. Per-AC detail is in each feature contract and in `evidence/sprint-2/`. "Not run" means planned and unexecuted. No unexecuted test is counted as a pass.
+
+| Req | Feature / sprint | AC or NFR check | Planned tests | Actual file(s) | Result @ version |
+|---|---|---|---|---|---|
+| FR-01 | F-01 / 1 | AC-01..04, 08, 09 | TEST-01..05, 08, 09, 55, 56 | auth.test.ts; auth.spec.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-02, FR-03 | F-03 / 1 | AC-10, 11 | TEST-10..12 | ownerSurveys.test.ts; surveyValidation.test.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-04 | F-03 / 1 | AC-13 | TEST-14 | ownerSurveys.test.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-05 | F-03 / 1 | AC-15 | TEST-17 | ownerSurveys.test.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-06 | F-04 / 1 | AC-20, 29 | TEST-22, 39 | responses.test.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-07 | F-04 / 1 | AC-21, 28 | TEST-23, 32, 40 | responses.test.ts; respond.spec.ts; journey.spec.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc (J1 journey) |
+| FR-08 | F-05 / 1 | AC-30, 31, 33, 34 | TEST-33..35, 37, 38, 40 | summary.test.ts; journey.spec.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-09 | F-03 / 1 | AC-18 | TEST-20 | ownerSurveys.test.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc |
+| FR-10 | F-06 / 2 | AC-120..128 | TEST-120..131 | draftEditing.test.ts; draftEditing.test.tsx; draft-editing.spec.ts | PASS @ 567b4fc. TEST-131 is the regression/review obligation: release CI and PR #93 review |
+| FR-11 | F-07 / 2 | AC-140..151 | TEST-140..151 | extendedQuestionTypes.test.ts/.tsx; responseValidation.test.ts; summary.test.ts; constraints.test.ts; responseHistory.test.ts; extended-question-types.spec.ts | PASS @ 567b4fc |
+| FR-12 | F-08 / 2 | AC-180..189 | TEST-180..198 | scheduledClosing.test.ts; unit/surveySchedule.test.ts; client scheduledClosing.test.tsx; scheduled-closing.spec.ts; TEST-191 evidence | TEST-180..182, 184, 186, 188, 193, 195 PASS @ 567b4fc. TEST-183, 185, 187, 189..192, 194, 196..198 PASS **#153** |
+| FR-13 | F-09 / 2 | AC-160..179 | TEST-160..179 | responseHistory.test.ts/.tsx; response-history.spec.ts | PASS @ 567b4fc |
+| FR-14 | F-10 / 2 | AC-200..204, 206, 207 | TEST-200..207, 210..212 | sectionEligibility.test.ts/.tsx; sectionEligibilityMigration.test.ts; section-eligibility.spec.ts | PASS @ 567b4fc. TEST-207 PASS **#153** |
+| FR-15 | F-10 / 2 | AC-205, 207, 208 | TEST-208, 209, 211..213 | sectionEligibility.test.ts/.tsx; section-eligibility.spec.ts | PASS @ 567b4fc. TEST-209 PASS **#153** |
+| FR-16 | F-11 / 3 | Contract #141 (proposed) | per F-11 STS | — | Not run. Not implemented |
+| FR-17 | F-12 / 3 | AC-240..248 | TEST-240..248 | ownerExport.test.ts; unit/surveyCsv.test.ts; owner-export.spec.ts | Partial. AC-240/245/247 PASS @ 567b4fc. AC-241 checked inside TEST-240 (TEST-241 is not a separate case). AC-242/244/246/248 identified slice only. AC-243 not run (needs F-11) |
+| FR-18 | F-13 / 3 | Contract #125 (proposed) | per F-13 STS | — | Not run. Not implemented |
+| FR-19 | F-03 Lab 7 | AC-100..111 | TEST-100..114 | surveyReopen.test.ts; unit/surveyLifecycle.test.ts; unit/surveyReopenValidation.test.ts; surveyReopen.test.tsx; survey-reopen.spec.ts | PASS @ #143 release and re-run PASS @ 567b4fc |
+| BR-01 | F-06 / 2 | AC-120, 122..126 | TEST-120..126 | draftEditing.test.ts | PASS @ 567b4fc |
+| BR-02 | F-03 / 1, F-06 / 2 | AC-11; AC-121 | TEST-11, 12; TEST-121, 122 | surveyValidation.test.ts; draftEditing.test.ts | PASS @ 567b4fc |
+| BR-03 | F-03 / 1 + Lab 7 | AC-14; AC-100, 101, 103, 104 | TEST-15, 16; TEST-100, 103..106, 114 | ownerSurveys.test.ts; surveyReopen.test.ts | PASS @ 567b4fc |
+| BR-04..BR-10 | F-04, F-03 / 1 | AC-22..26, 28, 50; AC-12 | TEST-13, 24..30, 32, 50 | responses.test.ts; responseValidation.test.ts; respond.spec.ts | PASS @ d4bad74. Re-run PASS @ 567b4fc. Preserved through Lab 7 AC-108/TEST-110 |
+| BR-11 | F-08 / 2 | AC-183..187 | TEST-184..190, 195..198 | scheduledClosing.test.ts; unit/surveySchedule.test.ts | TEST-184, 186, 188, 195 PASS @ 567b4fc. TEST-185, 187, 189, 190, 196..198 PASS **#153** |
+| BR-12 | F-07 / 2 | AC-142..145, 147 | TEST-141..145, 147 | responseValidation.test.ts; extendedQuestionTypes.test.ts; summary.test.ts | PASS @ 567b4fc |
+| BR-13, BR-14 | F-11 / 3 | Contract #141 (proposed) | per F-11 STS | — | Not run. Not implemented |
+| BR-15 | F-03 Lab 7 | AC-102..104, 106, 107, 109 | TEST-101, 102, 105, 106, 108, 109, 111 | surveyReopen.test.ts | PASS @ 567b4fc |
+| NFR-01 | F-01 / 1 | AC-06 | TEST-06, 57 | password.test.ts; auth.test.ts | PASS @ 567b4fc |
+| NFR-02 | F-01 / 1 | AC-07 | TEST-07 | unauthenticated.test.ts | PASS @ 567b4fc |
+| NFR-03 | F-01 + every owner/respondent route | AC-16, 17, 20, 26, 27, 29, 32 and new access AC | TEST-18, 19, 22, 30, 31, 36, 39; TEST-124, 173, 174, 176, 183, 204, 240 | ownerSurveys/responses/summary/draftEditing/responseHistory/scheduledClosing/sectionEligibility/ownerExport tests | PASS @ 567b4fc. TEST-183 PASS **#153** |
+| NFR-04 | F-01 / 1 | AC-04, 05 | TEST-04, 05 | auth.test.ts | PASS @ 567b4fc |
+| NFR-05 | SR-01 / 1 + Lab 5 | Restart and redeploy retain records | DEMO-1; L5-8 C-05; Lab 7 TEST-111/113 | C-05 evidence; surveyReopen tests | PASS (Lab 5 C-05, live `classpulse-00006-6w6`). Candidate local persistence J1/J2/J4 PASS. **Authenticated live readback on `classpulse-00009-5fk` pending** |
+| NFR-06 | F-14 / 3 | Summary p95 ≤ 500 ms, 500 responses | F-14 STS | TEST-213 workload benchmark | Partial: one local baseline, p95 101.92 ms on `b943c58` (500 responses, 20 questions). F-14 accepted workload not run |
+| NFR-07 | F-14 / 1, 3 | Validation, loading, empty and error states | TEST-08, 21, 32, 40; Sprint 2 TEST-129, 149, 179, 192, 211 | auth/owner-survey/respond/journey specs; client tests | Sprint 1 and Sprint 2 screens PASS @ 567b4fc (TEST-192 **#153**). Full F-14 screen matrix not run |
+| NFR-08 | F-11 / 3 | No identity linkage in anonymous mode | per F-11 STS | — | Not run. Not implemented |
+| NFR-09 | SR-01 / 1 | No secrets in Git or bundle | PR checklist + `git grep` | release PRs; F-07 redaction #151/#152 | PASS (manual review). Redaction follow-up merged |
+| NFR-10 | F-14 / 3 | 375 px without horizontal scroll | F-14 STS | — | Not run |
+
+## Current coverage gaps (v1.7)
+
+1. **Not implemented:** FR-16, FR-18, BR-13, BR-14, NFR-08 (F-11, F-13). Their contracts are proposed and open.
+2. **Partially verified:** FR-17 / F-12. AC-243 (anonymous export) is not run. AC-244/246/248 cover the identified slice only, and TEXT/MULTI_CHOICE export is outside the slice. TEST-241 and TEST-248 are not separate cases.
+3. **Partial measurement:** NFR-06 (one local baseline only), NFR-07 (F-14 full screen matrix), NFR-10 (not run).
+4. **Live persistence:** NFR-05 authenticated readback on the current revision is pending. Public smoke checks passed.
+5. **Not yet in a release:** the #153 F-08/F-10 checks pass on PR #154 but are not yet on `main`.
+6. **Known defect:** #126, an intermittent TEST-32 logout/login timeout seen twice in CI on draft PRs. Same-head reruns passed. The cause is not established.
+
+## Approved changes since v1.5
+
+| Change | Date | Reason | Approved by |
+|---|---|---|---|
+| FR-19 and BR-15 added, BR-03 and D-08 revised (controlled reopen with audit) | 25–27 Nov 2026 | Extend collection after a class interruption without losing answers ([Lab 7 contract](labs/lab-07/maintenance-contract.md)) | B C3 on #87. Released through #143. No individual instructor/TA approval, per the supplied course announcement ([record](labs/lab-07/assignment-changes.md)) |
+| BR-11 extended to reopen, with post-lock server time (F-08 v1.2) | 27 Nov 2026 | Integrate F-08 with the Lab 7 reopen | B review on PR #131 (#130) |
+| D-09: F-12 first slice identified-only, independent of F-11 | 28 Nov 2026 | Deliver a tested Sprint 3 workflow without weakening anonymity rules | B review of the F-12 contract (#138) and PR #139 |
+
+## Version 1.7 history entry
+
+| Version | Date | Change and reason |
+|---|---|---|
+| 1.6 proposed | 25 Nov 2026 | Lab 7 mappings before implementation (record above). |
+| 1.7 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: add the complete current matrix for every FR/BR/NFR at the D2 candidate, current coverage gaps and approved changes. Mark the Sprint 1 table and gaps as historical and the v1.6 proposal as accepted. No row or ID removed. |

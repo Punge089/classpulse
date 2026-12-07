@@ -139,6 +139,13 @@ Student B/book6349 used Codex GPT-6 and the connected GitHub repository API to r
 On 25 November 2026, after A's two inline review comments on B's PR #100, B used Codex GPT-6 and GitHub API reads to compare the timestamped Issue #89 snapshot with PR #92 commits and GitHub Check Runs, then updated the metrics, readiness, snapshot and retrospective records. B did not rerun ClassPulse application tests; the current results cited are the actual GitHub Actions run metadata and retained output from A's branch. The existing isolated-worktree `git diff --check` result is documented with its commit/path provenance.
 
 
+## Sprint 2 F-06 contract preparation - Student A, 25 November 2026
+
+Under Issue #90, A's Codex GPT-6 prepared the draft-question editing feature SDS/UI/API/data/no-migration contract, AC-120..128 and TEST-120..131 before tests/code. The design uses atomic full replacement on an owner-owned draft, optimistic updatedAt and row-lock serialization against publish, preserving historical answers. Shared owner files wait for Lab 7 #87 and route registration follows B #88 integration. B C3 is pending; there are no new tests, implementation, runtime counts, approval, merge, cloud changes or release claimed.
+
+A's Codex GPT-6.1 Sol imported latest reviewed staging documentation into the isolated F06 contract branch, preserving all incoming Lab6/B metrics and both AI disclosures. No F06 test/application code was written; actual87 integration remains required before those Files can be edited.
+
+A's Codex GPT-6.1 Sol updated the F06 execution checkpoint after reading B's real C3 comment7159681538 and current Lab7 lifecycle source45f48cd. The already-reviewed F06 semantics remain unchanged; the serialized87-before-tests and F09-before-route-registration gates remain. Issue Files now names errors.ts solely for the pre-existing DRAFT_HAS_RESPONSES response discriminant, before any edit to that code. This is contract/inventory preparation only; no F06 test, product code, local database or runtime proof is claimed. A's separate B100 review/merge is documented in its review/merge records, not attributed to B execution.
 ## Lab 7 contract preparation - Student A, 25 November 2026
 
 Under Issue #87, A's Codex GPT-6 drafted controlled owner reopening with reason, optimistic lifecycle version and atomic durable audit; revised the relevant SRS/shared registry/feature/System SDS/F-03/traceability contract sections before new tests or application/schema changes. The source announcement removes individual TA approval, not B team review/C3. B has not yet agreed, reviewed, approved or merged this proposal. The Lab 6 accepted baseline and actual future RED/GREEN/release/deployed checks remain pending. No runtime test result or cloud operation is claimed.
@@ -221,8 +228,198 @@ Student B/book6349 used the connected GitHub account to verify A's review of mer
 
 A used Codex GPT-6.1 Terra to review B PR112 at 00e1764, independently checking its 68-word correction and scoped diff; A approved review6060170680 and merged as9bf820a after CI45639295078. A merged current staging into the Lab7 branch while preserving both disclosure histories and incoming B/Lab6 records. Final readiness and B's review remain pending.
 
+A used Codex GPT-6.1 Terra to review B F-09 contract v1.1 at 783f748: 20 AC and 20 STS, zero unmapped, with the requested ownership, cursor/query, unenrollment and client-state clarifications. A posted C3 on Issue88 after the review; no application tests were run for that document review. B merged Lab7 PR92 at e6043a9 after B review and CI. A imported that staging state into the F-06 worktree, retaining both AI histories and incoming Lab6/B files. F-06 implementation and RED remain pending.
+
+A used Codex GPT-6.1 Terra to expand F-06 preimplementation API tests in 35ab511 and retained actual CI45771490190 RED in 1acf4e9: 220 passed, 4 failed, 0 test skips; foreign-owner 404 also passed on the absent route and therefore did not yet prove enforcement. After retaining RED, A implemented the first scoped owner-only draft-replacement backend using the existing validation function and a transaction/row lock, adding the contracted error code and updatedAt DTO. No Lab6 exercise source or shared validation file was modified. Initial local server build could not find tsc before isolated worktree dependencies were installed; npm ci, Prisma client generation and server TypeScript build then passed. Runtime GREEN, additional boundary/race/UI tests, B review and release remain pending.
+
 ## Deliverable 2 F-09 contract preparation - Student B, 25 November 2026
 
 Student B (book6349) used Codex GPT-6 to draft the F-09 response-history contract for Issue #88 on `feature/88-d2-my-responses`, based on the current Issue, D2 plan, shared requirements, and read-only GitHub inspection of the existing response route and authentication/role middleware. The contract is a proposal awaiting A's C3; the enrollment-history policy question remains open for review. No tests, implementation, database, deployment, or application behavior changes were performed in this step. The connected GitHub profile is book6349. The local OneDrive checkout was readable for documents but Git denied access to the repository path, so no local Git diff or status check was available.
 
-A used Codex GPT-6 to inspect a private CI trace and propose the TEST-32 logout synchronization fix in Issue126. The diagnosis is consistent with the trace but not proven; exact-head CI and B review remain pending. No credentials were published.
+A used Codex GPT-6 to prepare the unrouted F-06 editor in 1239b08 and merge current staging into the draft branch. A reviewed and merged B's F-09 PR119 at f46805f after isolated CI; its merge message mistakenly placed the AI credit on the prose line rather than as a recognized trailer, disclosed in Issue88 comment7188637259. F-06 interaction tests, integration and peer review remain pending.
+
+## Lab 6 report consolidation and review fixes — Student A, 27 November 2026
+
+Student A/Punge089 used Codex GPT-6 for Issue #132 to curate preserved UAT/retest/acceptance artifacts, implement a reproducible PDF build/verifier, label historical 26 November status text, move the measured-observation table clear of the footer, and embed C/D acknowledgment plus the two actual B-side Codex reviews. B's files identify Codex GPT-6 Sol under book6349 and explicitly leave human B identity/final decision and revised-file confirmation pending; A does not turn those recommendations into signatures. Earlier A independent Workflow local execution recorded the unchanged full suite19/19, existing SQL rollback and7supplemental PASS across6groups on exact41a8fefa (local revisionN/A), preserving operational failures and runtime differences. No new app test, product-code/schema/workflow change, main merge, cloud deployment or submission is performed by this documentation consolidation. A owns this PR and cannot approve or merge it.
+
+## Lab 6 B owner acknowledgment insertion — Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 to append the received B owner-confirmation and ca77 report-review record under Issue132/PR133 without changing A's original decision or earlier B files. The received record confirms B's name/ID and concurrence dated27Nov; exact human-message time is unavailable and receipt was observed by16:18:31ICT, preserved as a bound. B actually checked ca77/PDF76pages and ran25document checks without app rerun, requested this insertion and fresh new-head/CI review, and posted no GitHub review. A updated current report/register/verification expectations accordingly; no B approval of a future PDF, PR merge, app rerun or cloud action is inferred.
+
+## Lab 6 stable submission candidate — Student A, 27 November 2026
+
+At the user's explicit request to finish in one handoff, A/Punge089 used Codex GPT-6 under Issue132 to remove authored draft/not-for-submission presentation, retain the same measured evidence and genuine owner decisions, and keep actual current-file approval/merge/upload records separate. The receipt and verifier distinguish a complete submission candidate from an invented approval/upload. No PDF rebuild is required solely to mark a later review, merge or submission; B reviews the final exact head/hash/current CI once and humans can upload those identical bytes. All original B and C/D files, historic blocks and residual limits remain unchanged; no app test is added or weakened and no source/schema/main/cloud operation is performed.
+
+## Sprint 2 F-06 review preparation - Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 to merge staging 5fe00fd into the F-06 feature branch and resolve the disclosure conflict by preserving both histories. The branch merge changes no F-06 behavior or tests. Previous CI run 45856836256 covered c6e708e on the earlier staging base. CI on the integrated head and B's exact-head PR review are required for staging integration.
+
+## Lab 7 Issue #89 current PR #92 and staging readback - Student B, 25 November 2026
+
+Student B/book6349 verified PR #92 head `87971f59da5bc63634bd8ce963667f6a5a8efcb9`, its successful Actions run 45638095728 and tested merge `9b74772155143c0526edf213083dfe011d5629ac` against base `841ad5ca6d62e4f04d8a943d89a4a91e919feeb5`. B inspected job logs showing 219 server, 10 client and 10 browser tests passed, 0 failed/skipped, both builds and Docker passed. B distinguished this from current staging `9bf820ac98a23b9ffd4924ef48ba77fac1c7fc35`, which later advanced when PR #112 merged. B updated only Issue #89 metrics, readiness, source snapshot and this append-only disclosure. No local application tests, UAT, live migration, release or deployment were performed. Lab 7 remains separate from D2.
+
+## Lab 7 Issue #89 staging integration - Student B, 27 November 2026
+
+Student B/book6349 used Codex GPT-6 to compare PR #114 head `4b2dafb9172d3c20c49c283fb06124aef4d8f3c4` with current `sprint-2-staging` `5fe00fd3e065cc6fb0cb1edd0aaf80ae5bfbd347`, and to prepare a merge preserving the staging tree, all Lab 6/Lab 7 files, and both students' AI-use declarations. The three Issue #89 metric/readiness source files retain B's reviewed content; their dated 25 November readbacks remain historical. No application tests, UAT, migration, release, or deployment were run during this integration; current-head CI and A's review remain pending.
+
+## Separate Lab 7 submission planning - Student A,25November2026
+
+Under Issue94, A's Codex GPT-6 separated Lab7's execution plan, A-D evidence/metrics/PDF checklist and supplied announcement/source inventory from D2 planning PR91 at the user's explicit request. Original source image/manifest bytes and historical coordination commit1354a2a are preserved. Lab7 retains distinct feature Issue87/PR92 and proposed B metric/readiness Issue89. D2 has its own plan/checklist/PDF/upload. No final PDF, feature implementation, runtime test, B acceptance, deployment or submission is claimed. B reviews this exact documentation PR and works under B own authority.
+
+## Lab 7 planning recheck - Issue #94, Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 to merge current staging into PR #95, preserve the source bytes and both students' AI-use entries, and update the planning and evidence checklist from the recorded Lab 6 decision and PR #92 staging evidence. B/book6349 approved the earlier planning head. B's review of the refreshed head and the Lab 7 release, deployed checks and submission remain pending.
+
+## Lab 7 planning reference refresh - Issue #94, Student A, 28 November 2026
+
+After B's review of PR #95, A/Punge089 used Codex GPT-6.2 Sol to correct report pointers and confirm the interim metrics merge. The Lab 7 release and final deployed evidence remain pending.
+
+## Sprint 2 F-07 contract proposal — Student B, 27 November 2026
+
+B/book6349 used Codex GPT-6 Sol to draft the four-type F-07 contract for Issue #134 after reading the current staging schema, authoring/response/summary/history paths, F-06/F-09 handoff, SRS and D2 brief. B owns this proposal and A reviews it. The proposal separates Sprint 2 aggregate text counts from the later F-13 raw-text view. No F-07 tests, implementation, migration, runtime result or C3 acceptance are claimed in this contract work block.
+
+## F-07 independent owner-create RED — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to add two test-only TEST-140 cases at `server/tests/api/extendedQuestionTypes.test.ts`, covering persisted owner creation of TEXT and MULTI_CHOICE. The initial CI attempt exposed an unawaited synthetic-login helper; B corrected the test harness before accepting the RED. Current-staging CI 46045085095 then ran the server `npm test` suite with 272 passed and the two expected new-type assertions failing (400 received, 201 expected), zero skipped tests; downstream client, builds, browser and Docker steps were skipped. The test, output and run JSON were committed before implementation. No application/schema/migration code or local database was changed; local execution was unavailable in the isolated checkout.
+
+## F-07 owner-create implementation — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to implement the first independent TEST-140 owner-create slice under Issue #134: add TEXT and MULTI_CHOICE to the Prisma question enum, add the corresponding PostgreSQL enum migration, and accept those types in the existing owner-create validator. The shared F-06 editor, answers, response/history APIs and summaries remain outside this checkpoint. Local execution of the API tests is blocked because no isolated PostgreSQL database or Docker daemon is available; the current CI result is pending.
+
+## F-07 validator regression follow-up — Student B, 28 November 2026
+
+CI run 46050620679 on head `4c9b90a` passed 273 server tests and failed the pre-existing TEST-11 case that classified `TEXT` as an unknown type. B/book6349 used Codex GPT-6.2 Sol to change that test input to unsupported `UNKNOWN`, preserving its invalid-type and field-error assertions. The focused validator suite passed 27/27 locally. The database-backed TEST-140 suite awaits CI because this checkout has no isolated PostgreSQL database and Docker is unavailable. No test was disabled or removed.
+
+## F-07 TEST-140 implementation CI — Student B, 28 November 2026
+
+CI run 46051024962 tested implementation head `d8debf7fc106a80081367ba935c0f874cb9f17b9` merged with staging `2f99a06b531c95b9b0a86b2b082f53d4974ee046`. Server passed 274/274, client 23/23 and browser 12/12 (309 total), with 0 failures and 0 skipped tests. Prisma migrations, both builds and Docker passed. Codex GPT-6.2 Sol assisted B/book6349 with the enum migration and validator change. The wider F-07 edit/answer/history/summary slices remain pending their RED evidence and implementation.
+
+## F-07 extended answer path — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to add test-first RED coverage for draft replacement, text/multi-choice validation, response persistence and own-history readback, and aggregate-only summaries. Commit `ab64818` records those server tests and RED output before implementation; the focused validator/summary run had 10 failures and 19 passes out of 29, with zero skips. CI run `46056748884` on that test-only commit applied migrations and seeded PostgreSQL, then reported 276 passed and 12 expected failures out of 288 server tests, with zero skips; client/build/browser/Docker steps stopped after the RED server suite. The implementation then added the composite database relation test, an additive text/selection migration, typed API validation/persistence/readback, owner summaries in a repeatable-read snapshot, and the owner/respondent UI. Prisma validation, server type checking, the focused 29-test unit run, and the full 27-test client suite/build pass locally. Exact-head CI run `46057466481` applied migrations and seed, then reported 289 passed and 3 failed out of 292 server tests, with zero skips; all three exposed an invalid explicit `questionId` in nested selection creation. CI run `46058029214` then passed the migration, server 292/292, client 27/27 and both builds, but the browser suite had 12 passed and one E2E timeout because the owner sign-in redirect was not awaited before opening the summary. The follow-up removes the redundant nested `questionId`, adds the owner-route wait, and omits blank optional text from the client payload. A database-backed local attempt ran 62 tests but failed before their assertions because the local `classpulse_test` credentials were rejected; updated exact-head PostgreSQL/API/browser verification is pending CI. No test was skipped, disabled, focused or weakened.
+
+## Lab 7 release review status corrections - Issue #94 follow-up, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to verify B's prior C3 and planning approval/merge and correct the two stale release document statuses identified in PR #143. Announcement provenance and release/deployed gates remain intact.
+
+## F-07 extended answer path — exact-head GREEN — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to complete F-07 draft edit, TEXT/MULTI_CHOICE answer validation and persistence, own-history details, identified aggregate summaries, and corresponding UI. Exact-head CI run 46058610015 tested head f861bcdba583da1d60dc1a1da10096781744f090 (CI merge commit 01d8320cb63b4e0905afd88d67243b20c6534252; staging base ac630fb4a7e465a5410beb2cccb24f91255d8cd0). It passed migrations, 292 server tests, 27 client tests and 13 browser tests (332 total; zero failed or skipped), both builds and Docker. Run 46058029214 had 12 browser tests pass and one owner-summary route timeout; the E2E test now waits for the /owner redirect and the exact-head rerun passed all 13. Local PostgreSQL-backed API execution remains unavailable because local classpulse_test authentication was rejected before assertions; CI's isolated PostgreSQL migration and API suites passed. The earlier expected-red results remain recorded in the RED evidence. No tests were disabled, focused or weakened.
+
+## Lab 6 report revision 2 - Student A, 28 November 2026
+
+Under Issue #146, Student A/Punge089 asked Claude Opus 5.5 (Anthropic, in the Claude desktop app) to check the submitted Lab 6 PDF against the handout and repository, then to revise the report. Claude edited `tools/lab6/build_report.py` to state the AC-04 acceptance basis in Part D and on the cover, add the complete WF-BUG-001 outgoing report table in Part C from the retained confirmation/retest records, add a dedicated AI-use declaration, and state the exercise-selection reason and the coverage review required by the instructor clarification. It rebuilt the PDF and receipt and ran `tools/lab6/verify_report.py`. No test result, decision, finding, evidence file, application code, schema, workflow, main, tag or deployment changed, and no application test was rerun. B must review the exact head and PDF hash; A cannot approve or merge this A-authored PR. Humans upload the reviewed PDF to LEB2.
+
+## Final Lab 7 metrics and readiness refresh - Issue #89, Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6 to reconcile the final Issue #89 metrics, readiness and retrospective with main release 8316f27, deploy run 46050688714, and A's sanitized production receipts from PR #104 head b75f410. B authored the dated metrics evidence file and refreshed the three Issue #89 records. A performed and reported the production API check and GCP Console readbacks; B did not rerun application tests, perform UAT, use GCP, or submit to LEB2. The live developer check is not described as independent UAT. Final PDF review and human LEB2 submission remain pending.
+
+## F-07 exact-head CI after staging sync — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to synchronize F-07 with current sprint-2-staging at ac630fb, preserve the F-07 history and both incoming partner disclosures in docs/ai-use.md, then verify the merged head. CI run 46060277302 tested head 37e0214bad863cc5c95c927f6e5930b3c65ab6fa (CI merge commit 81da3ae): migrations passed; server 292/292, client 27/27 and browser 13/13 (332 total, zero failed/skipped); both builds and Docker passed. The merge-tree found only the shared AI-use disclosure conflict; three trailing-whitespace lines reported by git diff --cached --check were in untouched upstream evidence/lab-06/finalization-20261127/artifact-verification.json and remain unchanged. Local DB-backed API tests remain unable to authenticate before assertions; exact isolated-PostgreSQL CI passed.
+
+## F-07 null-character validation follow-up — Student B, 28 November 2026
+
+B/book6349 used Codex GPT-6.2 Sol to add TEST-143 and TEST-145 for PostgreSQL-incompatible U+0000 text answers. Test-only commit `8b10f9a` and CI run `46105990128` recorded both expected failures: server 292 passed, 2 failed, 0 skipped; migrations passed and later workflow steps were skipped after the RED. Fix commit `60647da` rejects NUL with a field-level 400 before persistence. The focused validator suite passed 22/22 locally. Exact-code-head CI run `46106476724` tested merge `ed44a88` on staging `ac630fb`: server 294/294, client 27/27, browser 13/13 (334 total), 0 failed/skipped; migrations, both builds and Docker passed. Local database-backed execution remains blocked because this worktree lacks a configured separate `classpulse_test` database. No tests were disabled, focused or weakened.
+
+## Sprint 2 F-08 contract preparation - Student A,25November2026
+
+Under Issue96, A's Codex GPT-6.1 Sol read current shared contracts and deadline-free survey/response routes, then drafted scheduled closing with exact UTC boundaries, locked response admission, owner-only configuration and explicit future-deadline integration with Lab7 reopening. AC180-189 and TEST180-194 are design only. B must review the proposed derived availability behavior and C3 before tests; any affected Lab7 contract revision needs separate scope/review. No new test/schema/application code, runtime result, B agreement, cloud mutation, deployment or PDF submission is claimed. Earlier model declarations describe their own dated work and are preserved.
+
+## F-08 execution inventory after actual C3 - Student A, 25 November 2026
+
+A's Codex GPT-6.1 Sol recorded B's actual C3 7159683176 in F-08 contract v1.1, read the proposed Lab7 implementation d1b41c3 without editing it, and identified the authoritative submission-read/row-lock and shared timestamp integration points. The already-contracted CLOSING_TIME_PASSED discriminant file was added to Issue96's Files list before implementation. A imported reviewed staging documentation, preserving all incoming Lab6/B sources and both complete AI declarations. No F-08 tests, application/schema/workflow, database, cloud or deployment operation was performed. The separate #87 contract addendum/review and serialized integration remain prerequisites; B's initial C3 is not fabricated approval of that future change.
+
+## Sprint 2 F-08 independent RED - Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 under Issue #96 to write TEST-180 from B's reviewed test design before implementation. The disposable CI server suite on test-only eb198dd produced 239 passes, one expected missing-route failure, and zero test skips. The assertion output and skipped workflow steps are retained under evidence/sprint-2/F-08. The separate reopen addendum, shared implementation slot, same-test GREEN, B review and release remain pending. F-08 product code, schema and workflows were untouched.
+
+A/Punge089 used Codex GPT-6 on #96 to prepare proposed F-08 contract v1.2 in response to B's #131 review. The new text specifies validation precedence, successful lifecycle updates to the schedule token, both lock orderings and stable TEST-195–198 coverage. TEST-180 and its retained RED were preserved. Integrated C3, dependent tests and product work remain pending.
+
+## F-08 scheduling backend - Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol under Issue #96 after B/book6349 reviewed the cutoff and reopen contracts and F-07 staged. A implemented the deadline migration and owner and respondent backend behavior. A retained the original F-08 RED, ran the same tests with disposable PostgreSQL, and extended the exact TEST-20 owner-list object to assert the three contracted fields while preserving every prior assertion. Browser controls and further deadline-boundary, rollback and release verification remain open.
+
+A/Punge089 used Codex GPT-6.2 Sol to implement the F-08 owner closing-time form and respondent deadline display after preserving the browser RED. The form sends a canonical UTC timestamp from the browser's named local time zone and retains input on failed or stale writes. The existing server remains authoritative for submissions.
+
+## Lab7 report source assembly - Issue101, Student A,25November2026
+
+A/Punge089 used Codex GPT-6.1 Sol to reread all7 pages of the supplied Lab7 rubric and assemble a separate source-only report draft from pinned committed sources, actual GitHub C3/PR/CI metadata and complete sanitized current suite outputs. It embeds old/new relevant spec/contract/impact/12AC/15STS, actual pre-code dates/C3, original missing-behavior RED setup/assertions and unchanged-block proof, bounded actual code/migration, regression counts,3 previously inspected original CI screenshots,26 historical metric rows,15 fully paginated branch-CI outcomes, a57word interpretation and honest readiness/debt/retrospective/contribution gaps. B's existing metric/readiness files were inputs and were not changed. Current code review/main/deployed/accepted-baseline/PDF evidence remains PENDING; no final PDF or submission is claimed.
+
+The offline builder verifies36 input hashes;61 source/chronology/same-test/coverage/count/figure/draft-boundary checks pass. Two historical source copies receive declared trailing-whitespace/EOF normalization with original byte hashes preserved; scoped input attributes prevent Windows CRLF conversion. Report Markdown SHA256 uses canonical UTF8/LF, not a final PDF hash. A syntax/context mismatch in an uncommitted report patch and an unsupported wildcard/native-shell read were corrected before checks; neither was an application test or RED. No application/server/database/browser/cloud/LEB2 operation was run for report assembly, and no independent UAT or teammate approval was invented. Mandatory docs-branch CI remains separate from the pinned feature candidate's219server/10client/10browser result.
+
+A made every report-input text read explicitly UTF8 so the source capture/checker is portable across Windows locale defaults. Rebuilding/checking without a forced UTF8 interpreter flag still passes61/0/0; the report/input hashes and snapshot are unchanged. This is a document-tool portability correction, not an application/test change or new runtime execution.
+
+## Lab7 working PDF layout - Issue101 v0.2, Student A,25November2026
+
+A's Codex GPT-6.1 Sol rendered the already-pinned report source as a separate29page WORKING DRAFT PDF with A-D page ranges/internal links, repeated table headers, embedded fonts, visible NOT READY footer on every page and original CI screenshots on large evidence sheets. Evidence data/snapshot and all36input hashes are unchanged. The document source checker remains61/0/0; its banner expectation was versioned from source-only v0.1 to working-draft v0.2, without changing application/test expectations. Renderer/structural checks verify all29pages bounded/nonblank,4unique correct Part destinations, correct ranges and3 original screenshot pixel payloads. Two consecutive renders have identical PDF SHA80c977a1e9a5bcda9c0d5d24032d85d5df74308210ef09830bf1a5d7ca2abdbb; invariant PDF metadata is not an execution timestamp.
+
+A rendered every latest page with Poppler and visually inspected8 contact sheets covering all29pages, plus pages2/11/22/27 at full resolution. The initial31page layout had2unwanted blank pages from template switches and tight/orphaned headers; these were corrected before publishing. An initial validator assumed one link annotation per Part; wrapped text legitimately creates multiple rectangles to the same target, so it now verifies exactly the4unique correct destinations. Final inspection found no clipping/overlap/missing glyph or unwanted blank page. This is agent layout QA only, not B's final PDF review, human UAT, main/deployed acceptance or submission. No app/Lab6/B-owned metric, database, local server, cloud or deployment operation was performed.
+
+The first staged diff check correctly stopped before commit because Git detected the ASCII85 PDF as text and flagged valid PDF/xref trailing spaces. A clarified Issue101 Files and added narrow binary attributes for the two named Lab7 PDF artifacts, preserving the original PDF bytes/hash and preventing CRLF conversion. No PDF whitespace was edited, no application test/check was weakened, and no failed commit was made.
+
+## Lab 7 accepted baseline and staging report refresh - Issue #101, Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 to verify the accepted ClassPulse Lab 6 baseline and preserved old lifecycle blobs, read B's genuine review and staging merge of #92, match the GitHub CI checkout tree to the staging merge, and rebuild and inspect the 30-page Lab 7 draft. B/book6349 authored the C7 review and merged #92. D issued the Lab 6 decision, and C acknowledged it. A reconciled the report's evidence and prepared the release verification cases. The report work has 71 passing document checks. CI runtime counts cited for #92 are GitHub Actions readbacks. Lab 7 deployment, final PDF approval and submission remain pending.
+
+## Lab 7 interim metrics integration readback - Issue #101, Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to verify B's interim metrics PR #114 staging merge and compare the reviewed CI checkout tree with the actual merge tree. A recorded the first attempt's TEST-179 timeout and skipped steps, as well as the full successful rerun, in the v0.4 Lab 7 draft. A rebuilt the document, ran 72 source checks and inspected the changed PDF pages after comparing all 30 page bodies to v0.3. The final deployed scope and B's final report review remain pending.
+
+## Lab 7 release evidence - Issue #101, Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to reconcile the approved release PR, the actual main merge and its GitHub deployment logs. A recorded automation results separately from the pending Cloud Run revision and live application checks. B approved and merged the release.
+
+## Lab 7 Cloud Run and legacy response readback - Issue #101, Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to read the existing Cloud Run revision and migration execution, compare image manifests, and read one older response using a synthetic account. A retained only the named release facts and checked values; no application business records or cloud settings were changed. Live checks requiring a dedicated reopened survey are pending.
+
+## Lab 7 live reopen and preservation - Issue #101, Student A, 28 November 2026
+
+A/Punge089 authorized Codex GPT-6.2 Sol to use the three synthetic roles for a dedicated deployed behavior check. A entered the shared credential privately. The run wrote only a new synthetic survey and its test response and lifecycle, then logged out all three accounts. A verified the before/after Cloud Run revision. The report embeds the sanitized receipt. B's independent report review and final metrics remain pending.
+
+## Final Lab 7 report candidate - Issue #101, Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to review and merge B's #148 metrics, reconcile source hashes and package the Lab 7 report for exact PDF review. B authored the refresh. Independent Lab 7 UAT remains unrecorded, and B's final PDF review and the human submission receipt are tracked separately.
+
+## Lab 7 report v1.1 review - Student A, 28 November 2026
+
+Under Issue #101 / PR #104, Student A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to check the v1.0 Lab 7 PDF against the seven-page assignment and the supplied announcement, then fix supported gaps. Claude edited `tools/lab7-report/build_source.py` (plus version labels in the renderer/checkers and the C3 word-count check), pinned B's verbatim release PR #143 reviews as a new hashed input, and regenerated the report Markdown, evidence index and PDF. Changes: release scope and unrelated Sprint 2 work in B6, B's #143 review text, the C3 review time in Bangkok, an action-oriented C3 interpretation with owner, owners/actions for open readiness items, report submission separated from readiness, and a shorter Lab 6 paragraph in D2. B's metrics source files and all earlier pinned inputs are unchanged. No test result, decision, application code, main, deployment or LEB2 action changed. B reviews the exact PDF hash; A cannot approve or merge.
+
+## Sprint 3 F-12 CSV export contract — Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to draft the proposal and map FR-17, access controls, anonymous dependencies and the identified-only first slice to AC/TEST-240–248 on #138. B/book6349 is the requested independent reviewer. No feature tests or implementation were written and no runtime export was executed in this contract block.
+
+## F-12 identified CSV API slice - Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol for the owner-only identified CSV route, bounded read snapshot and encoding. B/book6349 reviewed the contract, and advised using the already scoped owner-summary router after F-07 staged. The same two API assertions from test-only a819fbf ran locally against disposable PostgreSQL after the route was mounted. This checkpoint covers the identified API only. Client download, full answer-type coverage and anonymous export remain open.
+
+A/Punge089 used Codex GPT-6.2 Sol for the F-12 owner browser download and retry and the deterministic API snapshot test. Playwright repeated TEST-247 unchanged from its retained failing checkpoint. The concurrent PostgreSQL check used a disposable database and real synthetic owner/respondent sessions. The D2 slice covers identified rating and single-choice surveys. Additional types and anonymous export remain open.
+
+A/Punge089 used Codex GPT-6.2 Sol to address B's F-12 C7 by adding the agreed serializer unit file, capturing two actual RED cases and correcting spreadsheet-prefix handling. The same test cases passed with the full isolated server suite.
+
+## Sprint 2 F-10 contract proposal — Student A, 27 November 2026
+
+A/Punge089 used Codex GPT-6 on #135 to draft the F-10 contract for FR-14 and FR-15 after B confirmed capacity for F-07. The proposal defines section ownership, shared admission rules, current-roster rate, historical preservation and test designs. A is the driver and B reviews. No new application/test code or runtime result is claimed. Shared implementation remains sequenced after F-07 and F-08.
+
+## F-10 section eligibility and response rate - Student A, 28 November 2026
+
+A/Punge089 used Codex GPT-6.2 Sol to implement the section storage, owner configuration, current cohort admission, section snapshot, rate and UI after F-08 staged. B/book6349 approved the v1.0 contract. A retained the initial test failures, resolved generated-client compatibility with the preserved Lab 6 fixture, and tested isolated PostgreSQL and the client. Browser and required exact-head CI are recorded separately.
+
+A/Punge089 used Codex GPT-6.2 Sol to add the executable migration and owner UI tests requested by B in exact-head PR review. A ran both focused suites and built both applications before requesting re-review.
+
+A/Punge089 used Codex GPT-6.2 Sol to reproduce the owner-summary scale failure, retain the failing API test, and change how selection rows are loaded within the existing transaction. A reran the unchanged test after the correction.
+
+## D2 verification gap closure (#153) — Student A, 29 November 2026
+
+A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to audit the D2 review PDF, then close the gaps it found. Claude wrote the F-08 TEST-183/185/187/189/190/192/196/197/198 and F-10 TEST-207/209 verification cases, plus the TEST-191 migration rehearsal. It ran them on disposable PostgreSQL against the unchanged implementation and recorded the results in `evidence/sprint-2/F-08/d2-verification-153.md`. No application source, schema or deployment changed. A asked for and submits the work. B/book6349 is the independent reviewer of the exact head. Claude does not approve or merge.
+
+## D2 baseline document update (#153) — Student A, 29 November 2026
+
+A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to bring `docs/srs.md` (v1.3), `docs/features.md` (v1.2), `docs/system-sds.md` (v1.4) and `docs/traceability.md` (v1.7) in line with the D2 candidate `567b4fc`. The update records the accepted Lab 7 revision, the identified-only F-12 decision (D-09), the live deployment, the Sprint 2 as-built additions, a complete current FR/BR/NFR verification matrix and the current gaps. History and IDs are preserved. B/book6349 owns the SDS and reviews the exact head. Claude does not approve or merge.
+
+A/Punge089 used Codex GPT-6.2 Sol to revise TEST-209 after B/book6349 requested a deterministic snapshot check on PR #154. Codex ran the section eligibility suite on disposable PostgreSQL with the production implementation and a Read Committed negative control in a detached worktree. The temporary production-source mutation was restored. A submits the test and evidence, and B reviews the replacement head.
+
+## TEST-32 logout synchronization follow-up (Issue #126, PR #129)
+
+A used Codex GPT-6 to inspect the private CI trace and propose the TEST-32 logout synchronization fix. The trace is consistent with an early second login, and the root cause remains unconfirmed. B reviewed the wait for the actual logout response and login URL and requested an up-to-date merge candidate. A used Codex GPT-6.2 Sol to sync the branch to current staging and rerun verification. B retains review and merge responsibility.

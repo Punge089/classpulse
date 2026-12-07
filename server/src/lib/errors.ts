@@ -9,8 +9,12 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "INVALID_TRANSITION"
   | "STALE_SURVEY"
+  | "DRAFT_HAS_RESPONSES"
   | "SURVEY_NOT_OPEN"
+  | "CLOSING_TIME_PASSED"
   | "ALREADY_RESPONDED"
+  | "EXPORT_NOT_AVAILABLE"
+  | "EXPORT_TOO_LARGE"
   | "INTERNAL_ERROR";
 
 export interface FieldError {
