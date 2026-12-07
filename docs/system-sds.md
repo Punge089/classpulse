@@ -1,6 +1,6 @@
 # ClassPulse — System-Level Software Design Specification
 
-**Version:** 1.2 · **Owner:** Student B (`book6349`) · **Issues:** #3 and #33 · **Date:** 12 Nov 2026
+**Version:** 1.4 · **Owner:** Student B (`book6349`) · **Issues:** #3, #33, #87 and #153 · **Date:** 29 Nov 2026 · **Current as-built additions:** §9 (Sprint 2, F-12 slice) and §8.5 (live deployment)
 **Scope:** Part C of Deliverable 1, with a separate Lab 5 as-built deployment addendum. The Sprint 1 baseline remains unchanged; the addendum records the later system as integrated on `sprint-2-staging`.
 
 This SDS describes the whole ClassPulse system and marks later-sprint elements as planned. The shared source of truth is [`plan.md`](plan.md), especially §§2.4–2.9 and I-03. The approved product decisions are in [`design.md`](design.md). PR #15 has merged the SR-01 schema, migration, seed, API shell, client shell and test harness into `sprint-1-staging`; authentication and the feature routes are implemented by the subsequent Issues in the plan.
@@ -157,9 +157,12 @@ The current local workflow is documented in [`README.md`](../README.md): install
 
 Cloud deployment is planned for Lab 5, outside the Sprint 1 build: one Docker image containing the Express API and `client/dist` on Cloud Run, PostgreSQL on Cloud SQL, credentials in Secret Manager, and images in Artifact Registry. Apply committed migrations with `prisma migrate deploy` at release. Persist state in Cloud SQL; do not rely on a Cloud Run container's local disk. Use HTTPS and the Secure session-cookie setting in production.
 
-## 8. Lab 5 deployment architecture — implemented on staging, not live
+## 8. Lab 5 deployment architecture — as built and live
 
-This addendum describes the Lab 5 implementation integrated on `sprint-2-staging` at `9dae5997636687fa1ee0390bc66785a72262922f`. It does not change the Sprint 1 baseline or its fixed `v1.0.0-sprint1` tag. The release PR [#44](https://github.com/Punge089/classpulse/pull/44) is still a draft to `main`; no public service or live deployment result is claimed here.
+**Status at v1.4 (29 Nov 2026):** this architecture is live. §§8.1–8.3 describe the deployed design. §8.4 keeps the v1.2 evidence status from 12 November as a historical record. The current deployment is in §8.5.
+
+
+*Historical v1.2 context:* this addendum originally described the Lab 5 implementation integrated on `sprint-2-staging` at `9dae5997636687fa1ee0390bc66785a72262922f`. It does not change the Sprint 1 baseline or its fixed `v1.0.0-sprint1` tag. The release PR [#44](https://github.com/Punge089/classpulse/pull/44) is still a draft to `main`; no public service or live deployment result is claimed here.
 
 ### 8.1 Application and container lifecycle
 
@@ -179,7 +182,7 @@ Local examples use placeholders. Compose-only settings include `POSTGRES_USER`, 
 
 The release workflow reads `GCP_PROJECT_ID`, `GCP_REGION`, `WIF_PROVIDER` and `WIF_SERVICE_ACCOUNT` as non-secret `demo` environment identifiers. Human-provided credentials and secret values are not stored in this SDS or Git. Actual project access, resource names/regions, WIF bindings, Secret Manager configuration, the GitHub `demo` environment and main ruleset remain human gates listed in `autopilot/gates.md`.
 
-### 8.4 Evidence and current status
+### 8.4 Evidence status at v1.2 (historical, 12 Nov 2026)
 
 - **C-01 green:** [Actions run 43087862460](https://github.com/Punge089/classpulse/actions/runs/43087862460) passed `test-and-docker` at integration head `27fa76f`, including the Docker image build. At code-tested snapshot `1c3c95f`, the server suite passed 105/105 tests across 14 files, the client passed 1/1, both builds passed, and the clean-clone Docker harness passed 4/4. The C-01 evidence update merged in PR #46 at `9dae599`.
 - **Current release-head CI:** main-target run [43183774877](https://github.com/Punge089/classpulse/actions/runs/43183774877) passed at `9dae599`. This is CI evidence, not a deployment.
@@ -189,15 +192,63 @@ The release workflow reads `GCP_PROJECT_ID`, `GCP_REGION`, `WIF_PROVIDER` and `W
 
 The approved `main` release, cloud resources and all live C-02/C-04/C-05/C-06 evidence remain pending. The course section is still unconfirmed (the user said likely 31); do not finalize the PDF filename until confirmed. The final report/PDF, both-student review and human LEB2 submission remain separate Issue #33 deliverables.
 
+### 8.5 Current deployment (v1.4)
+
+- **Lab 5 acceptance:** C-05 persistence across restart, redeployment and compatible rollback/forward was verified after PRs #57/#63/#66. The approved main release was `1fe3e3b`, with revision `classpulse-00006-6w6` at 100% traffic.
+- **D2 candidate:** PR #150 merged `567b4fc`. The release PR CI (run 46153110914) and main-push Deploy (run 46155482624) each passed server 321, client 32 and Chromium 16, with 0 failed and 0 skipped.
+- **Image and revision:** the image manifest `sha256:5f95c1a5…f349628` matches the serving revision `classpulse-00009-5fk` at 100% traffic.
+- **Migration job:** Cloud Run job `classpulse-migrate` execution `classpulse-migrate-8ft2s` exited 0.
+- **Smoke checks:** `/api/health` 200, `/api/ready` 200, `/` 200 and unauthenticated `/api/auth/me` 401.
+- **Release path:** reviewed PR into `sprint-2-staging`, reviewed release PR into `main`, the mandatory `test-and-docker` check, then the main-push deploy. Cloud SQL (PostgreSQL) is the only durable store. Secrets stay in Secret Manager and the GitHub `demo` environment. None are in Git.
+
+## 9. Sprint 2 and Sprint 3 as-built additions (v1.4)
+
+The feature contracts (F-06..F-10, F-12) are normative. This section lists the system-level effect of each at the D2 candidate.
+
+**Data model** (all additive migrations; no existing row rewritten):
+
+| Migration | Change | Feature |
+|---|---|---|
+| `20261125110000_survey_lifecycle_audit` | `Survey.statusVersion`; `SurveyLifecycleEvent` (immutable publish/close/reopen audit) | F-03 Lab 7 |
+| `20261128013000_f07_question_types`, `20261128030000_f07_text_and_multi_answers` | `QuestionType` gains `TEXT`, `MULTI_CHOICE`; `Answer.text_value` (≤ 500); `AnswerSelectedOption` | F-07 |
+| `20261128120000_scheduled_closing` | nullable `Survey.closesAt` (UTC) | F-08 |
+| `20261129000000_section_eligibility` | `CourseSection`, `SurveySection`, nullable `Enrollment.sectionId`, `Response.sectionIdAtSubmission` snapshot | F-10 |
+
+F-06 uses `Survey.updatedAt` as the optimistic draft token and has no migration. F-09 and F-12 read existing rows and add no schema.
+
+**API** (owner routes mounted behind `requireAuth` + `requireRole("OWNER")`, respondent routes behind `RESPONDENT`; ownership failure is 404):
+
+| Route | Purpose | Feature |
+|---|---|---|
+| `PUT /api/owner/surveys/:id/questions` | Atomic draft question replacement with stale-token check | F-06/F-07 |
+| `PUT /api/owner/surveys/:id/schedule` | Set or clear `closesAt` on DRAFT/CLOSED with `expectedUpdatedAt` | F-08 |
+| `PUT /api/owner/surveys/:id/sections` | Select same-course sections on a draft | F-10 |
+| `POST /api/owner/surveys/:id/reopen`, `GET /api/owner/surveys/:id/lifecycle` | Controlled reopen and paginated audit | F-03 Lab 7 |
+| `GET /api/owner/surveys/:id/summary` | Aggregate summary including TEXT answered counts, MULTI_CHOICE option counts and the current-roster `responseRate` | F-05/F-07/F-10 |
+| `GET /api/owner/surveys/:id/export.csv` | Identified rating/single-choice CSV, `private, no-store` | F-12 |
+| `GET /api/responses/mine`, `GET /api/responses/:id` | Respondent's own history (cursor pagination) and detail | F-09 |
+| `POST /api/surveys/:surveyId/responses` | Submission locks the survey row, then enrollment. Checks section eligibility, then server-time availability, then validation | F-04/F-07/F-08/F-10 |
+
+**Concurrency and time:** every lifecycle, schedule, audience and submission write takes the `Survey` row lock first. Deadline and eligibility checks run after the lock, so a request that waited sees committed state (F-08 TEST-188/189/197, F-10 TEST-207).
+
+**UI:** draft question editor, closing-time form (local time and zone shown, stored UTC), section audience selector, current-roster rate on the summary, Download CSV with an identified-data notice, respondent *My responses* list and detail, and the reopen form with lifecycle history.
+
+**Permissions:** the role matrix in §5 still applies. New owner routes follow the same 401 → 403 → 404-before-validation order. New respondent reads are scoped by `respondentId`.
+
 ## Version history
 
 | Version | Change | Reason |
 |---|---|---|
+| 1.4 | Mark Lab 5 deployment live (§8.5), keep v1.2 evidence as historical, add Sprint 2 / F-12 as-built data, API, UI and concurrency additions (§9), accept the Lab 7 v1.3 revision. | Issue #153 (A with Claude Opus 5.5; B reviews as document owner): bring the SDS in line with the D2 candidate `567b4fc`. |
+| 1.3 | Lab 7 controlled reopen and audit design (section below). | Issue #87. Proposed 25 Nov. B C3 recorded and released through #143. |
 | 1.2 | Added a Lab 5 as-built deployment architecture, CI/release flow, evidence status and human-gate boundaries while retaining the Sprint 1 baseline. | Issue #33; reflects merged staging head `9dae599`; no live deployment is claimed. |
 | 1.1 | Clarified response endpoint check order, inactive-session handling, and production cookie security; split the role matrix by operation and named the PulseLine loading state. | Addressed the review on PR #16 and aligned the SDS with plan §§2.5/2.9 and F-01 §3. |
 
 
-## Lab 7 proposed system revision v1.3 - Issue #87
+## Lab 7 system revision v1.3 - Issue #87 (accepted, as built)
+
+*Status at v1.4: B recorded C3 on #87 and the revision was implemented and released through #143. The original proposal text below is preserved unchanged.*
+
 
 Prepared by A within #87 Files; B remains system-document owner/reviewer. This section revises the current proposed lifecycle design before implementation, while §§1-8 retain historical Sprint 1/Lab 5 context. B C3 pending; not as-built. [Normative feature contract](labs/lab-07/maintenance-contract.md).
 
