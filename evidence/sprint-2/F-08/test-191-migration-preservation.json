@@ -1,0 +1,148 @@
+{
+  "test": "TEST-191",
+  "feature": "F-08",
+  "ac": "AC-188",
+  "migration": "20261128120000_scheduled_closing",
+  "rows_before": {
+    "User": 3,
+    "Course": 1,
+    "Enrollment": 2,
+    "Question": 3,
+    "QuestionOption": 2,
+    "Response": 3,
+    "Answer": 5,
+    "AnswerSelectedOption": 0,
+    "SurveyLifecycleEvent": 1,
+    "Survey": 3
+  },
+  "survey_rows": 3,
+  "closesAt_column": "timestamp with time zone nullable=YES",
+  "checks": {
+    "other_tables_identical": true,
+    "survey_rows_identical_except_new_column": true,
+    "closesAt_null_on_all_old_rows": true
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "psql -d postgres -c DROP DATABASE IF EXISTS classpulse_f08_migration",
+      "exit": 0
+    },
+    {
+      "command": "psql -d postgres -c CREATE DATABASE classpulse_f08_migration",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -f server/prisma/migrations/20261106133049_sprint1_init/migration.sql",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -f server/prisma/migrations/20261125110000_survey_lifecycle_audit/migration.sql",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -f server/prisma/migrations/20261128013000_f07_question_types/migration.sql",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -f server/prisma/migrations/20261128030000_f07_text_and_multi_answers/migration.sql",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c ",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"User\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Course\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Enrollment\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Survey\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Question\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"QuestionOption\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Response\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Answer\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"AnswerSelectedOption\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"SurveyLifecycleEvent\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -f server/prisma/migrations/20261128120000_scheduled_closing/migration.sql",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"User\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Course\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Enrollment\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Survey\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Question\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"QuestionOption\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Response\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"Answer\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"AnswerSelectedOption\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT coalesce(json_agg(t ORDER BY t::text), '[]') FROM \"SurveyLifecycleEvent\" t",
+      "exit": 0
+    },
+    {
+      "command": "psql -d classpulse_f08_migration -c SELECT data_type || ' nullable=' || is_nullable FROM information_schema.columns",
+      "exit": 0
+    },
+    {
+      "command": "psql -d postgres -c DROP DATABASE classpulse_f08_migration",
+      "exit": 0
+    }
+  ]
+}

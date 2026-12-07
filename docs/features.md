@@ -1,6 +1,6 @@
 # Feature inventory — ClassPulse
 
-**Version 1.0 · 6 Nov 2026 · Author: Punge089 · Reviewer: book6349**
+**Version 1.2 · 29 Nov 2026 · Author: Punge089 · Reviewer: book6349** · current status in the table below; version history at the end
 
 Stable IDs. `SR-xx` is a system responsibility, `F-xx` a user-facing feature. `F-02` is intentionally unused;
 the number is left empty so existing IDs never change.
@@ -44,9 +44,33 @@ the number is left empty so existing IDs never change.
 - F-03, F-04 and F-05 need F-01 (login) and SR-01 (schema). F-04 and F-05 can be built and unit/API-tested
   without F-03, because tests create surveys directly in the database; only the full UI journey needs F-03.
 - F-07 touches authoring, answering and the summary, so it follows F-03, F-04 and F-05.
-- F-11 (anonymous) needs F-07 types and the Sprint 3 privacy design; F-12 needs F-11.
+- F-11 (anonymous) needs F-07 types and the Sprint 3 privacy design. F-12's **anonymous** export needs F-11. Revision v1.2 (D-09): the identified F-12 slice does not depend on F-11 and shipped first.
 
 
 ## Lab 7 F-03 maintenance extension (proposed v1.1, 25 November 2026)
 
-Issue #87 adds FR-19/BR-15 and revises BR-03 within existing F-03, preserving its stable ID and original Sprint 1 scope/history. Controlled reopening changes the formerly terminal CLOSED state through a separate owner-only operation with reason, optimistic lifecycle version and atomic audit; original publish-on-CLOSED rejection stays. This is not F-06 draft editing or a replacement for F-06..F-10. [Complete contract/impact/AC/STS](labs/lab-07/maintenance-contract.md). State: contract proposed, B C3 pending, no tests/code/release. Version 1.1 reason: record changed collection need before implementation; prior v1.0 inventory remains the historical baseline.
+Issue #87 adds FR-19/BR-15 and revises BR-03 within existing F-03, preserving its stable ID and original Sprint 1 scope/history. Controlled reopening changes the formerly terminal CLOSED state through a separate owner-only operation with reason, optimistic lifecycle version and atomic audit; original publish-on-CLOSED rejection stays. This is not F-06 draft editing or a replacement for F-06..F-10. [Complete contract/impact/AC/STS](labs/lab-07/maintenance-contract.md). State at v1.1 (25 Nov): contract proposed, before tests/code. Current state (v1.2): B C3 recorded, implemented and released through #143, and included in the D2 candidate. Version 1.1 reason: record the changed collection need before implementation. The v1.0 inventory remains the historical baseline.
+
+## Current status (D2 candidate `567b4fc`, 29 November 2026)
+
+| ID | Status | Contract / delivery | Verification at the candidate |
+|---|---|---|---|
+| SR-01, F-01, F-03, F-04, F-05 | Delivered (Sprint 1) | `v1.0.0-sprint1` / `d4bad74` | Sprint 1 suite re-run in candidate CI and replay. J1 journey |
+| F-03 Lab 7 extension | Delivered | #87 → #143 | TEST-100..114 in candidate CI |
+| F-06 | Delivered (Sprint 2) | #90 → PR #93 → #150 | AC-120..128 |
+| F-07 | Delivered (Sprint 2) | #134 → PR #137 → #150 | AC-140..151 |
+| F-08 | Delivered (Sprint 2) | #96 → PR #97 → #150. Remaining verification cases added in #153 | AC-180..189 |
+| F-09 | Delivered (Sprint 2) | #88 → PR #119 → #150 | AC-160..179 |
+| F-10 | Delivered (Sprint 2) | #135 → PR #136 → #150. TEST-207/209 added in #153 | AC-200..209 |
+| F-11 | Contract proposed, open review | #140 / PR #141 | Not implemented |
+| F-12 | Partial: identified rating/single-choice slice delivered | #138 → PR #139 → #150 | AC-240/245/247 passed. AC-241/242/246/248 partial. AC-243/244 open |
+| F-13 | Contract proposed, open review | #124 / PR #125 | Not implemented |
+| F-14 | Contract proposed, open review | #98 / PR #99 | One 500-response baseline (F-10 TEST-213 workload). Full matrix not run |
+
+## Version history
+
+| Version | Date | Change and reason |
+|---|---|---|
+| 1.0 | 6 Nov 2026 | Initial inventory of SR-01 and F-01..F-14. |
+| 1.1 proposed | 25 Nov 2026 | Lab 7 F-03 extension (#87), recorded before implementation. |
+| 1.2 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: record accepted Lab 7 status, the identified-only F-12 dependency revision (D-09) and the current status of every feature. No ID changes. |
