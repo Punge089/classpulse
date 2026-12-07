@@ -1,6 +1,6 @@
 # Software Requirements Specification — ClassPulse
 
-**Version 1.1 · 6 Nov 2026 · Author: Punge089 (Student A) · Reviewer: book6349 (Student B)** · see the version history at the end
+**Version 1.3 · 29 Nov 2026 · Author: Punge089 (Student A) · Reviewer: book6349 (Student B)** · see the version history at the end
 Course CPE 334, Project Deliverable 1, theme #10 (Review, Feedback, and Survey System).
 Source of the registry: `docs/plan.md` §2.2 (IDs are stable and never renumbered).
 
@@ -61,7 +61,7 @@ payment or any external API, real student data.
 | FR-16 | An owner creates an anonymous survey; respondents are told before answering. | 3 |
 | FR-17 | An owner exports responses as CSV (identified: with respondent; anonymous: without). | 3 |
 | FR-18 | An owner filters the summary by section and reads text answers. | 3 |
-| FR-19 | An owner reopens an own closed survey with a reason and current lifecycle version and reads durable lifecycle history; historical responses are preserved. Proposed #87, not implemented. | Lab 7 / D2 |
+| FR-19 | An owner reopens an own closed survey with a reason and current lifecycle version and reads durable lifecycle history; historical responses are preserved. Accepted change #87 (B C3), released through #143 and present in the D2 candidate `567b4fc`. | Lab 7 |
 
 **Observable behaviour of Sprint 1 requirements**
 
@@ -81,7 +81,7 @@ payment or any external API, real student data.
 |---|---|---|
 | BR-01 | Only `DRAFT` surveys may have questions added, changed or removed. | 2 |
 | BR-02 | A survey has 1–20 questions; prompt 1–300 chars; a `SINGLE_CHOICE` question has 2–6 distinct, non-empty options (≤ 100 chars); a `RATING` question has no options. Title 1–120 chars, description ≤ 1000. | 1 |
-| BR-03 | Original Sprint 1: DRAFT -> PUBLISHED (publish), PUBLISHED -> CLOSED (close). Lab 7 proposal #87 additionally permits CLOSED -> PUBLISHED through explicit owner reopen with reason/current lifecycle version; publish on CLOSED still rejects. See BR-15. | 1 + Lab 7 proposed |
+| BR-03 | Original Sprint 1: DRAFT -> PUBLISHED (publish), PUBLISHED -> CLOSED (close). Accepted Lab 7 change #87 additionally permits CLOSED -> PUBLISHED through explicit owner reopen with reason/current lifecycle version; publish on CLOSED still rejects. See BR-15. | 1 + Lab 7 |
 | BR-04 | Responses are accepted only while the survey is `PUBLISHED`. | 1 |
 | BR-05 | Only respondents enrolled in the survey's course may respond. | 1 |
 | BR-06 | At most one response per respondent per survey, including simultaneous attempts. | 1 |
@@ -89,7 +89,7 @@ payment or any external API, real student data.
 | BR-08 | An owner may create and manage surveys only for courses they own. | 1 |
 | BR-09 | A submitted response cannot be edited or deleted by the respondent. | 1 |
 | BR-10 | Identified surveys are labelled "Identified" before answering; identifiable responses are never labelled anonymous. | 1 |
-| BR-11 | Closing time, if set, must be in the future when publishing; after it, responses are rejected. | 2 |
+| BR-11 | Closing time, if set, must be in the future when publishing or reopening; a response at or after it is rejected, using server time sampled after the survey row lock (F-08 v1.2 with Lab 7 reopen, #130). | 2 |
 | BR-12 | `TEXT` answers ≤ 500 chars; `MULTI_CHOICE` answers pick 1…n distinct options of that question. | 2 |
 | BR-13 | Anonymous mode: no stored link between a respondent and their answers; participation is recorded separately; mode cannot change after publish. | 3 |
 | BR-14 | Aggregate results of an anonymous survey are hidden until it has ≥ 5 responses. | 3 |
@@ -133,13 +133,14 @@ Clarification of BR-07: a question marked `required: false` may be left unanswer
 | D-05 | Wrong role → 403; a record the caller does not own → 404. | A 404 does not reveal that another owner's survey or another student's response exists. |
 | D-06 | Opaque session token in an httpOnly cookie, hash stored in a `Session` table. | Logout can invalidate immediately (NFR-04); no token in client code. |
 | D-07 | Ratings are integers 1–5. | Simple, comparable averages and distributions. |
-| D-08 | Original Sprint 1 made CLOSED terminal. Lab 7 proposal #87 allows explicit controlled reopen, never a return to DRAFT. | Changed need: extend collection after a class interruption without cloning or losing answers; retain reasons and audit. B team review pending. |
+| D-08 | Original Sprint 1 made CLOSED terminal. Accepted Lab 7 change #87 allows explicit controlled reopen, never a return to DRAFT. | Changed need: extend collection after a class interruption without cloning or losing answers; retain reasons and audit. B recorded C3 on #87; released through #143. Per the supplied course announcement, no individual instructor/TA approval is required ([record](labs/lab-07/assignment-changes.md)). |
+| D-09 | F-12 CSV export ships first as an identified-only slice (rating and single-choice), independent of F-11. Anonymous export (no respondent columns) remains dependent on F-11. | Delivers a tested Sprint 3 workflow without weakening BR-13/NFR-08. The identified notice keeps BR-10. Recorded in the F-12 contract on #138 and reviewed by B on PR #139. |
 
 ## 10. Open questions and their resolution
 
 | ID | Question | Resolution |
 |---|---|---|
-| Q-01 | Can owners see raw identified answers? | Not in Sprint 1 (D-03). Reconsidered with CSV export in Sprint 3 (FR-17). |
+| Q-01 | Can owners see raw identified answers? | Not in Sprint 1 (D-03). From the F-12 slice, an owner can export the raw answers of their own identified surveys as CSV, with a visible identified-data notice (FR-17, D-09). The summary still shows aggregates only. |
 | Q-02 | May a respondent edit a submitted response? | No (BR-09, D-04). |
 | Q-03 | Is anonymity needed in Sprint 1? | No. Allowed later by the course specification; planned as F-11 in Sprint 3. |
 | Q-04 | What happens to an optional question left blank? | No answer row is stored (clarification under BR-07). |
@@ -150,4 +151,23 @@ Clarification of BR-07: a question marked `required: false` may be left unanswer
 |---|---|---|
 | 1.0 | 6 Nov 2026 | Initial SRS. |
 | 1.1 | 6 Nov 2026 | After the review of PR #12 by book6349: D-04 no longer attributes both BR-06 and BR-09 to one database constraint (BR-06 is the unique constraint, BR-09 is the API exposing no write route); NFR-01's verification now includes TEST-57, which checks that no plaintext password or session token reaches the server's logs. |
-| 1.2 proposed | 25 Nov 2026 | Issue #87, A: revise BR-03/D-08 and add FR-19/BR-15 before tests/code for controlled reopening. B agreement/C3 pending; old terminal behavior retained in tag/history. Detailed AC-100..111/TEST-100..114 in [Lab 7 contract](labs/lab-07/maintenance-contract.md). |
+| 1.2 | 25 Nov 2026 | Issue #87, A: revise BR-03/D-08 and add FR-19/BR-15 before tests/code for controlled reopening. Proposed on this date. B C3 was later recorded on #87 and the change released through #143. The old terminal behavior is retained in tag/history. Detailed AC-100..111/TEST-100..114 in [Lab 7 contract](labs/lab-07/maintenance-contract.md). |
+| 1.3 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: record the current product at the D2 candidate. FR-19/BR-15/BR-03/D-08 are accepted and released. BR-11 now states the F-08 v1.2 reopen and post-lock time rules. D-09 records the identified-only F-12 slice. Q-01 is resolved for identified export. §12 adds current delivery status. No ID is renumbered and no requirement is removed. |
+
+## 12. Current delivery status (D2 candidate `567b4fc`, 29 November 2026)
+
+| Requirements | Feature | Status |
+|---|---|---|
+| FR-01..09, BR-02..10, NFR-01..05, NFR-09 | SR-01, F-01, F-03..F-05 | Delivered in Sprint 1 (`v1.0.0-sprint1`) and regression-tested on the candidate |
+| FR-10, BR-01 | F-06 | Delivered in Sprint 2 |
+| FR-11, BR-12 | F-07 | Delivered in Sprint 2 |
+| FR-12, BR-11 | F-08 | Delivered in Sprint 2 |
+| FR-13 | F-09 | Delivered in Sprint 2 |
+| FR-14, FR-15 | F-10 | Delivered in Sprint 2 |
+| FR-19, BR-15, BR-03 revision | F-03 (Lab 7 #87) | Delivered (Lab 7 release #143) |
+| FR-17 | F-12 | Partial: identified rating/single-choice export delivered. TEXT/MULTI_CHOICE and anonymous export remain |
+| FR-16, BR-13, BR-14, NFR-08 | F-11 | Contract proposed (#141), not implemented |
+| FR-18 | F-13 | Contract proposed (#125), not implemented |
+| NFR-06, NFR-07, NFR-10 | F-14 | Contract proposed (#99). Sprint 1 NFR-07 checks pass. One 500-response baseline measured, the rest not run |
+
+Per-AC and per-test results are in [traceability.md](traceability.md).
