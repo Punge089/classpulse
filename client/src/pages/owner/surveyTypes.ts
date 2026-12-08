@@ -1,4 +1,5 @@
 export type SurveyStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
+export type SurveyMode = "IDENTIFIED" | "ANONYMOUS";
 export type QuestionType = "RATING" | "SINGLE_CHOICE" | "TEXT" | "MULTI_CHOICE";
 
 export interface Course {
@@ -13,7 +14,8 @@ export interface SurveyListItem {
   title: string;
   status: SurveyStatus;
   courseCode: string;
-  responseCount: number;
+  responseCount?: number;
+  mode?: SurveyMode;
 }
 
 export interface SurveyQuestion {
@@ -31,7 +33,7 @@ export interface SurveyDetail {
   courseCode: string;
   title: string;
   description: string | null;
-  mode: "IDENTIFIED";
+  mode: SurveyMode;
   status: SurveyStatus;
   publishedAt: string | null;
   statusVersion: number;

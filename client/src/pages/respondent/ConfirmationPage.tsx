@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { ApiClientError, apiFetch } from "../../api";
 import { PulseLine } from "../../components/pulse/PulseLine";
 import { RatingDots } from "../../components/pulse/RatingDots";
@@ -24,10 +24,12 @@ interface SavedResponse {
 
 export function ConfirmationPage() {
   const { id } = useParams();
+  const { state } = useLocation();
   const [response, setResponse] = useState<SavedResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (id === "anonymous") return;
     let cancelled = false;
     setResponse(null);
     setError(null);
@@ -40,6 +42,18 @@ export function ConfirmationPage() {
       });
     return () => { cancelled = true; };
   }, [id]);
+
+  if (id === "anonymous") {
+    if (state?.anonymousSubmitted !== true) return <Navigate replace to="/surveys" />;
+    return (
+      <>
+        <h1>Response submitted</h1>
+        <PulseLine width={240} />
+        <p className="cp-card p-3 mt-3">Your anonymous submission was saved.</p>
+        <Link to="/surveys" className="btn btn-primary">Back to surveys</Link>
+      </>
+    );
+  }
 
   if (error) {
     return (

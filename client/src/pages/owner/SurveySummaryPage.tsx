@@ -28,13 +28,16 @@ type MultiChoiceQuestionSummary = {
 };
 type TextQuestionSummary = { questionId: number; prompt: string; type: "TEXT"; text: { answeredCount: number } };
 
-type Summary = {
+type VisibleSummary = {
   surveyId: number;
   status: string;
+  mode?: "IDENTIFIED" | "ANONYMOUS";
+  suppressed?: false;
   responseCount: number;
   responseRate?: { respondedEligible: number; eligible: number; percent: number | null };
   questions: Array<RatingQuestionSummary | ChoiceQuestionSummary | MultiChoiceQuestionSummary | TextQuestionSummary>;
 };
+type Summary = VisibleSummary | { surveyId: number; status: string; mode: "ANONYMOUS"; suppressed: true };
 
 function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
   const [pending, setPending] = useState(false);
@@ -118,7 +121,10 @@ export function SurveySummaryPage() {
       <h1 id="summary-heading">Survey summary</h1>
       {loading && <PulseLine width={240} animate />}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!loading && summary && (
+      {!loading && summary?.suppressed && (
+        <p className="cp-card p-3 mt-3" role="status">Anonymous results are available after five submissions.</p>
+      )}
+      {!loading && summary && !summary.suppressed && (
         <>
           <p className="cp-card p-3 mt-3" aria-label={`Response count: ${summary.responseCount}`}>
             <strong>Responses:</strong> {summary.responseCount}
@@ -133,7 +139,8 @@ export function SurveySummaryPage() {
             </section>
           )}
           {summary.responseCount === 0 && <p className="cp-muted">No responses yet</p>}
-          {summary.status !== "DRAFT" && (
+          {summary.mode === "ANONYMOUS" && <p className="cp-muted">Anonymous survey · Whole-survey results</p>}
+          {summary.mode !== "ANONYMOUS" && summary.status !== "DRAFT" && (
             summary.questions.some(question => question.type === "TEXT" || question.type === "MULTI_CHOICE")
               ? <p className="cp-muted">CSV download currently supports rating and single-choice surveys.</p>
               : <IdentifiedCsvDownload key={summary.surveyId} surveyId={summary.surveyId} />
