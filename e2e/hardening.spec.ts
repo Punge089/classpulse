@@ -664,23 +664,67 @@ test("TEST-285/286/287 login preserves keyboard input through pending and servic
   await expectWithinViewport(page, [email, password, alert, page.getByRole("button", { name: "Sign in" })]);
 });
 
-test("TEST-285 respondent list keeps an unbroken published title within the 375px viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test("TEST-285 respondent list keeps a long title, course, mode, deadline and Submitted badge keyboard-usable", async ({ page }, testInfo) => {
   const title = "RespondentSurveyTitle".repeat(6).slice(0, 120);
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.route("**/api/surveys", route => route.fulfill({ json: { surveys: [{
     id: 987654322,
     title,
     courseCode: "CPE334",
     mode: "IDENTIFIED",
     status: "PUBLISHED",
-    hasResponded: false,
-    closesAt: null
+    hasResponded: true,
+    closesAt: "2026-12-31T23:59:00.000Z"
   }] } }));
+  await page.route("**/api/surveys/987654322", route => route.fulfill({
+    status: 404,
+    json: { error: { code: "NOT_FOUND", message: "Survey not found" } }
+  }));
   await signIn(page, "student1@classpulse.test", seedPassword());
   await expect(page).toHaveURL(/\/surveys$/);
 
   const heading = page.getByRole("heading", { name: "Available surveys" });
   const survey = page.getByRole("link", { name: title, exact: true });
   const mode = page.getByText("CPE334 · Identified survey", { exact: true });
-  await expectWithinViewport(page, [heading, survey, mode]);
+  const deadline = page.getByText(/Closes/);
+  const submitted = page.getByText("Submitted", { exact: true });
+  const controls = [heading, survey, mode, deadline, submitted];
+  const measurements: Array<{ width: number; overflow: number; contentInsideViewport: boolean }> = [];
+
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    const boxes = [];
+    for (const control of controls) {
+      await expect(control).toBeVisible();
+      boxes.push(await control.boundingBox());
+    }
+    const contentInsideViewport = boxes.every(box => box !== null && box.x >= -1 && box.x + box.width <= viewportWidth + 1);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    measurements.push({ width, overflow, contentInsideViewport });
+    await page.screenshot({ path: testInfo.outputPath("respondent-list-" + width + ".png") });
+  }
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  let titleReachedByKeyboard = false;
+  for (let tab = 0; tab < 20; tab += 1) {
+    await page.keyboard.press("Tab");
+    if (await survey.evaluate(element => element === document.activeElement)) {
+      titleReachedByKeyboard = true;
+      break;
+    }
+  }
+  expect(titleReachedByKeyboard).toBe(true);
+  const hasVisibleKeyboardFocus = await survey.evaluate(element => {
+    const style = window.getComputedStyle(element);
+    const outlined = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+    return element.matches(":focus-visible") && (outlined || style.boxShadow !== "none");
+  });
+  expect(hasVisibleKeyboardFocus).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/surveys\/987654322$/);
+
+  const failedWidths = measurements.filter(sample => sample.overflow > 1 || !sample.contentInsideViewport);
+  expect(failedWidths, "Respondent-list measurements: " + JSON.stringify(measurements)).toEqual([]);
 });
