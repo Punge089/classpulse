@@ -44,7 +44,8 @@ for (const width of [375, 768, 1280]) {
     const course = courses.find(item => item.code === "CPE334");
     expect(course).toBeDefined();
 
-    const title = `${String(width).padStart(3, "0")}${"S".repeat(117)}`;
+    const prefix = String(width);
+    const title = `${prefix}${"S".repeat(120 - prefix.length)}`;
     expect(title).toHaveLength(120);
     const created = await page.request.post("/api/owner/surveys", { data: {
       courseId: course!.id,
