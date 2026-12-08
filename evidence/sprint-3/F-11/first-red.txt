@@ -38,3 +38,7 @@ Local Chromium RED (8 December 2026 ICT)
 Command: npm run test:e2e -- e2e/anonymous-mode.spec.ts --reporter=line
 Tested commit: 85981f06ad5f49eaa5718b659cca41339a24de81
 Disposable PostgreSQL 18.4 on loopback, fresh baseline migrations, synthetic seed. TEST-221: 0 passed, 1 failed, 0 skipped. The browser reached the owner survey form and timed out waiting for the Identified mode radio, which the baseline form does not render. A first attempt timed out waiting for New survey because the test navigated before sign-in completed. Commit 85981f0 waits for the owner and respondent routes before continuing. Two earlier database-launch attempts did not run tests, due to an unavailable port and the Windows PostgreSQL process-launch wrapper. No browser trace was committed.
+
+Lifecycle mode-field follow-up RED (8 December 2026 ICT)
+Command: npm test -- tests/api/anonymousMode.test.ts in server, fresh PostgreSQL 18.4 test database. Test-only commit 670df99.
+TEST-220 expected 400 when sending mode on publish, but the action returned 200 and ignored the field. Result: 8 passed, 1 failed, 0 skipped. The new close/reopen assertions were present in the same test but were not reached on RED.
