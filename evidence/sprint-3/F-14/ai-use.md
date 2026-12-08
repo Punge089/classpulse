@@ -30,3 +30,8 @@ The local Playwright command could not start in this worktree because the packag
 ## Expanded TEST-285 RED record
 
 B, assisted by Codex GPT-6, extended the test-only respondent-list check after A approved the scoped SurveyListPage.tsx correction in #98 comment 7527297812. Exact CI run 48135329241 tested test head a67b0bf8cf7537e827492e9346ac5f3d9f2a026b on merge candidate b7b30ce1353a8853cb5c4cf70e09c92e701c8edf. It passed 355 server and 36 client tests; Chromium passed 39, failed 1, skipped 0; builds and artifact retention passed; Docker skipped after the expected browser failure. The mocked 120-character row measured 687/298/42px overflow at 375/768/1280px. Keyboard focus and Enter navigation passed. No product source changed before this RED. Full output is in respondent-list-red.txt.
+
+
+## Respondent-list GREEN
+
+After the committed test-only RED, B used Codex GPT-6 to add min-width:0 to the row content and Bootstrap text-break to the respondent title link in SurveyListPage.tsx. Product source commit 159108cc2344b22029e97e84baa43f970b8b3698 passed exact CI run 48138299042: 355 server tests across 30 files, 36 client tests across 7 files and 40 Chromium tests, zero failures or skips; builds, artifact retention and Docker passed. TEST-285 verified the full 120-character title, course/mode, closing time, Submitted badge, 375/768/1280 CSS px bounds and keyboard focus/Enter navigation. The synthetic list fixture is mocked; no persisted fixture is claimed. Numeric green viewport measurements were not printed and are not fabricated. Details are in respondent-list-green.txt.
