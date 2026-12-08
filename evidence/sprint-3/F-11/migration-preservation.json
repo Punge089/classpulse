@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "postgres": "18.4, disposable loopback",
+  "baseline_commit": "1cc37a6e0a1ba2a186b4215ddde3d57d9abc8f50",
+  "migration": "20261130000000_anonymous_mode",
+  "migration_sha256": "fbfb5190c34768e08fd732f772a2ea080427f8d430e503bdf5e5d839a89a220a",
+  "before": {
+    "answerCount": 1,
+    "fingerprint": "bb8f24b2301bc8cb1c1df7c5d8c9f86f",
+    "surveyCount": 1,
+    "nonIdentified": 0,
+    "responseCount": 1
+  },
+  "after": {
+    "answerCount": 1,
+    "fingerprint": "bb8f24b2301bc8cb1c1df7c5d8c9f86f",
+    "surveyCount": 1,
+    "nonIdentified": 0,
+    "responseCount": 1
+  },
+  "anonymous": {
+    "answers": 0,
+    "batches": 0,
+    "options": 0,
+    "modeAvailable": true,
+    "participation": 0
+  },
+  "executed_sql_sha256": "997ecff2c0fea99a26af24accc24fba98425eabce62314a86fca39132c09382b",
+  "difference_from_executed_sql": "Removed one trailing blank line. All SQL statements are unchanged."
+}

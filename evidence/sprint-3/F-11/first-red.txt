@@ -1,0 +1,44 @@
+Selected CI checkout and server log lines. ANSI control characters removed.
+
+test-and-docker	Check out source	2026-11-28T03:53:42.1261790Z HEAD is now at 54aff85 Merge 8a19ef04b3364d6574f7195263caa47022b875e4 into ac630fb4a7e465a5410beb2cccb24f91255d8cd0
+test-and-docker	Check out source	2026-11-28T03:53:42.1354814Z 54aff85e2720ce1931cdd44c99871604accc96bb
+test-and-docker	Test server	﻿2026-11-28T03:54:03.7897835Z ##[group]Run npm test
+test-and-docker	Test server	2026-11-28T03:54:40.6472111Z    × TEST-220 creates each supported mode and rejects an unsupported mode 285ms
+test-and-docker	Test server	2026-11-28T03:54:40.6472964Z      → expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+test-and-docker	Test server	2026-11-28T03:54:42.3829474Z ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+test-and-docker	Test server	2026-11-28T03:54:42.3832133Z  FAIL  tests/api/anonymousMode.test.ts > TEST-220 creates each supported mode and rejects an unsupported mode
+test-and-docker	Test server	2026-11-28T03:54:42.3852649Z AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+test-and-docker	Test server	2026-11-28T03:54:42.4032694Z       Tests  1 failed | 272 passed (273)
+test-and-docker	Test server	2026-11-28T03:54:42.4078848Z ##[error]AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+test-and-docker	Test server	2026-11-28T03:54:42.4357113Z ##[error]Process completed with exit code 1.
+
+Current-staging RED replay (8 December 2026 ICT)
+Run 47894478444; npm test in server; head 4147e80898e83f58ddcaa12f398fbc9518f61580; checkout 7de107e027d7a36471d4d203dd86370c2fed8678; base 5bf38b583f20a69a74e642532ecf810e962e09bd.
+test-and-docker	Test server	2026-12-07T18:47:35.4773097Z  FAIL  tests/api/anonymousMode.test.ts > TEST-220 creates each supported mode and rejects an unsupported mode
+test-and-docker	Test server	2026-12-07T18:47:35.4788597Z AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+test-and-docker	Test server	2026-12-07T18:47:35.4935654Z       Tests  1 failed | 332 passed (333)
+test-and-docker	Test server	2026-12-07T18:47:35.4969581Z ##[error]AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
+The failed server step prevented client, Chromium, build and Docker steps from running.
+
+Expanded RED (8 December 2026 ICT)
+Run 48049523785; npm test in server; head 1656c39c4412259954fd7ad9d54aacffaabcb62f; checkout 8d02e44124c6b8f792016eb43b7977effdeb36ea; base c8b451fd60aa0dccc2ab9b7f988a920515f05fcb.
+TEST-220 received IDENTIFIED for an explicit ANONYMOUS request. Seven subsequent anonymous API cases stopped at setup because the baseline Prisma enum rejected ANONYMOUS. TEST-228 identified compatibility passed. These setup failures do not yet exercise the individual assertions past fixture creation.
+test-and-docker	Test server	2026-12-08T11:26:27.1739893Z  FAIL  tests/api/anonymousMode.test.ts > TEST-220 creates each supported mode and rejects an unsupported mode
+test-and-docker	Test server	2026-12-08T11:26:27.1945679Z  FAIL  tests/api/anonymousMode.test.ts > TEST-222 anonymous response writes separate stores and exposes no answer reference
+test-and-docker	Test server	2026-12-08T11:26:27.1973225Z  FAIL  tests/api/anonymousMode.test.ts > TEST-223 concurrent duplicate anonymous submissions retain one complete pair
+test-and-docker	Test server	2026-12-08T11:26:27.1994169Z  FAIL  tests/api/anonymousMode.test.ts > TEST-223 a failed anonymous batch insert rolls back participation
+test-and-docker	Test server	2026-12-08T11:26:27.2013086Z  FAIL  tests/api/anonymousMode.test.ts > TEST-224 anonymous submission keeps role, enrollment, section, lifecycle and type guards
+test-and-docker	Test server	2026-12-08T11:26:27.2033197Z  FAIL  tests/api/anonymousMode.test.ts > TEST-225 owner sees no metrics through four anonymous submissions and safe aggregates at five
+test-and-docker	Test server	2026-12-08T11:26:27.2051332Z  FAIL  tests/api/anonymousMode.test.ts > TEST-226 only the participant sees their anonymous marker without answer details
+test-and-docker	Test server	2026-12-08T11:26:27.2065565Z  FAIL  tests/api/anonymousMode.test.ts > TEST-227 anonymous CSV and analysis remain unavailable through the threshold
+test-and-docker	Test server	2026-12-08T11:26:27.2083566Z       Tests  8 failed | 333 passed (341)
+CI skipped 8 downstream steps including client and TEST-221 Chromium. Migration preservation is pending.
+
+Local Chromium RED (8 December 2026 ICT)
+Command: npm run test:e2e -- e2e/anonymous-mode.spec.ts --reporter=line
+Tested commit: 85981f06ad5f49eaa5718b659cca41339a24de81
+Disposable PostgreSQL 18.4 on loopback, fresh baseline migrations, synthetic seed. TEST-221: 0 passed, 1 failed, 0 skipped. The browser reached the owner survey form and timed out waiting for the Identified mode radio, which the baseline form does not render. A first attempt timed out waiting for New survey because the test navigated before sign-in completed. Commit 85981f0 waits for the owner and respondent routes before continuing. Two earlier database-launch attempts did not run tests, due to an unavailable port and the Windows PostgreSQL process-launch wrapper. No browser trace was committed.
+
+Lifecycle mode-field follow-up RED (8 December 2026 ICT)
+Command: npm test -- tests/api/anonymousMode.test.ts in server, fresh PostgreSQL 18.4 test database. Test-only commit 670df99.
+TEST-220 expected 400 when sending mode on publish, but the action returned 200 and ignored the field. Result: 8 passed, 1 failed, 0 skipped. The new close/reopen assertions were present in the same test but were not reached on RED.
