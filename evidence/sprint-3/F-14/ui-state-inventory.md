@@ -1,0 +1,40 @@
+# F-14 UI state inventory - working checkpoint
+
+Date: 8 December 2026 (Asia/Bangkok)
+Source reviewed: sprint-2-staging at b108a2b570e0ff901e11c4faaf7c9f66ec7cf101.
+Purpose: map the screens and visible states that still need verification for NFR-07 and NFR-10.
+
+This is a source-review checklist, not a final acceptance result. The F-13 implementation branch and the late F-11/F-12 work are not part of this staging snapshot. The final integrated release candidate, deployed behavior, and human UAT remain unverified.
+
+## Current route inventory
+
+| Route | Screen and states to verify | Evidence checkpoint |
+|---|---|---|
+| / and unknown paths | Root redirect to login; not-found page; signed-out, wrong-role, and expired-session behavior at role guards. | No F-14 viewport/state run listed for these transitions. |
+| /login | Idle form, request pending, invalid credentials and service error; keyboard submit and visible focus. | TEST-285 covers owner sign-in at 375px and 1280px in PR #99. Auth failure coverage is in the existing browser suite; full responsive/error matrix remains open. |
+| /owner | Owner survey list loading, empty, loaded, and API error; links and list overflow. | TEST-286 covers loading, empty, and 503 at 375px in PR #99. |
+| /owner/surveys/new | Course loading/error, required-field validation, option/question limits, submitting, and create failure; keyboard access to all form controls. | TEST-285 reaches and saves a draft at 375px and 1280px. Remaining validation/error states need final-candidate checks. |
+| /owner/surveys/:id | Loading/not-found, draft/published/closed lifecycle actions, pending and failed mutations, stale-version reload, scheduled close, reopen reason validation, and lifecycle-history loading/empty/error/retry/pagination. | Existing lifecycle tests cover several paths. F-14 still needs a single 375px screen/state inventory on the integrated candidate. |
+| /owner/surveys/:id/edit | Loading/not-found, validation, save pending/failure, 409 stale edit with unsaved content retained, and add/remove/reorder controls by keyboard. | Source branches exist; targeted final-candidate 375px checks are open. |
+| /owner/surveys/:id/summary | Loading/error, no responses, empty eligible roster, aggregate results, and CSV pending/error; test long values, wrapping, and no horizontal overflow. | TEST-285 includes the owner draft screen only. F-13 section/text filters and F-12 export integration are pending on this staging snapshot. |
+| /surveys | Respondent list loading, empty, loaded, and API error; keyboard navigation and long-title wrapping. | TEST-286 covers loading, empty, and 503 at 375px in PR #99. |
+| /surveys/:id | Answer-form loading/error, required-field validation, pending/failed submit, closed survey, and keyboard-only completion. | TEST-287 covers an identified answer flow at 375px. F-11 anonymous-mode behavior is pending integration. |
+| /responses/:id | Confirmation loading, saved-response readback, and missing/foreign response error; confirm visible status and keyboard navigation. | Existing journey tests cover the success route; F-14 mobile/error evidence remains open. |
+| /my-responses and /my-responses/:responseId | History/detail loading, empty list, service error/retry, pagination pending/failure/retry, and foreign-response denial. | Existing history tests cover API states; targeted 375px inventory and full keyboard pass remain open. |
+
+## Late integration rows
+
+| Feature | Required final-candidate verification | Current status |
+|---|---|---|
+| F-11 anonymous mode | Anonymous answer flow, explicit mode label, privacy-safe owner summary, and per-population threshold behavior. | Pending integration and F-11 readiness; no threshold test may be weakened. |
+| F-12 export | Supported answer types, safe CSV download, pending/error states, and identified-survey labeling. | Pending integration; candidate behavior and browser evidence not yet recorded here. |
+| F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | B branch 5e3b4e9043e180c67782e8092dc526defbcc94a6 failed exact-head CI run 48064535214 at the existing TEST-150/151 visibility assertion; a narrow scope update and reviewer C3 are pending. It is not in staging b108. |
+| F-14 benchmark | Measure the release candidate with 500 responses and 20 timed requests; preserve raw samples, authorization checks, and data cleanup. | Baseline p95 49.0904 ms is recorded for source f96c94e, not the final release candidate. T23 remains open. |
+
+## Verified test checkpoint
+
+PR #99 head 2268953edf7fd7f498dd642eecf4280391941dd2 was tested by CI run 48058749426 against staging b108a2b570e0ff901e11c4faaf7c9f66ec7cf101. The run passed 342 server tests across 29 files, 36 client tests across 7 files, and 23 Chromium tests; server/client builds and Docker passed; 0 failures and 0 skips. This confirms that PR #99's present baseline tests pass. It does not close the pending rows above or establish the final integrated candidate.
+
+## Next checks
+
+After each late feature merges into staging, rerun the route inventory at 375 CSS px with meaningful long titles/text and stable page states. Record each test ID, exact candidate commit, command, counts, failures/skips, and evidence path. Keep untested or unavailable rows explicitly pending; do not claim NFR-07 or NFR-10 complete until every final route has candidate-specific results.
