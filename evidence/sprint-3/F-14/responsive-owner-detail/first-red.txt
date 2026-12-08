@@ -1,0 +1,8 @@
+# F-14 owner-detail first RED
+
+- Issue/PR: #167 / #168. Base: `sprint-2-staging` at `13da350d0ae5624f66869d9f20ec6b5257a8fcdb`. Test-only commits: `419a4540eb12e42714625760e6b501e8483db89a`, then test-fixture correction `044b69898fb6e3e75ad016300271558ca396f4e0`.
+- The first test run [48114270411](https://github.com/Punge089/classpulse/actions/runs/48114270411) found 1673px overflow at 375px and 1648px at 768px. Its 1280px case exposed a test fixture typo (121 characters, expected 120), not a product result. The test-only correction set every fixture to exactly 120 characters before rerunning.
+- Corrected exact-PR-head RED run [48116085976](https://github.com/Punge089/classpulse/actions/runs/48116085976), job 147653736993, checked head `044b69898fb6e3e75ad016300271558ca396f4e0` against base `13da350d0ae5624f66869d9f20ec6b5257a8fcdb`.
+- Server `npm test`: 355 passed across 30 files, 0 failed, 0 skipped. Client `npm test`: 36 passed across 7 files, 0 failed, 0 skipped. Both builds, migrations and synthetic account seed passed.
+- Browser `npm run test:e2e -- --reporter=line`: 32 passed, 3 failed, 0 skipped. All three failures are this new persisted 120-character owner-detail regression: document overflow measured 1673px at 375px, 1648px at 768px and 1872px at 1280px; the test expected at most 1px. No product code had been changed.
+- Docker was skipped by the sequential workflow after the expected browser failures. The full test output and traces are retained in run 48116085976.
