@@ -141,4 +141,20 @@ test("TEST-266 a seeded owner uses section filters, safe text, stale-response gu
   await loadMore.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("continued value", { exact: true })).toBeVisible();
+
+  await page.unroute(/\/api\/owner\/surveys\/\d+\/analysis/);
+  await page.goto("/owner/surveys/new");
+  await page.getByLabel("Course", { exact: true }).selectOption({ label: "CPE334 — Software Engineering" });
+  await page.getByLabel("Title", { exact: true }).fill("F13 anonymous suppression integration");
+  await page.getByLabel("Question 1 text").fill("Rate this class");
+  await page.getByRole("radio", { name: /^Anonymous/ }).check();
+  await page.getByRole("button", { name: "Create survey" }).click();
+  await expect(page).toHaveURL(/\/owner\/surveys\/\d+$/);
+  const anonymousSurvey = new URL(page.url()).pathname.match(/\/(\d+)$/);
+  expect(anonymousSurvey).not.toBeNull();
+
+  await page.goto(`/owner/surveys/${anonymousSurvey![1]}/summary`);
+  await expect(page.getByRole("status")).toContainText("Anonymous results are available after five submissions.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByLabel(/Response count:/)).toHaveCount(0);
 });
