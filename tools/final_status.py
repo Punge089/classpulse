@@ -89,12 +89,16 @@ def main():
                   if line.strip().lower().startswith("- [x]") and "]" in line}
 
     def ci(pr):
-        rolls = pr.get("statusCheckRollup") or []
-        if not rolls:
+        required_checks = [
+            check for check in (pr.get("statusCheckRollup") or [])
+            if check.get("name") == "test-and-docker"
+        ]
+        if not required_checks:
             return "no-CI"
-        if any(r.get("conclusion") in ("FAILURE", "CANCELLED", "TIMED_OUT") for r in rolls):
+        completed = [check for check in required_checks if check.get("status") == "COMPLETED"]
+        if any(check.get("conclusion") != "SUCCESS" for check in completed):
             return "CI-FAIL"
-        if all(r.get("conclusion") in ("SUCCESS", "SKIPPED", "NEUTRAL") for r in rolls):
+        if len(completed) == len(required_checks):
             return "CI-green"
         return "CI-running"
 
@@ -112,7 +116,7 @@ def main():
         if pr["state"] == "MERGED":
             return "DONE (merged)"
         if pr["state"] == "CLOSED":
-            return "DONE (closed)"
+            return "closed without merge"
         if pr["isDraft"]:
             return f"draft ({ci(pr)})"
         rev = latest_review(pr, "B" if side(pr) == "A" else "A")
