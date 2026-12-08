@@ -47,5 +47,17 @@
       "skipped": 0
     },
     "workflow_steps_skipped": 8
+  },
+  "browser_red": {
+    "command": "npm run test:e2e -- e2e/anonymous-mode.spec.ts --reporter=line",
+    "checkout": "85981f06ad5f49eaa5718b659cca41339a24de81",
+    "test": "TEST-221",
+    "actual": "Identified mode radio is absent from the create form",
+    "exit_code": 1,
+    "tests": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
   }
 }

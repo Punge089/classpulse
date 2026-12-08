@@ -33,3 +33,8 @@ test-and-docker	Test server	2026-12-08T11:26:27.2051332Z  FAIL  tests/api/anonym
 test-and-docker	Test server	2026-12-08T11:26:27.2065565Z  FAIL  tests/api/anonymousMode.test.ts > TEST-227 anonymous CSV and analysis remain unavailable through the threshold
 test-and-docker	Test server	2026-12-08T11:26:27.2083566Z       Tests  8 failed | 333 passed (341)
 CI skipped 8 downstream steps including client and TEST-221 Chromium. Migration preservation is pending.
+
+Local Chromium RED (8 December 2026 ICT)
+Command: npm run test:e2e -- e2e/anonymous-mode.spec.ts --reporter=line
+Tested commit: 85981f06ad5f49eaa5718b659cca41339a24de81
+Disposable PostgreSQL 18.4 on loopback, fresh baseline migrations, synthetic seed. TEST-221: 0 passed, 1 failed, 0 skipped. The browser reached the owner survey form and timed out waiting for the Identified mode radio, which the baseline form does not render. A first attempt timed out waiting for New survey because the test navigated before sign-in completed. Commit 85981f0 waits for the owner and respondent routes before continuing. Two earlier database-launch attempts did not run tests, due to an unavailable port and the Windows PostgreSQL process-launch wrapper. No browser trace was committed.
