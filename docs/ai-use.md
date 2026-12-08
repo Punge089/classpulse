@@ -419,3 +419,7 @@ A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to audit the D2
 A/Punge089 asked Claude Opus 5.5 (Anthropic, Claude desktop app) to bring `docs/srs.md` (v1.3), `docs/features.md` (v1.2), `docs/system-sds.md` (v1.4) and `docs/traceability.md` (v1.7) in line with the D2 candidate `567b4fc`. The update records the accepted Lab 7 revision, the identified-only F-12 decision (D-09), the live deployment, the Sprint 2 as-built additions, a complete current FR/BR/NFR verification matrix and the current gaps. History and IDs are preserved. B/book6349 owns the SDS and reviews the exact head. Claude does not approve or merge.
 
 A/Punge089 used Codex GPT-6.2 Sol to revise TEST-209 after B/book6349 requested a deterministic snapshot check on PR #154. Codex ran the section eligibility suite on disposable PostgreSQL with the production implementation and a Read Committed negative control in a detached worktree. The temporary production-source mutation was restored. A submits the test and evidence, and B reviews the replacement head.
+
+## TEST-32 logout synchronization follow-up (Issue #126, PR #129)
+
+A used Codex GPT-6 to inspect the private CI trace and propose the TEST-32 logout synchronization fix. The trace is consistent with an early second login, and the root cause remains unconfirmed. B reviewed the wait for the actual logout response and login URL and requested an up-to-date merge candidate. A used Codex GPT-6.2 Sol to sync the branch to current staging and rerun verification. B retains review and merge responsibility.
