@@ -62,3 +62,11 @@ PR #169 head 781fea5c1c156778546d2b6aa550197ed4444048 was tested by exact CI run
 The test-only PR covers draft editing, saved-response confirmation, login and the respondent list at 375x812. Its mocked respondent-list test uses a synthetic 120-character title and recorded RED overflow of 687/298/42 CSS px at widths 375/768/1280 (run 48135329241). A reviewed #98 scope change authorized the fix in client/src/pages/respondent/SurveyListPage.tsx. Product commit 159108cc added min-width:0 and text-break without clipping or truncation; exact CI 48138299042 passed 355 server, 36 client and 40 Chromium tests, with builds, artifact retention and Docker. Green evidence is in respondent-list-green.txt.
 
 The respondent-list fixture is mocked, not persisted. Separately scoped #170 uses a real persisted synthetic TEXT response. Final integrated route coverage, benchmark, deployment checks and human UAT remain open.
+
+## Respondent and owner state expansion — 9 December 2026
+
+PR #172 adds four test-only TEST-285/286/287 cases to `e2e/hardening.spec.ts` on top of the current staging head `7954f7e767af46f65523d7ad31580aa9f4d085d9`. At exact head `364a5e5ac6c4f0df0528c46422216360522d8219`, CI 48163103588 passed 355 server tests across 30 files, 36 client tests across 7 files, and 45 Chromium tests; zero failures or skips. Prisma generation, migrations, synthetic seeding, both builds, browser evidence retention and Docker passed.
+
+The additional 375x812 checks cover identified-answer loading, read error, pending/failed submit, retained answers, keyboard completion and recovery; lifecycle-history loading, error, keyboard retry and empty state; respondent-history pagination pending/error/retry with both rows preserved; and owner-detail loading, error, keyboard Back and recovery. RED and GREEN records are `history-pagination-red.txt` and `history-pagination-green.txt`.
+
+This does not complete the final route/state inventory. F-13 remains outside staging while PR #162 is blocked on the TEST-266 retry-fixture human decision. Final release-candidate 375px replay, final-main benchmark and independent UAT remain pending.
