@@ -63,3 +63,34 @@ test("TEST-247 downloads a saved identified response and recovers from a failed 
   expect(savedCsv).toContain("student1@classpulse.test");
   expect(savedCsv).toContain(`,${questionText},RATING,4\r\n`);
 });
+
+test("TEST-247 identifies an empty mixed-question survey as downloadable", async ({ page }) => {
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+  const coursesResponse = await page.request.get("/api/owner/courses");
+  expect(coursesResponse.status()).toBe(200);
+  const { courses } = await coursesResponse.json();
+  const course = (courses as { id: number; code: string }[]).find(item => item.code === "CPE334");
+  expect(course).toBeDefined();
+  const created = await page.request.post("/api/owner/surveys", { data: {
+    courseId: course!.id,
+    title: "Mixed identified CSV",
+    questions: [
+      { prompt: "Feedback", type: "TEXT", required: false },
+      { prompt: "Formats", type: "MULTI_CHOICE", options: ["Video", "Reading"] }
+    ]
+  } });
+  expect(created.status()).toBe(201);
+  const { survey } = await created.json();
+  const path = "/owner/surveys/" + survey.id;
+  expect((await page.request.post("/api" + path + "/publish")).status()).toBe(200);
+  await page.goto(path + "/summary");
+  await expect(page.getByLabel("Response count: 0")).toBeVisible();
+  await expect(page.getByText("This CSV includes respondent names and emails.")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).press("Enter");
+  const file = await download;
+  expect(await readFile((await file.path())!, "utf8")).toBe(
+    "response_id,respondent_name,respondent_email,submitted_at,question_position,question_text,question_type,answer\r\n"
+  );
+});
