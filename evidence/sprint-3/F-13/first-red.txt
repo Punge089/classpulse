@@ -41,3 +41,12 @@ at e2e/survey-analysis.spec.ts:158:41
 ```
 
 The second Chromium failure was the separately recorded pre-edit TEST-285/286 summary-loading compatibility baseline. This run preserves the new TEST-266 RED before the client fallback error-state fix; no tests were skipped.
+
+
+F-13 C7 review-round RED — 8 December 2026
+Test-only commit: b2f3b6592c87388c5642c9901025b88eb4ab69eb. Current staging base: 62ba6189c26b6fcdc6741ea79ea03e4d62d96434.
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48102845812; job 147606521158; command: npm run test:e2e -- --reporter=line.
+Server: 31 files, 358 passed, 0 failed, 0 skipped. Client: 7 files, 36 passed, 0 failed, 0 skipped. Chromium: 34 total, 32 passed, 2 failed, 0 skipped. Both builds passed; Docker was skipped after the browser failure.
+Expected TEST-266 RED 1 — identified analysis returned 503 and the legacy summary returned 200, but the UI cleared the analysis error; the alert did not contain “Analysis service temporarily unavailable” within 5 seconds.
+Expected TEST-266 RED 2 — a 400 VALIDATION_ERROR for details.field=cursor left Retry using the rejected cursor; “Section A refreshed first page” did not become visible within 5 seconds. The transient 503 retry with its original cursor passed.
+The two new assertions are test-only and fail for the two C7 findings. Existing browser cases passed. Local Playwright discovery separately failed because the playwright executable is not installed in this worktree; no local app/database test was run.
