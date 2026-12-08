@@ -39,7 +39,7 @@ type VisibleSummary = {
 };
 type Summary = VisibleSummary | { surveyId: number; status: string; mode: "ANONYMOUS"; suppressed: true };
 
-function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
+function SurveyCsvDownload({ surveyId, anonymous }: { surveyId: number; anonymous: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const activeRequest = useRef<AbortController | null>(null);
@@ -85,7 +85,7 @@ function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
 
   return (
     <section className="cp-card p-3 mt-3" aria-label="CSV export">
-      <p>This CSV includes respondent names and emails.</p>
+      <p>{anonymous ? "This CSV contains whole-survey aggregates." : "This CSV includes respondent names and emails."}</p>
       <button type="button" className="btn btn-outline-primary" onClick={() => void download()} disabled={pending}>
         Download CSV
       </button>
@@ -140,10 +140,8 @@ export function SurveySummaryPage() {
           )}
           {summary.responseCount === 0 && <p className="cp-muted">No responses yet</p>}
           {summary.mode === "ANONYMOUS" && <p className="cp-muted">Anonymous survey · Whole-survey results</p>}
-          {summary.mode !== "ANONYMOUS" && summary.status !== "DRAFT" && (
-            summary.questions.some(question => question.type === "TEXT" || question.type === "MULTI_CHOICE")
-              ? <p className="cp-muted">CSV download currently supports rating and single-choice surveys.</p>
-              : <IdentifiedCsvDownload key={summary.surveyId} surveyId={summary.surveyId} />
+          {(summary.status === "PUBLISHED" || summary.status === "CLOSED") && (
+            <SurveyCsvDownload key={summary.surveyId} surveyId={summary.surveyId} anonymous={summary.mode === "ANONYMOUS"} />
           )}
           <div className="d-grid gap-3">
             {summary.questions.map(question => (
