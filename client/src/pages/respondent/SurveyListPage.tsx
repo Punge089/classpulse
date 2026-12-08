@@ -51,8 +51,8 @@ export function SurveyListPage() {
         <ul className="list-unstyled mt-3 mb-0 d-grid gap-2">
           {surveys.map(survey => (
             <li key={survey.id} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-              <div>
-                <Link to={`/surveys/${survey.id}`} className="fw-semibold">{survey.title}</Link>
+              <div style={{ minWidth: 0 }}>
+                <Link to={`/surveys/${survey.id}`} className="fw-semibold text-break">{survey.title}</Link>
                 <div className="cp-muted small">{survey.courseCode} · {survey.mode === "ANONYMOUS" ? "Anonymous survey" : "Identified survey"}</div>
                 {survey.closesAt && <div className="cp-muted small">Closes <time dateTime={survey.closesAt}>
                   {new Date(survey.closesAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
