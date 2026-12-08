@@ -1,0 +1,9 @@
+# F-14 responsive owner-list first RED
+
+- Issue: #164. Test-only commit: `5ef4fd88cb4958024c2abb27e23ba14209ead354`; the test adds only `e2e/responsive-owner-list.spec.ts`.
+- GitHub Actions run [48104578929](https://github.com/Punge089/classpulse/actions/runs/48104578929), job 147612734566, checked out merge candidate `90fccef56e29eecabd429d6ea8b68f7a01e34e01` (PR head `5ef4fd8` + staging `62ba618`).
+- Server `npm test`: 351 passed across 30 files, 0 failed, 0 skipped. Client `npm test`: 36 passed across 7 files, 0 failed, 0 skipped. Both `npm run build` commands passed.
+- Browser command `npm run test:e2e -- --reporter=line`: 31 passed, 1 failed, 0 skipped. The only failure was the new persisted owner-list regression. Migrations and seed completed. Docker was skipped after the browser failure.
+- The real saved 120-character unbroken title and two additional persisted titles exposed: 375px overflow 1111px (long and Thai titles clipped; two statuses escaped their rows); 768px overflow 722px (long title clipped; two statuses escaped); 1280px overflow 466px (long title clipped; two statuses escaped). The test also retains status, course/mode, anonymous-count suppression, and keyboard open/return checks.
+- A's independent single-title probe on staging `62ba618` had already reproduced 924px, 535px and 279px overflow at 375px, 768px and 1280px respectively (Issue #164 comment 7522479340).
+- No product code was changed before this RED. CI trace: `test-results/responsive-owner-list-TEST-9787f-and-stay-keyboard-reachable/trace.zip`.
