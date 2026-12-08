@@ -192,7 +192,7 @@ export function SurveySummaryPage() {
           });
           if (sequence === requestSequence.current && !controller.signal.aborted) {
             setLegacySummary(fallback.summary);
-            setError("");
+            if (unavailable) setError("");
           }
         } catch {
           // Keep the analysis error visible if the legacy summary is also unavailable.
@@ -256,7 +256,11 @@ export function SurveySummaryPage() {
     } catch (reason: unknown) {
       if (controller.signal.aborted || sequence !== requestSequence.current) return;
       setError(errorMessage(reason, "Could not load more answers. Try again."));
-      setFailedMoreCursor(cursor);
+      const rejectedCursor = reason instanceof ApiClientError &&
+        reason.status === 400 &&
+        reason.code === "VALIDATION_ERROR" &&
+        reason.details?.some(detail => detail.field === "cursor") === true;
+      setFailedMoreCursor(rejectedCursor ? null : cursor);
     } finally {
       if (sequence === requestSequence.current) {
         setLoadingMore(false);
