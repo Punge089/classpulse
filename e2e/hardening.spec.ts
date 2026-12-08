@@ -826,3 +826,49 @@ test("TEST-285/286/287 respondent answer form handles loading, error and keyboar
   await expect(page).toHaveURL(/\/responses\/\d+$/);
   await expect(page.getByText("Thanks — your response is in.", { exact: true })).toBeVisible();
 });
+
+test("TEST-285/286/287 owner lifecycle history handles loading, error and keyboard retry at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "Lifecycle history for the semester-end practical assessment and assignment feedback";
+  const surveyId = await openOwnerDraft(page, title);
+  const surveyPath = `/owner/surveys/${surveyId}`;
+  const historyApi = `**/api/owner/surveys/${surveyId}/lifecycle`;
+  let releaseHistory = () => {};
+  let signalHistory = () => {};
+  const historyStarted = new Promise<void>(resolve => { signalHistory = resolve; });
+  const historyGate = new Promise<void>(resolve => { releaseHistory = resolve; });
+  await page.route(historyApi, async route => {
+    if (route.request().method() !== "GET") return route.continue();
+    signalHistory();
+    await historyGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Lifecycle history temporarily unavailable" }
+    } });
+  });
+
+  try {
+    await page.goto(surveyPath);
+    await historyStarted;
+    const history = page.getByRole("region", { name: "Lifecycle history" });
+    const loading = history.getByRole("status");
+    await expect(loading).toHaveText("Loading lifecycle history…");
+    await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true }), loading]);
+  } finally {
+    releaseHistory();
+  }
+
+  const history = page.getByRole("region", { name: "Lifecycle history" });
+  const alert = history.getByRole("alert");
+  const retry = history.getByRole("button", { name: "Retry history" });
+  await expect(alert).toHaveText("Could not load lifecycle history.");
+  await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true }), alert, retry]);
+
+  await page.unroute(historyApi);
+  await retry.focus();
+  await expect(retry).toBeFocused();
+  await page.keyboard.press("Enter");
+  const empty = history.getByText("No lifecycle events recorded for this version", { exact: true });
+  await expect(empty).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true }), empty]);
+});
