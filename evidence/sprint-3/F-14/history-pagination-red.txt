@@ -1,0 +1,13 @@
+# F-14 respondent-history pagination RED
+
+- Test commit: `41f93ca1fa2be909c0d07fabee855492befe766b`
+- Staging base: `7954f7e767af46f65523d7ad31580aa9f4d085d9`
+- CI merge candidate: `7b5344b4688ce1b15c5b2609c42f9c337ec9abd8`
+- Workflow run: [48158086450](https://github.com/Punge089/classpulse/actions/runs/48158086450), job `147802853759`
+- Browser command: `npm run test:e2e -- --reporter=line`
+
+Results: server 355 passed across 30 files; client 36 passed across 7 files; Chromium 43 passed, 1 failed, 0 skipped. Server/client builds and browser artifact retention passed. Docker was skipped after the browser-suite failure.
+
+The sole failure was `e2e/hardening.spec.ts:876`, `TEST-285/286/287 respondent history preserves rows through keyboard pagination error and retry at 375px`, with `Test timeout of 30000ms exceeded`. The retained artifact is `lab7-browser-7b5344b4688ce1b15c5b2609c42f9c337ec9abd8` (artifact 16213937133; SHA-256 `da9ba960ed633b56fdf5f858d8fe87be4c88e9e839e05a60241b776c8c161440`).
+
+Source inspection after this RED found that the test registered `**/api/responses/mine`, while the pagination client requests `/api/responses/mine?cursor=...`. The exact route pattern does not include the query string, so the fixture does not intercept the pagination request and its pending gate is never signalled. This test-fixture mismatch is the planned correction; no product defect or product-source change is indicated.

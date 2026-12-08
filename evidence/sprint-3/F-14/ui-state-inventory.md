@@ -62,3 +62,24 @@ PR #169 head 781fea5c1c156778546d2b6aa550197ed4444048 was tested by exact CI run
 The test-only PR covers draft editing, saved-response confirmation, login and the respondent list at 375x812. Its mocked respondent-list test uses a synthetic 120-character title and recorded RED overflow of 687/298/42 CSS px at widths 375/768/1280 (run 48135329241). A reviewed #98 scope change authorized the fix in client/src/pages/respondent/SurveyListPage.tsx. Product commit 159108cc added min-width:0 and text-break without clipping or truncation; exact CI 48138299042 passed 355 server, 36 client and 40 Chromium tests, with builds, artifact retention and Docker. Green evidence is in respondent-list-green.txt.
 
 The respondent-list fixture is mocked, not persisted. Separately scoped #170 uses a real persisted synthetic TEXT response. Final integrated route coverage, benchmark, deployment checks and human UAT remain open.
+
+## Respondent and owner state expansion — 9 December 2026
+
+PR #172 adds four test-only TEST-285/286/287 cases to `e2e/hardening.spec.ts` on top of the current staging head `7954f7e767af46f65523d7ad31580aa9f4d085d9`. At exact head `364a5e5ac6c4f0df0528c46422216360522d8219`, CI 48163103588 passed 355 server tests across 30 files, 36 client tests across 7 files, and 45 Chromium tests; zero failures or skips. Prisma generation, migrations, synthetic seeding, both builds, browser evidence retention and Docker passed.
+
+The additional 375x812 checks cover identified-answer loading, read error, pending/failed submit, retained answers, keyboard completion and recovery; lifecycle-history loading, error, keyboard retry and empty state; respondent-history pagination pending/error/retry with both rows preserved; and owner-detail loading, error, keyboard Back and recovery. RED and GREEN records are `history-pagination-red.txt` and `history-pagination-green.txt`.
+
+This does not complete the final route/state inventory. F-13 remains outside staging while PR #162 is blocked on the TEST-266 retry-fixture human decision. Final release-candidate 375px replay, final-main benchmark and independent UAT remain pending.
+
+
+Two further TEST-285/286 checks were added after the 364a5e5 passing checkpoint: root redirect and unknown route, plus signed-out/wrong-role redirects to an allowed page, all at 375x812. They are test-only; the new exact-head CI result is pending and these cases are not included in the 45-browser-test count above.
+
+
+A further TEST-285/287 case checks the long-title anonymous answer form and receipt at 375x812, keyboard rating/submission, and no identified response URL/timestamp. CI 48167532669 on 55d1325 had 47 Chromium passed, 1 failed, 0 skipped. The test-only list-navigation follow-up failed parsing at 8b6a820 (CI 48169929194) and on evidence-only head cac9c2 (CI 48171297648); both malformed-regex outputs are in anonymous-mobile-followup-red.txt. Exact CI 48171541387 on b610f85 passed the regex and 47 browser tests, but one failed because the test navigated before signIn finished; it remained on /login. That RED is saved before adding a post-login URL wait. The current test now waits for /surveys after signIn before using the survey link; exact-head CI is pending. No product defect is established.
+
+## Anonymous respondent mobile check — exact CI update, 9 December 2026
+
+This update supersedes the two earlier pending statements above for the root/unknown-route, signed-out/wrong-role and anonymous respondent cases. Exact-head CI 48172954781 tested `d8fa40f38cdf4af571455923c262d7abc1e89cdb`: 355 server tests across 30 files, 36 client tests across 7 files and 48 Chromium tests passed, with zero failures or skips. Migrations, both builds, browser-evidence retention and Docker passed. The anonymous 375x812 case now completes sign-in, follows the respondent-list link, completes rating and submission by keyboard, and verifies the privacy-safe confirmation. See `anonymous-mobile-green.txt` for the run record. Other rows in this inventory remain open until replayed on the final integrated release candidate; this checkpoint does not claim full NFR-07/NFR-10 acceptance, final-main benchmark, deployment checks or human UAT.
+
+
+Follow-up exact-head CI 48174474977 on evidence commit `b4e572915a884af52062ed9c0aa9e9d7fb2bb3bd` passed 355 server tests across 30 files, 36 client tests across 7 files and 48 Chromium tests, with zero failures or skips; migrations, builds, browser-evidence retention and Docker passed. This is an exact-head check for the preceding inventory/evidence update, not completion of the other pending final-candidate rows.
