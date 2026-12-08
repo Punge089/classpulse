@@ -46,7 +46,9 @@ export function OwnerSurveysPage() {
               <div>
                 <Link to={`/owner/surveys/${survey.id}`} className="fw-semibold">{survey.title}</Link>
                 <div className="cp-muted small">
-                  {survey.courseCode} · {survey.responseCount} {survey.responseCount === 1 ? "response" : "responses"}
+                  {survey.courseCode} · {survey.mode === "ANONYMOUS"
+                    ? "Anonymous survey"
+                    : `${survey.responseCount} ${survey.responseCount === 1 ? "response" : "responses"}`}
                 </div>
               </div>
               <StatusBadge status={survey.status} />

@@ -15,6 +15,13 @@ export function parseCourseId(body: unknown): number {
   return id;
 }
 
+export function parseSurveyMode(value: unknown): "IDENTIFIED" | "ANONYMOUS" {
+  if (value === undefined || value === "IDENTIFIED") return "IDENTIFIED";
+  if (value === "ANONYMOUS") return value;
+  const message = "Choose an identified or anonymous survey";
+  throw new ApiError(400, "VALIDATION_ERROR", message, [{ field: "mode", message }]);
+}
+
 export interface QuestionInput {
   prompt: string;
   type: "RATING" | "SINGLE_CHOICE" | "TEXT" | "MULTI_CHOICE";
