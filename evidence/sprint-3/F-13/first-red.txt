@@ -1,0 +1,21 @@
+F-13 first red run (test-only; before implementation)
+PR: https://github.com/Punge089/classpulse/pull/162
+Test commit: 2dd31ec03fc08b7467b8f1455e17cff5f651a63f
+Base: sprint-2-staging at d8b291e115f48e1e52593bb37de0634dce176e0e
+Workflow: CI and Docker, run 48055540684, job 147439960064
+Command: server npm test (Vitest). The exact-head run completed with the expected RED result.
+
+Raw CI summary:
+tests/api/surveyAnalysis.test.ts (6 tests | 6 failed)
+TEST-260: expected 404 to be 200
+TEST-261: expected 404 to be 200
+TEST-262: expected 404 to be 200
+TEST-263: expected 404 to be 200
+TEST-264: expected [401, 403, 404, 404, 404, 404, 404] to equal [401, 403, 404, 400, 400, 400, 400]
+TEST-267: expected 404 to be 200
+Test Files: 1 failed | 28 passed (29)
+Tests: 6 failed | 332 passed (338); 0 Vitest skips
+
+All failures are missing-feature assertions: GET /analysis returns 404; TEST-264 invalid-query cases therefore return 404 instead of 400. The corrected run had no Prisma fixture or setup failures.
+
+TEST-266 is included in the test-only commit but the browser suite did not execute. The sequential CI job skipped client tests/builds, Chromium setup, browser tests and Docker after the server test step failed. No browser test was counted as skipped by Vitest.

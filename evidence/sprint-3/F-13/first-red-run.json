@@ -1,0 +1,24 @@
+{
+  "issue": "#124",
+  "pull_request": "#162",
+  "workflow_run_id": 48055540684,
+  "workflow_run_url": "https://github.com/Punge089/classpulse/actions/runs/48055540684",
+  "job_id": 147439960064,
+  "job_name": "test-and-docker",
+  "conclusion": "failure",
+  "test_commit": "2dd31ec03fc08b7467b8f1455e17cff5f651a63f",
+  "base_commit": "d8b291e115f48e1e52593bb37de0634dce176e0e",
+  "command": "server npm test",
+  "vitest": {
+    "test_files": { "total": 29, "failed": 1, "passed": 28, "skipped": 0 },
+    "tests": { "total": 338, "failed": 6, "passed": 332, "skipped": 0 }
+  },
+  "expected_failures": ["TEST-260", "TEST-261", "TEST-262", "TEST-263", "TEST-264", "TEST-267"],
+  "failure_summary": "The analysis endpoint is not implemented on the test commit; it returned 404. TEST-264 expected 400 for invalid queries but received 404 because the endpoint was missing.",
+  "browser_test": {
+    "id": "TEST-266",
+    "status": "not executed",
+    "reason": "The sequential CI job skipped the browser suite after the server test step failed."
+  },
+  "later_steps": "Client tests, builds, Chromium install, browser tests, and Docker build were skipped after the expected server red."
+}
