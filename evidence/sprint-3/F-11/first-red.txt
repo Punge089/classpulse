@@ -19,3 +19,17 @@ test-and-docker	Test server	2026-12-07T18:47:35.4788597Z AssertionError: expecte
 test-and-docker	Test server	2026-12-07T18:47:35.4935654Z       Tests  1 failed | 332 passed (333)
 test-and-docker	Test server	2026-12-07T18:47:35.4969581Z ##[error]AssertionError: expected 'IDENTIFIED' to be 'ANONYMOUS' // Object.is equality
 The failed server step prevented client, Chromium, build and Docker steps from running.
+
+Expanded RED (8 December 2026 ICT)
+Run 48049523785; npm test in server; head 1656c39c4412259954fd7ad9d54aacffaabcb62f; checkout 8d02e44124c6b8f792016eb43b7977effdeb36ea; base c8b451fd60aa0dccc2ab9b7f988a920515f05fcb.
+TEST-220 received IDENTIFIED for an explicit ANONYMOUS request. Seven subsequent anonymous API cases stopped at setup because the baseline Prisma enum rejected ANONYMOUS. TEST-228 identified compatibility passed. These setup failures do not yet exercise the individual assertions past fixture creation.
+test-and-docker	Test server	2026-12-08T11:26:27.1739893Z  FAIL  tests/api/anonymousMode.test.ts > TEST-220 creates each supported mode and rejects an unsupported mode
+test-and-docker	Test server	2026-12-08T11:26:27.1945679Z  FAIL  tests/api/anonymousMode.test.ts > TEST-222 anonymous response writes separate stores and exposes no answer reference
+test-and-docker	Test server	2026-12-08T11:26:27.1973225Z  FAIL  tests/api/anonymousMode.test.ts > TEST-223 concurrent duplicate anonymous submissions retain one complete pair
+test-and-docker	Test server	2026-12-08T11:26:27.1994169Z  FAIL  tests/api/anonymousMode.test.ts > TEST-223 a failed anonymous batch insert rolls back participation
+test-and-docker	Test server	2026-12-08T11:26:27.2013086Z  FAIL  tests/api/anonymousMode.test.ts > TEST-224 anonymous submission keeps role, enrollment, section, lifecycle and type guards
+test-and-docker	Test server	2026-12-08T11:26:27.2033197Z  FAIL  tests/api/anonymousMode.test.ts > TEST-225 owner sees no metrics through four anonymous submissions and safe aggregates at five
+test-and-docker	Test server	2026-12-08T11:26:27.2051332Z  FAIL  tests/api/anonymousMode.test.ts > TEST-226 only the participant sees their anonymous marker without answer details
+test-and-docker	Test server	2026-12-08T11:26:27.2065565Z  FAIL  tests/api/anonymousMode.test.ts > TEST-227 anonymous CSV and analysis remain unavailable through the threshold
+test-and-docker	Test server	2026-12-08T11:26:27.2083566Z       Tests  8 failed | 333 passed (341)
+CI skipped 8 downstream steps including client and TEST-221 Chromium. Migration preservation is pending.
