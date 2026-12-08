@@ -1,0 +1,144 @@
+import { expect, test } from "@playwright/test";
+import { seedPassword, signIn } from "./helpers";
+
+type MockAnalysis = {
+  analysis: {
+    selection: { section: string | number; textQuestionId: number; limit: number };
+    sections: Array<{ id: number; label: string }>;
+    summary: {
+      surveyId: number;
+      status: string;
+      responseCount: number;
+      responseRate: { respondedEligible: number; eligible: number; percent: number | null };
+      questions: Array<{ questionId: number; prompt: string; type: "TEXT"; text: { answeredCount: number } }>;
+    };
+    textQuestions: Array<{ id: number; position: number; prompt: string }>;
+    selectedTextQuestionId: number;
+    textPage: { values: string[]; nextCursor: string | null };
+  };
+};
+
+function analysis(surveyId: number, section: string | number, values: string[], nextCursor: string | null): MockAnalysis {
+  return {
+    analysis: {
+      selection: { section, textQuestionId: 90, limit: 25 },
+      sections: [{ id: 11, label: "Section A" }, { id: 22, label: "Section B" }],
+      summary: {
+        surveyId,
+        status: "CLOSED",
+        responseCount: values.length ? 1 : 0,
+        responseRate: { respondedEligible: 1, eligible: 2, percent: 50 },
+        questions: [{ questionId: 90, prompt: "What helped?", type: "TEXT", text: { answeredCount: values.length } }]
+      },
+      textQuestions: [{ id: 90, position: 1, prompt: "What helped?" }],
+      selectedTextQuestionId: 90,
+      textPage: { values, nextCursor }
+    }
+  };
+}
+
+test("TEST-266 a seeded owner uses section filters, safe text, stale-response guards, retry and keyboard pagination at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page.getByRole("heading", { name: "Your surveys" })).toBeVisible();
+
+  const seededSurvey = page.getByRole("link", { name: "Week 1 pulse", exact: true });
+  await expect(seededSurvey).toBeVisible();
+  const href = await seededSurvey.getAttribute("href");
+  const match = href?.match(/^\/owner\/surveys\/(\d+)$/);
+  expect(match, "seeded Week 1 pulse link must identify a survey").not.toBeNull();
+  const surveyId = Number(match![1]);
+
+  let releaseSectionA!: () => void;
+  let signalSectionA!: () => void;
+  const sectionAStarted = new Promise<void>(resolve => { signalSectionA = resolve; });
+  const sectionARelease = new Promise<void>(resolve => { releaseSectionA = resolve; });
+  let unassignedAttempts = 0;
+
+  await page.route(/\/api\/owner\/surveys\/\d+\/analysis/, async route => {
+    const url = new URL(route.request().url());
+    const section = url.searchParams.get("section") ?? "all";
+    const cursor = url.searchParams.get("cursor");
+
+    if (cursor) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(analysis(surveyId, section, ["continued value"], null))
+      });
+      return;
+    }
+    if (section === "11") {
+      signalSectionA();
+      await sectionARelease;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(analysis(surveyId, 11, ["stale Section A response"], null))
+      }).catch(() => undefined);
+      return;
+    }
+    if (section === "22") {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(analysis(surveyId, 22, ["current Section B response"], null))
+      });
+      return;
+    }
+    if (section === "unassigned" && unassignedAttempts++ === 0) {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "INTERNAL_ERROR", message: "Analysis is temporarily unavailable." } })
+      });
+      return;
+    }
+    if (section === "unassigned") {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(analysis(surveyId, section, ["Unassigned response"], null))
+      });
+      return;
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(analysis(surveyId, "all", ["<img src=x onerror=alert(1)>"], "opaque-next"))
+    });
+  });
+
+  await page.goto("/owner/surveys/" + surveyId + "/summary");
+  const sectionSelect = page.getByLabel("Section");
+  await expect(sectionSelect).toBeVisible();
+  await expect(page.getByLabel("Text question")).toBeVisible();
+  await expect(page.getByText("<img src=x onerror=alert(1)>", { exact: true })).toBeVisible();
+
+  await sectionSelect.selectOption("11");
+  await sectionAStarted;
+  await expect(page.getByRole("status")).toContainText("Loading analysis");
+  await sectionSelect.selectOption("22");
+  await expect(page.getByText("current Section B response", { exact: true })).toBeVisible();
+  releaseSectionA();
+  await expect(page.getByText("stale Section A response", { exact: true })).toHaveCount(0);
+
+  await sectionSelect.selectOption("unassigned");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByText("current Section B response", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByText("Unassigned response", { exact: true })).toBeVisible();
+
+  await sectionSelect.selectOption("all");
+  const unsafeValue = page.getByText("<img src=x onerror=alert(1)>", { exact: true });
+  await expect(unsafeValue).toBeVisible();
+  expect(await unsafeValue.evaluate(element => element.tagName)).not.toBe("IMG");
+  await expect(page.getByText("Unassigned response", { exact: true })).toHaveCount(0);
+
+  const loadMore = page.getByRole("button", { name: "Load more" });
+  await expect(loadMore).toBeVisible();
+  await loadMore.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("continued value", { exact: true })).toBeVisible();
+});
