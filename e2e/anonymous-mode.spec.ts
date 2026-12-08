@@ -5,6 +5,7 @@ test("TEST-221 identified and anonymous surveys disclose mode and show the corre
   const password = seedPassword();
   const identifier = Date.now();
   await signIn(page, "ann.lee@classpulse.test", password);
+  await expect(page).toHaveURL(/\/owner$/);
   const modes = [
     { label: "Identified", notice: "Identified survey — your name is stored with your answers" },
     { label: "Anonymous", notice: "Anonymous survey — your participation is recorded separately from your answers." }
@@ -28,6 +29,7 @@ test("TEST-221 identified and anonymous surveys disclose mode and show the corre
   try {
     const student = await respondent.newPage();
     await signIn(student, "student1@classpulse.test", password);
+    await expect(student).toHaveURL(/\/surveys$/);
     for (const [index, mode] of modes.entries()) {
       await student.goto(links[index]);
       await expect(student.getByText(mode.notice, { exact: true })).toBeVisible();
