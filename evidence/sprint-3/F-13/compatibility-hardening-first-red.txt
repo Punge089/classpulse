@@ -43,3 +43,23 @@ at e2e/hardening.spec.ts:351:5
 ```
 
 The route glob ended at `/analysis` and did not include the `?section=all` query, so the real analysis request completed instead of remaining held. This is a test-harness failure, not evidence against the product change; the next test revision will match the queried URL and preserve the loading assertion.
+
+Fallback error assertion review — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48087710625
+F-13 head: 352a76e6dfac8727263f8786731972c7147c5cab
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 358 passed, 0 failed, 0 skipped (including TEST-265).
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 28 passed, 1 failed, 0 skipped. Docker was skipped after the browser assertion failure.
+
+The route-matching and loading checks passed, and the test received the mocked legacy-summary 503. Its overly specific alert-text assertion failed:
+
+```text
+Locator: getByRole('alert').filter({ hasText: 'Summary service temporarily unavailable' })
+Expected: visible
+Received: <element(s) not found>
+at e2e/hardening.spec.ts:362:3
+```
+
+F-13 retains the earlier analysis-service error when both analysis and legacy summary fail; the UI provides its genuine error and Retry state. Per A's guidance in comment 7520470672, the compatibility check will assert the visible error and Retry controls without requiring the fallback service's exact wording. This is a test expectation correction; no product source change is indicated by this run.
