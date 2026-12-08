@@ -1049,12 +1049,12 @@ test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px
     await student.setViewportSize({ width: 375, height: 812 });
     await signIn(student, "student1@classpulse.test", seedPassword());
     await student.goto("/surveys");
-    await expect(student).toHaveURL(/\\/surveys$/);
+    await expect(student).toHaveURL(new RegExp("/surveys$"));
     const surveyLink = student.getByRole("link", { name: title, exact: true });
     await expect(surveyLink).toBeVisible();
     await expect(surveyLink).toHaveAttribute("href", surveyPath);
     await surveyLink.click();
-    await expect(student).toHaveURL(/\\/surveys\\/\\d+$/);
+    await expect(student).toHaveURL(new RegExp("/surveys/[0-9]+$"));
     const notice = student.getByText("Anonymous survey — your participation is recorded separately from your answers.", { exact: true });
     const heading = student.getByRole("heading", { name: title, exact: true });
     await expect(heading).toBeVisible();
