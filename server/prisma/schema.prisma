@@ -14,6 +14,7 @@ enum Role {
 
 enum SurveyMode {
   IDENTIFIED
+  ANONYMOUS
 }
 
 enum SurveyStatus {
@@ -48,6 +49,7 @@ model User {
   enrollments     Enrollment[]
   surveys         Survey[]
   responses       Response[]
+  anonymousParticipation AnonymousParticipation[]
   lifecycleEvents SurveyLifecycleEvent[]
 }
 
@@ -119,6 +121,8 @@ model Survey {
   owner           User                   @relation(fields: [ownerId], references: [id])
   questions       Question[]
   responses       Response[]
+  anonymousParticipation AnonymousParticipation[]
+  anonymousAnswerBatches  AnonymousAnswerBatch[]
   lifecycleEvents SurveyLifecycleEvent[]
   sectionTargets  SurveySection[]
 
@@ -164,8 +168,10 @@ model Question {
   survey   Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
   options  QuestionOption[]
   answers  Answer[]
+  anonymousAnswers AnonymousAnswer[]
 
   @@unique([surveyId, position])
+  @@unique([id, surveyId, type])
 }
 
 model QuestionOption {
@@ -176,6 +182,8 @@ model QuestionOption {
   question   Question               @relation(fields: [questionId], references: [id], onDelete: Cascade)
   answers    Answer[]
   selections AnswerSelectedOption[]
+  anonymousAnswers    AnonymousAnswer[]
+  anonymousSelections AnonymousAnswerSelectedOption[]
 
   @@unique([questionId, position])
   @@unique([id, questionId])
@@ -220,4 +228,53 @@ model AnswerSelectedOption {
   option     QuestionOption @relation(fields: [optionId, questionId], references: [id, questionId], onDelete: Restrict)
 
   @@id([answerId, optionId])
+}
+
+model AnonymousParticipation {
+  surveyId     Int
+  respondentId Int
+  survey       Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  respondent   User   @relation(fields: [respondentId], references: [id], onDelete: Cascade)
+
+  @@id([surveyId, respondentId])
+  @@index([respondentId, surveyId])
+}
+
+model AnonymousAnswerBatch {
+  id       String            @id @db.Uuid
+  surveyId Int
+  survey   Survey            @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  answers  AnonymousAnswer[]
+
+  @@unique([id, surveyId])
+  @@index([surveyId])
+}
+
+model AnonymousAnswer {
+  batchId      String         @db.Uuid
+  surveyId     Int
+  questionId   Int
+  questionType QuestionType
+  ratingValue  Int?
+  optionId     Int?
+  textValue    String?        @db.VarChar(500)
+  batch        AnonymousAnswerBatch @relation(fields: [batchId, surveyId], references: [id, surveyId], onDelete: Cascade)
+  question     Question      @relation(fields: [questionId, surveyId, questionType], references: [id, surveyId, type], onDelete: Cascade)
+  option       QuestionOption? @relation(fields: [optionId, questionId], references: [id, questionId], onDelete: Cascade)
+  selections   AnonymousAnswerSelectedOption[]
+
+  @@id([batchId, questionId])
+  @@unique([batchId, questionId, questionType])
+  @@index([surveyId, questionId])
+}
+
+model AnonymousAnswerSelectedOption {
+  batchId      String         @db.Uuid
+  questionId   Int
+  questionType QuestionType   @default(MULTI_CHOICE)
+  optionId     Int
+  answer       AnonymousAnswer @relation(fields: [batchId, questionId, questionType], references: [batchId, questionId, questionType], onDelete: Cascade)
+  option       QuestionOption @relation(fields: [optionId, questionId], references: [id, questionId], onDelete: Cascade)
+
+  @@id([batchId, questionId, optionId])
 }
