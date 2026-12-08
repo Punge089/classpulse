@@ -1048,9 +1048,16 @@ test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px
     const student = await studentContext.newPage();
     await student.setViewportSize({ width: 375, height: 812 });
     await signIn(student, "student1@classpulse.test", seedPassword());
-    await student.goto(surveyPath);
+    await student.goto("/surveys");
+    await expect(student).toHaveURL(/\\/surveys$/);
+    const surveyLink = student.getByRole("link", { name: title, exact: true });
+    await expect(surveyLink).toBeVisible();
+    await expect(surveyLink).toHaveAttribute("href", surveyPath);
+    await surveyLink.click();
+    await expect(student).toHaveURL(/\\/surveys\\/\\d+$/);
     const notice = student.getByText("Anonymous survey — your participation is recorded separately from your answers.", { exact: true });
     const heading = student.getByRole("heading", { name: title, exact: true });
+    await expect(heading).toBeVisible();
     const rating = student.getByLabel("Rating 4 of 5");
     const submit = student.getByRole("button", { name: "Submit", exact: true });
     await expectWithinViewport(student, [notice, heading, student.getByText(prompt, { exact: true }), rating, submit]);
