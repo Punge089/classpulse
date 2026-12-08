@@ -1025,3 +1025,48 @@ test("TEST-285 signed-out and wrong-role routes return to an allowed page at 375
   await expect(page).toHaveURL(/\/surveys$/);
   await expectWithinViewport(page, [page.getByRole("heading", { name: "Available surveys", exact: true })]);
 });
+
+test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px", async ({ browser, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "Anonymous feedback on assignment guidance, project supervision and weekly practical exercises in CPE334";
+  const prompt = "How clear were the weekly practical instructions?";
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+  await page.getByRole("link", { name: "New survey" }).click();
+  await page.getByLabel("Course", { exact: true }).selectOption({ label: "CPE334 — Software Engineering" });
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  await page.getByLabel("Question 1 text").fill(prompt);
+  await page.getByRole("radio", { name: /^Anonymous/ }).check();
+  await page.getByRole("button", { name: "Create survey" }).click();
+  await expect(page).toHaveURL(/\/owner\/surveys\/\d+$/);
+  const surveyPath = new URL(page.url()).pathname.replace(/^\/owner/, "");
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Published", { exact: true })).toBeVisible();
+
+  const studentContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    const student = await studentContext.newPage();
+    await student.setViewportSize({ width: 375, height: 812 });
+    await signIn(student, "student1@classpulse.test", seedPassword());
+    await student.goto(surveyPath);
+    const notice = student.getByText("Anonymous survey — your participation is recorded separately from your answers.", { exact: true });
+    const heading = student.getByRole("heading", { name: title, exact: true });
+    const rating = student.getByLabel("Rating 4 of 5");
+    const submit = student.getByRole("button", { name: "Submit", exact: true });
+    await expectWithinViewport(student, [notice, heading, student.getByText(prompt, { exact: true }), rating, submit]);
+    await rating.focus();
+    await student.keyboard.press("Space");
+    await expect(rating).toBeChecked();
+    await submit.focus();
+    await submit.press("Enter");
+
+    const saved = student.getByText(/anonymous submission was saved/i);
+    const back = student.getByRole("link", { name: "Back to surveys" });
+    await expect(saved).toBeVisible();
+    await expect(student).not.toHaveURL(/\/responses\/\d+$/);
+    await expect(student.locator("time")).toHaveCount(0);
+    await expectWithinViewport(student, [saved, back]);
+  } finally {
+    await studentContext.close();
+  }
+});

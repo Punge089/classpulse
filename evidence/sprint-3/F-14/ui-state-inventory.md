@@ -73,3 +73,6 @@ This does not complete the final route/state inventory. F-13 remains outside sta
 
 
 Two further TEST-285/286 checks were added after the 364a5e5 passing checkpoint: root redirect and unknown route, plus signed-out/wrong-role redirects to an allowed page, all at 375x812. They are test-only; the new exact-head CI result is pending and these cases are not included in the 45-browser-test count above.
+
+
+A further TEST-285/287 case now checks the long-title anonymous answer form and receipt at 375x812, using keyboard rating/submission and confirming no identified response URL or timestamp. It is test-only and awaiting exact-head CI.

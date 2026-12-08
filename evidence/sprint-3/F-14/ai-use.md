@@ -46,3 +46,6 @@ B, assisted by Codex GPT-6, added four test-only Playwright cases in `e2e/harden
 
 
 B, assisted by Codex GPT-6, added two further test-only TEST-285/286 cases in `e2e/hardening.spec.ts`: root-to-login plus unknown-route layout, and signed-out/wrong-role redirects to an allowed page, all at 375x812. No application source changed. Exact-head CI for these additions is pending; no result is claimed.
+
+
+B, assisted by Codex GPT-6, also added TEST-285/287 anonymous-answer coverage at 375x812: the long survey title and anonymous-mode notice remain visible, keyboard rating and submission complete, and the saved receipt has no identified response URL or timestamp. This is test-only; exact-head CI is pending.
