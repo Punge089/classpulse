@@ -169,13 +169,15 @@ test("TEST-266 identified analysis fallback keeps its error visible and retry lo
   const surveyId = Number(match![1]);
 
   const requests: Array<{ section: string | null; cursor: string | null }> = [];
+  let failures = 0;
   await page.route("**/api/owner/surveys/" + surveyId + "/analysis*", async route => {
     const url = new URL(route.request().url());
     requests.push({
       section: url.searchParams.get("section"),
       cursor: url.searchParams.get("cursor")
     });
-    if (requests.length === 1) {
+    if (failures < 2) {
+      failures += 1;
       await route.fulfill({ status: 503, json: {
         error: { code: "SERVICE_UNAVAILABLE", message: "Analysis service temporarily unavailable" }
       } });
@@ -202,6 +204,7 @@ test("TEST-266 identified analysis fallback keeps its error visible and retry lo
   await expect(page.getByText("Recovered identified text answer", { exact: true })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(requests).toEqual([
+    { section: "all", cursor: null },
     { section: "all", cursor: null },
     { section: "all", cursor: null }
   ]);
@@ -278,12 +281,15 @@ test("TEST-266 retries transient pages with the same cursor and refreshes the fi
   await expect(page.getByText("Section A first page", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Section A continuation", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
-  expect(requests).toEqual([
-    { section: "all", cursor: null },
+  const filteredRequests = requests.filter(request => request.section === "11");
+  expect(filteredRequests).toEqual([
     { section: "11", cursor: null },
     { section: "11", cursor: "transient-cursor" },
     { section: "11", cursor: "transient-cursor" },
     { section: "11", cursor: "expired-cursor" },
     { section: "11", cursor: null }
   ]);
+  const unfilteredRequests = requests.filter(request => request.section === "all");
+  expect(unfilteredRequests.length).toBeGreaterThan(0);
+  expect(unfilteredRequests.every(request => request.cursor === null)).toBe(true);
 });

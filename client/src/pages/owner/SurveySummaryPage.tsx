@@ -179,7 +179,7 @@ export function SurveySummaryPage() {
       setNextCursor(result.analysis.textPage.nextCursor);
     }).catch(async (reason: unknown) => {
       if (controller.signal.aborted || sequence !== requestSequence.current) return;
-      const unavailable = reason instanceof ApiClientError && reason.code === "ANALYSIS_NOT_AVAILABLE";
+      const unavailable = reason instanceof ApiClientError && reason.status === 409 && reason.code === "ANALYSIS_NOT_AVAILABLE";
       setAnalysisUnavailableForSurvey(unavailable);
       setError(unavailable
         ? "Section and text analysis are not available for this anonymous survey."
