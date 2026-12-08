@@ -359,7 +359,10 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
   }
   await summaryFailure;
   await expect.poll(() => summaryRequests).toBe(1);
-  await expectWithinViewport(page, [page.getByRole("alert").filter({ hasText: "Summary service temporarily unavailable" })]);
+  const fallbackError = page.getByRole("alert");
+  const retry = page.getByRole("button", { name: "Retry", exact: true });
+  await expectWithinViewport(page, [fallbackError, retry]);
+  await expect(retry).toBeEnabled();
   await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
   await page.unroute(analysisPattern);
   await page.unroute(`**/api${path}/summary`);
