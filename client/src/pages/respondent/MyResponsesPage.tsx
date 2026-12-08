@@ -4,16 +4,27 @@ import { ApiClientError, apiFetch } from "../../api";
 import { PulseLine } from "../../components/pulse/PulseLine";
 import { RatingDots } from "../../components/pulse/RatingDots";
 
-interface ResponseHistoryItem {
-  id: number;
+interface HistorySurvey {
   surveyId: number;
   surveyTitle: string;
   surveyStatus: "PUBLISHED" | "CLOSED";
   courseCode: string;
   courseTitle: string;
+}
+interface IdentifiedHistoryItem extends HistorySurvey {
+  id: number;
   submittedAt: string;
 }
+interface AnonymousHistoryItem extends HistorySurvey {
+  mode: "ANONYMOUS";
+  submitted: true;
+}
+type ResponseHistoryItem = IdentifiedHistoryItem | AnonymousHistoryItem;
 interface HistoryPage { responses: ResponseHistoryItem[]; nextCursor: string | null }
+
+function historyKey(row: ResponseHistoryItem) {
+  return "id" in row ? `response-${row.id}` : `anonymous-${row.surveyId}`;
+}
 interface SavedAnswer {
   questionId: number;
   prompt: string;
@@ -99,8 +110,8 @@ export function MyResponsesPage() {
       if (generation.current !== requestGeneration) return;
       setHistory(current => {
         if (!current) return current;
-        const existingIds = new Set(current.responses.map(row => row.id));
-        const additions = page.responses.filter(row => !existingIds.has(row.id));
+        const existingIds = new Set(current.responses.map(historyKey));
+        const additions = page.responses.filter(row => !existingIds.has(historyKey(row)));
         return { responses: [...current.responses, ...additions], nextCursor: page.nextCursor };
       });
     } catch (error) {
@@ -163,11 +174,15 @@ export function MyResponsesPage() {
       {history && history.responses.length > 0 && (
         <ul className="list-unstyled mt-3 mb-0 d-grid gap-2">
           {history.responses.map(response => (
-            <li key={response.id} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <li key={historyKey(response)} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
               <div>
-                <Link to={`/my-responses/${response.id}`} className="fw-semibold">{response.surveyTitle}</Link>
-                <div className="cp-muted small">{response.courseCode} · {response.courseTitle} · {response.surveyStatus} · Identified survey</div>
-                <time dateTime={response.submittedAt}>{new Date(response.submittedAt).toLocaleString()}</time>
+                {"id" in response ? <Link to={`/my-responses/${response.id}`} className="fw-semibold">{response.surveyTitle}</Link>
+                  : <span className="fw-semibold">{response.surveyTitle}</span>}
+                <div className="cp-muted small">
+                  {response.courseCode} · {response.courseTitle} · {response.surveyStatus} · {"id" in response ? "Identified survey" : "Anonymous survey"}
+                </div>
+                {"id" in response ? <time dateTime={response.submittedAt}>{new Date(response.submittedAt).toLocaleString()}</time>
+                  : <span className="badge rounded-pill text-bg-success">Submitted</span>}
               </div>
             </li>
           ))}

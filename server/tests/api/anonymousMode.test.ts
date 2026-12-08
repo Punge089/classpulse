@@ -214,6 +214,11 @@ test("TEST-225 owner sees no metrics through four anonymous submissions and safe
   expect(zero.body.summary).toEqual({
     surveyId: survey.id, status: survey.status, mode: "ANONYMOUS", suppressed: true
   });
+  const ownerList = await owner.get("/api/owner/surveys");
+  expect(ownerList.status).toBe(200);
+  const anonymousRow = ownerList.body.surveys.find((row: { id: number }) => row.id === survey.id);
+  expect(anonymousRow.mode).toBe("ANONYMOUS");
+  expect(anonymousRow).not.toHaveProperty("responseCount");
   const users = await eligibleRespondents();
   for (const user of users.slice(0, 4)) {
     expect((await submit(await loginAs(app, user.email), survey)).status).toBe(201);
@@ -253,6 +258,13 @@ test("TEST-226 only the participant sees their anonymous marker without answer d
       surveyStatus: survey.status, courseCode: fixture.cpe334.code, courseTitle: fixture.cpe334.title }
   ]));
   expect(history.body.responses).toHaveLength(2);
+  const first = await student.get("/api/responses/mine?limit=1");
+  expect(first.body.responses).toEqual([expect.objectContaining({ id: saved.body.response.id })]);
+  expect(first.body.nextCursor).toEqual(expect.any(String));
+  const next = await student.get("/api/responses/mine").query({ limit: 1, cursor: first.body.nextCursor });
+  expect(next.status).toBe(200);
+  expect(next.body.responses).toEqual([expect.objectContaining({ mode: "ANONYMOUS", surveyId: survey.id, submitted: true })]);
+  expect(next.body.nextCursor).toBeNull();
   expect((await other.get("/api/responses/mine")).body.responses).toEqual([]);
   expect((await other.get(`/api/responses/${saved.body.response.id}`)).status).toBe(404);
 });
