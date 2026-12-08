@@ -19,3 +19,25 @@ Tests: 6 failed | 332 passed (338); 0 Vitest skips
 All failures are missing-feature assertions: GET /analysis returns 404; TEST-264 invalid-query cases therefore return 404 instead of 400. The corrected run had no Prisma fixture or setup failures.
 
 TEST-266 is included in the test-only commit but the browser suite did not execute. The sequential CI job skipped client tests/builds, Chromium setup, browser tests and Docker after the server test step failed. No browser test was counted as skipped by Vitest.
+
+F-13 anonymous summary fallback regression — TEST-266 — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48083352705
+Test-only head: 684a1fd1ce58754168a1a338769bc2845ebd2cd6
+Job: 147537055376
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 357 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 27 passed, 2 failed, 0 skipped. Docker was skipped after the browser failures.
+
+TEST-266 creates an anonymous survey through the owner UI. The suppression status appeared, but the successful legacy summary fallback left the earlier analysis error alert visible:
+
+```text
+survey-analysis.spec.ts:40:5 › TEST-266 a seeded owner uses section filters, safe text, stale-response guards, retry and keyboard pagination at 375px
+Expected: 0
+Received: 1
+> 158 | await expect(page.getByRole("alert")).toHaveCount(0);
+at e2e/survey-analysis.spec.ts:158:41
+```
+
+The second Chromium failure was the separately recorded pre-edit TEST-285/286 summary-loading compatibility baseline. This run preserves the new TEST-266 RED before the client fallback error-state fix; no tests were skipped.
