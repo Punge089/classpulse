@@ -17,3 +17,8 @@ B then used Codex GPT-6 to add three test-only Playwright cases in `e2e/hardenin
 ## Remaining evidence and human work
 
 The complete integrated 375px/keyboard and screen-state replay, final-main T23 benchmark, deployed checks and independent human UAT remain open. A and B must perform their assigned human acceptance and submission steps themselves.
+
+
+## F-14 #170 exact-head GREEN record
+
+B, assisted by Codex GPT-6, added Bootstrap text-break to the saved TEXT answer in ConfirmationPage.tsx after the committed RED. Exact PR head 8c2d9318a9c98ab6f3ab485677a4a881d7f87fb8 passed CI run 48136031863: 355 server tests across 30 files, 36 client tests across 7 files, 37 Chromium tests, 0 failures and 0 skips; both builds, artifact retention and Docker passed. The persisted 500-character answer test verifies viewport overflow <=1px and content bounds at 375/768/1280 CSS px, then confirms keyboard focus and return navigation. The detailed result is in responsive-confirmation/red.txt. No API, schema or migration changed. A's review and human UAT remain pending.
