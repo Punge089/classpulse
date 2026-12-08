@@ -158,3 +158,132 @@ test("TEST-266 a seeded owner uses section filters, safe text, stale-response gu
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByLabel(/Response count:/)).toHaveCount(0);
 });
+
+test("TEST-266 identified analysis fallback keeps its error visible and retry loads the analysis", async ({ page }) => {
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  const surveyLink = page.getByRole("link", { name: "Week 1 pulse", exact: true });
+  await expect(surveyLink).toBeVisible();
+  const href = await surveyLink.getAttribute("href");
+  const match = href?.match(/^\/owner\/surveys\/(\d+)$/);
+  expect(match, "seeded owner survey link must identify a survey").not.toBeNull();
+  const surveyId = Number(match![1]);
+
+  const requests: Array<{ section: string | null; cursor: string | null }> = [];
+  await page.route("**/api/owner/surveys/" + surveyId + "/analysis*", async route => {
+    const url = new URL(route.request().url());
+    requests.push({
+      section: url.searchParams.get("section"),
+      cursor: url.searchParams.get("cursor")
+    });
+    if (requests.length === 1) {
+      await route.fulfill({ status: 503, json: {
+        error: { code: "SERVICE_UNAVAILABLE", message: "Analysis service temporarily unavailable" }
+      } });
+      return;
+    }
+    await route.fulfill({ status: 200, json: analysis(surveyId, "all", ["Recovered identified text answer"], null) });
+  });
+  await page.route("**/api/owner/surveys/" + surveyId + "/summary", route => route.fulfill({
+    status: 200,
+    json: { summary: {
+      surveyId,
+      status: "CLOSED",
+      mode: "IDENTIFIED",
+      responseCount: 1,
+      responseRate: { respondedEligible: 1, eligible: 2, percent: 50 },
+      questions: []
+    } }
+  }));
+
+  await page.goto("/owner/surveys/" + surveyId + "/summary");
+  await expect(page.getByLabel("Response count: 1")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Analysis service temporarily unavailable");
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.getByText("Recovered identified text answer", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(requests).toEqual([
+    { section: "all", cursor: null },
+    { section: "all", cursor: null }
+  ]);
+});
+
+test("TEST-266 retries transient pages with the same cursor and refreshes the first page after cursor rejection", async ({ page }) => {
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  const surveyLink = page.getByRole("link", { name: "Week 1 pulse", exact: true });
+  await expect(surveyLink).toBeVisible();
+  const href = await surveyLink.getAttribute("href");
+  const match = href?.match(/^\/owner\/surveys\/(\d+)$/);
+  expect(match, "seeded owner survey link must identify a survey").not.toBeNull();
+  const surveyId = Number(match![1]);
+
+  const requests: Array<{ section: string | null; cursor: string | null }> = [];
+  let sectionPageRequests = 0;
+  let transientCursorRequests = 0;
+  await page.route("**/api/owner/surveys/" + surveyId + "/analysis*", async route => {
+    const url = new URL(route.request().url());
+    const section = url.searchParams.get("section");
+    const cursor = url.searchParams.get("cursor");
+    requests.push({ section, cursor });
+
+    if (cursor === "transient-cursor") {
+      transientCursorRequests += 1;
+      if (transientCursorRequests === 1) {
+        await route.fulfill({ status: 503, json: {
+          error: { code: "SERVICE_UNAVAILABLE", message: "Analysis page temporarily unavailable" }
+        } });
+      } else {
+        await route.fulfill({
+          status: 200,
+          json: analysis(surveyId, "11", ["Section A continuation"], "expired-cursor")
+        });
+      }
+      return;
+    }
+    if (cursor === "expired-cursor") {
+      await route.fulfill({ status: 400, json: {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Check the analysis filters",
+          details: [{ field: "cursor", message: "Cursor is invalid or expired" }]
+        }
+      } });
+      return;
+    }
+    if (section === "11") {
+      sectionPageRequests += 1;
+      await route.fulfill({
+        status: 200,
+        json: analysis(surveyId, "11", [
+          sectionPageRequests === 1 ? "Section A first page" : "Section A refreshed first page"
+        ], sectionPageRequests === 1 ? "transient-cursor" : null)
+      });
+      return;
+    }
+    await route.fulfill({ status: 200, json: analysis(surveyId, "all", [], null) });
+  });
+
+  await page.goto("/owner/surveys/" + surveyId + "/summary");
+  await page.getByLabel("Section").selectOption("11");
+  await expect(page.getByText("Section A first page", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Load more" }).click();
+  await expect(page.getByRole("alert")).toContainText("Analysis page temporarily unavailable");
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.getByText("Section A continuation", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Load more" }).click();
+  await expect(page.getByRole("alert")).toContainText("Check the analysis filters");
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.getByText("Section A refreshed first page", { exact: true })).toBeVisible();
+  await expect(page.getByText("Section A first page", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Section A continuation", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(requests).toEqual([
+    { section: "all", cursor: null },
+    { section: "11", cursor: null },
+    { section: "11", cursor: "transient-cursor" },
+    { section: "11", cursor: "transient-cursor" },
+    { section: "11", cursor: "expired-cursor" },
+    { section: "11", cursor: null }
+  ]);
+});
