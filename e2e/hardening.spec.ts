@@ -482,3 +482,138 @@ test("TEST-286/287 new survey form exposes pending and server validation states 
   await expect(titleFeedback).toBeVisible();
   await expectWithinViewport(page, [title, titleFeedback, page.getByRole("button", { name: "Create survey" })]);
 });
+
+test("TEST-285/286 edit screen exposes loading, service error and failed-save recovery at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const surveyId = await openOwnerDraft(page, "F-14 edit-state verification with a long readable title");
+  const editPath = `/owner/surveys/${surveyId}/edit`;
+  const surveyApi = `**/api/owner/surveys/${surveyId}`;
+
+  let releaseLoad = () => {};
+  let signalLoad = () => {};
+  const loadStarted = new Promise<void>(resolve => { signalLoad = resolve; });
+  const loadGate = new Promise<void>(resolve => { releaseLoad = resolve; });
+  await page.route(surveyApi, async route => {
+    if (route.request().method() !== "GET") return route.continue();
+    signalLoad();
+    await loadGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Survey temporarily unavailable" }
+    } });
+  });
+
+  try {
+    await page.goto(editPath);
+    await loadStarted;
+    const loading = page.getByRole("status");
+    await expect(loading).toContainText("Loading survey…");
+    await expectWithinViewport(page, [loading]);
+  } finally {
+    releaseLoad();
+  }
+
+  const loadAlert = page.getByRole("alert");
+  const cancel = page.getByRole("link", { name: "Cancel and return" });
+  await expect(loadAlert).toHaveText("Survey temporarily unavailable");
+  await expectWithinViewport(page, [loadAlert, cancel]);
+  await page.unroute(surveyApi);
+  await page.reload();
+
+  const prompt = page.getByLabel("Question 1 text", { exact: true });
+  const save = page.getByRole("button", { name: "Save questions" });
+  const originalPrompt = "How clear were the assignment instructions?";
+  const changedPrompt = "How clearly did the long assignment instructions explain the assessment and feedback?";
+  await expect(prompt).toHaveValue(originalPrompt);
+  await expectWithinViewport(page, [prompt, save, page.getByRole("link", { name: "Cancel and return" })]);
+  await prompt.fill(changedPrompt);
+
+  let releaseSave = () => {};
+  let signalSave = () => {};
+  const saveStarted = new Promise<void>(resolve => { signalSave = resolve; });
+  const saveGate = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route(`**/api/owner/surveys/${surveyId}/questions`, async route => {
+    if (route.request().method() !== "PUT") return route.continue();
+    signalSave();
+    await saveGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Question save temporarily unavailable" }
+    } });
+  });
+
+  const saveResponse = page.waitForResponse(response => response.request().method() === "PUT"
+    && new URL(response.url()).pathname === `/api/owner/surveys/${surveyId}/questions`);
+  await save.focus();
+  await expect(save).toBeFocused();
+  try {
+    await page.keyboard.press("Enter");
+    await saveStarted;
+    const pending = page.getByRole("button", { name: "Saving…" });
+    await expect(pending).toBeDisabled();
+    await expectWithinViewport(page, [prompt, pending]);
+  } finally {
+    releaseSave();
+  }
+
+  expect((await saveResponse).status()).toBe(503);
+  const saveAlert = page.getByRole("alert");
+  await expect(saveAlert).toContainText("Question save temporarily unavailable");
+  await expect(prompt).toHaveValue(changedPrompt);
+  await expectWithinViewport(page, [prompt, saveAlert, page.getByRole("button", { name: "Save questions" })]);
+});
+
+test("TEST-285/286/287 confirmation screen handles readback states and long saved text at 375px", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  const responseId = 987654321;
+  const responseApi = `**/api/responses/${responseId}`;
+  const responsePath = `/responses/${responseId}`;
+  let releaseRead = () => {};
+  let signalRead = () => {};
+  const readStarted = new Promise<void>(resolve => { signalRead = resolve; });
+  const readGate = new Promise<void>(resolve => { releaseRead = resolve; });
+  await page.route(responseApi, async route => {
+    signalRead();
+    await readGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Saved response temporarily unavailable" }
+    } });
+  });
+
+  try {
+    await page.goto(responsePath);
+    await readStarted;
+    const loading = page.getByRole("status");
+    await expect(loading).toContainText("Loading your response…");
+    await expectWithinViewport(page, [loading]);
+  } finally {
+    releaseRead();
+  }
+
+  const alert = page.getByRole("alert");
+  const back = page.getByRole("link", { name: "Back to surveys" });
+  await expect(alert).toHaveText("Saved response temporarily unavailable");
+  await expectWithinViewport(page, [alert, back]);
+  await back.focus();
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/surveys$/);
+
+  await page.unroute(responseApi);
+  const prompt = "How clearly did the detailed assignment instructions and practical feedback explain the next steps for the semester?";
+  const answer = "The worked examples and written feedback made the practical assessment expectations clear and useful.";
+  await page.route(responseApi, route => route.fulfill({ json: { response: {
+    id: responseId,
+    surveyId: 123,
+    submittedAt: "2026-12-08T17:00:00.000Z",
+    answers: [{ questionId: 456, prompt, type: "TEXT", textValue: answer }]
+  } } }));
+  await page.goto(responsePath);
+
+  const heading = page.getByRole("heading", { name: "Response submitted" });
+  const answerPrompt = page.getByText(prompt, { exact: true });
+  const answerText = page.getByText(answer, { exact: true });
+  const successBack = page.getByRole("link", { name: "Back to surveys" });
+  await expect(heading).toBeVisible();
+  await expectWithinViewport(page, [heading, answerPrompt, answerText, successBack]);
+  await page.screenshot({ path: testInfo.outputPath("candidate-confirmation-375.png"), fullPage: true });
+});
