@@ -997,3 +997,31 @@ test("TEST-285/286 owner survey detail handles loading, service error and keyboa
   await page.goto(surveyPath);
   await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true })]);
 });
+
+test("TEST-285/286 root redirect and unknown route remain readable at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  await expectWithinViewport(page, [
+    page.getByRole("heading", { name: "Sign in" }),
+    page.getByLabel("Email"),
+    page.getByLabel("Password"),
+    page.getByRole("button", { name: "Sign in" })
+  ]);
+
+  await page.goto("/unknown-final-delivery-route");
+  await expectWithinViewport(page, [page.getByRole("heading", { name: "Page not found", exact: true })]);
+});
+
+test("TEST-285 signed-out and wrong-role routes return to an allowed page at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/owner/surveys/new");
+  await expect(page).toHaveURL(/\/login$/);
+  await expectWithinViewport(page, [page.getByRole("heading", { name: "Sign in" })]);
+
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
+  await page.goto("/owner");
+  await expect(page).toHaveURL(/\/surveys$/);
+  await expectWithinViewport(page, [page.getByRole("heading", { name: "Available surveys", exact: true })]);
+});

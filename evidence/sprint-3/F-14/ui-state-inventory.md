@@ -70,3 +70,6 @@ PR #172 adds four test-only TEST-285/286/287 cases to `e2e/hardening.spec.ts` on
 The additional 375x812 checks cover identified-answer loading, read error, pending/failed submit, retained answers, keyboard completion and recovery; lifecycle-history loading, error, keyboard retry and empty state; respondent-history pagination pending/error/retry with both rows preserved; and owner-detail loading, error, keyboard Back and recovery. RED and GREEN records are `history-pagination-red.txt` and `history-pagination-green.txt`.
 
 This does not complete the final route/state inventory. F-13 remains outside staging while PR #162 is blocked on the TEST-266 retry-fixture human decision. Final release-candidate 375px replay, final-main benchmark and independent UAT remain pending.
+
+
+Two further TEST-285/286 checks were added after the 364a5e5 passing checkpoint: root redirect and unknown route, plus signed-out/wrong-role redirects to an allowed page, all at 375x812. They are test-only; the new exact-head CI result is pending and these cases are not included in the 45-browser-test count above.
