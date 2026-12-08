@@ -87,7 +87,7 @@ export function ConfirmationPage() {
               {answer.type === "RATING" ? (
                 <RatingDots name={`response-${response.id}-question-${answer.questionId}`} value={answer.ratingValue ?? null} readOnly />
               ) : answer.type === "TEXT" ? (
-                <div>{answer.textValue}</div>
+                <div className="text-break">{answer.textValue}</div>
               ) : answer.type === "MULTI_CHOICE" ? (
                 <ul>{(answer.selectedOptions ?? []).map(option => <li key={option.optionId}>{option.label}</li>)}</ul>
               ) : (
