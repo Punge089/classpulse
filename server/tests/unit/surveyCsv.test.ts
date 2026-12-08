@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { readIdentifiedSurveyCsv } from "../../src/lib/surveyCsv";
+import { readSurveyCsv } from "../../src/lib/surveyCsv";
 
 const prisma = vi.hoisted(() => ({
   survey: { findFirst: vi.fn() },
@@ -56,7 +56,7 @@ test("TEST-244 orders responses and questions and decodes supported saved values
   setSnapshot([question(1, 1, "RATING", "Rating"), question(2, 2, "SINGLE_CHOICE", "Choice", false)],
     [response(7, "First", [choice, rating]), response(8, "Second", [rating])]);
 
-  const [header, ...rows] = decodeRecords(await readIdentifiedSurveyCsv(1, 2));
+  const [header, ...rows] = decodeRecords(await readSurveyCsv(1, 2));
   expect(header).toEqual(["response_id", "respondent_name", "respondent_email", "submitted_at",
     "question_position", "question_text", "question_type", "answer"]);
   expect(prisma.survey.findFirst).toHaveBeenCalledWith(expect.objectContaining({
@@ -89,7 +89,7 @@ test.each([
   ["\u200b=1+1", "'\u200b=1+1"]
 ])("TEST-245 decodes Unicode and protects spreadsheet-sensitive prefixes (%j)", async (input, expected) => {
   setSnapshot([question(1, 1, "RATING", input, false)], [response(7, "เจ้าของ", [])]);
-  const [, row] = decodeRecords(await readIdentifiedSurveyCsv(1, 2));
+  const [, row] = decodeRecords(await readSurveyCsv(1, 2));
   expect(row).toHaveLength(8);
   expect(row[1]).toBe("เจ้าของ");
   expect(row[5]).toBe(expected);
@@ -98,10 +98,10 @@ test.each([
 test("TEST-246 refuses a snapshot above the response or row cap before reading responses", async () => {
   setSnapshot([question(1, 1, "RATING", "Rating")], []);
   prisma.response.count.mockResolvedValueOnce(5001);
-  await expect(readIdentifiedSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
+  await expect(readSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
 
   setSnapshot(Array.from({ length: 21 }, (_, index) => question(index + 1, index + 1, "RATING", "Rating")), []);
   prisma.response.count.mockResolvedValueOnce(5000);
-  await expect(readIdentifiedSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
+  await expect(readSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
   expect(prisma.response.findMany).not.toHaveBeenCalled();
 });
