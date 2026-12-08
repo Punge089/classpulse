@@ -192,6 +192,7 @@ export function SurveySummaryPage() {
           });
           if (sequence === requestSequence.current && !controller.signal.aborted) {
             setLegacySummary(fallback.summary);
+            setError("");
           }
         } catch {
           // Keep the analysis error visible if the legacy summary is also unavailable.
