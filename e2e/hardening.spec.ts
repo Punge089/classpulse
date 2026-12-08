@@ -379,3 +379,106 @@ test("TEST-285/286 respondent response history fits 375px during load, error and
   await expectWithinViewport(page, [page.getByText("No saved responses yet.")]);
   await page.screenshot({ path: testInfo.outputPath("candidate-respondent-history-375.png"), fullPage: true });
 });
+
+test("TEST-286 new survey form announces course loading at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  let releaseCourses = () => {};
+  let signalCoursesRequest = () => {};
+  const coursesRequestStarted = new Promise<void>(resolve => { signalCoursesRequest = resolve; });
+  const coursesGate = new Promise<void>(resolve => { releaseCourses = resolve; });
+  await page.route("**/api/owner/courses", async route => {
+    signalCoursesRequest();
+    await coursesGate;
+    await route.continue();
+  });
+
+  try {
+    await signIn(page, "ann.lee@classpulse.test", seedPassword());
+    await page.getByRole("link", { name: "New survey" }).click();
+    await coursesRequestStarted;
+    await expect(page).toHaveURL(/\/owner\/surveys\/new$/);
+    const status = page.getByRole("status");
+    await expect(status).toContainText("Loading…");
+    await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+    await expectWithinViewport(page, [status]);
+  } finally {
+    releaseCourses();
+  }
+
+  await expect(page.getByRole("heading", { name: "New survey" })).toBeVisible();
+  await expect(page.getByLabel("Course", { exact: true })).toBeVisible();
+});
+
+test("TEST-286 new survey form announces course-load failure at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/api/owner/courses", route => route.fulfill({
+    status: 503,
+    json: { error: { code: "SERVICE_UNAVAILABLE", message: "Course service temporarily unavailable" } }
+  }));
+
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await page.getByRole("link", { name: "New survey" }).click();
+  await expect(page).toHaveURL(/\/owner\/surveys\/new$/);
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText("Course service temporarily unavailable");
+  await expectWithinViewport(page, [alert]);
+  await expect(page.getByRole("heading", { name: "New survey" })).toHaveCount(0);
+});
+
+test("TEST-286/287 new survey form exposes pending and server validation states by keyboard at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  let releasePost = () => {};
+  let signalPost = () => {};
+  const postStarted = new Promise<void>(resolve => { signalPost = resolve; });
+  const postGate = new Promise<void>(resolve => { releasePost = resolve; });
+  await page.route("**/api/owner/surveys", async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    signalPost();
+    await postGate;
+    await route.continue();
+  });
+
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await page.getByRole("link", { name: "New survey" }).click();
+  const course = page.getByLabel("Course", { exact: true });
+  const title = page.getByLabel("Title", { exact: true });
+  const prompt = page.getByLabel("Question 1 text");
+  await course.selectOption({ label: "CPE334 — Software Engineering" });
+  await title.fill("   ");
+  await prompt.fill("How clear were the assignment instructions?");
+  await expectWithinViewport(page, [course, title, prompt]);
+
+  const create = page.getByRole("button", { name: "Create survey" });
+  const responsePromise = page.waitForResponse(response =>
+    response.request().method() === "POST" && new URL(response.url()).pathname === "/api/owner/surveys"
+  );
+  await create.focus();
+  await expect(create).toBeFocused();
+  try {
+    await page.keyboard.press("Enter");
+    await postStarted;
+    const pending = page.getByRole("button", { name: "Creating…" });
+    await expect(pending).toBeVisible();
+    await expect(pending).toBeDisabled();
+  } finally {
+    releasePost();
+  }
+
+  const response = await responsePromise;
+  expect(response.status()).toBe(400);
+  const body = await response.json();
+  expect(body.error.code).toBe("VALIDATION_ERROR");
+  expect(body.error.details).toContainEqual({
+    field: "title",
+    message: "Title must be 1 to 120 characters"
+  });
+
+  await expect(page).toHaveURL(/\/owner\/surveys\/new$/);
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(title).toHaveValue("   ");
+  await expect(title).toHaveClass(/is-invalid/);
+  await expect(title).toHaveAttribute("aria-describedby", "survey-title-error");
+  const titleFeedback = page.getByText("Title must be 1 to 120 characters", { exact: true });
+  await expect(titleFeedback).toBeVisible();
+  await expectWithinViewport(page, [title, titleFeedback, page.getByRole("button", { name: "Create survey" })]);
+});
