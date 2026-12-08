@@ -18,7 +18,7 @@ This is a source-review checklist, not a final acceptance result. The F-13 imple
 | /owner/surveys/:id/edit | Loading/not-found, validation, save pending/failure, 409 stale edit with unsaved content retained, and add/remove/reorder controls by keyboard. | Source branches exist; targeted final-candidate 375px checks are open. |
 | /owner/surveys/:id/summary | Loading/error, no responses, empty eligible roster, aggregate results, and CSV pending/error; test long values, wrapping, and no horizontal overflow. | TEST-285 includes the owner draft screen only. F-13 section/text filters and F-12 export integration are pending on this staging snapshot. |
 | /surveys | Respondent list loading, empty, loaded, and API error; keyboard navigation and long-title wrapping. | TEST-286 covers loading, empty, and 503 at 375px in PR #99. |
-| /surveys/:id | Answer-form loading/error, required-field validation, pending/failed submit, closed survey, and keyboard-only completion. | TEST-287 covers an identified answer flow at 375px. F-11 anonymous-mode behavior is pending integration. |
+| /surveys/:id | Answer-form loading/error, required-field validation, pending/failed submit, closed survey, and keyboard-only completion. | TEST-287 covers an identified answer flow at 375px. F-11 anonymous-mode behavior is in staging as of merge 60cb15e. This historical source inventory predates that merge; final-candidate route/state coverage remains open. |
 | /responses/:id | Confirmation loading, saved-response readback, and missing/foreign response error; confirm visible status and keyboard navigation. | Existing journey tests cover the success route; F-14 mobile/error evidence remains open. |
 | /my-responses and /my-responses/:responseId | History/detail loading, empty list, service error/retry, pagination pending/failure/retry, and foreign-response denial. | Existing history tests cover API states; targeted 375px inventory and full keyboard pass remain open. |
 
@@ -26,9 +26,9 @@ This is a source-review checklist, not a final acceptance result. The F-13 imple
 
 | Feature | Required final-candidate verification | Current status |
 |---|---|---|
-| F-11 anonymous mode | Anonymous answer flow, explicit mode label, privacy-safe owner summary, and per-population threshold behavior. | Pending integration and F-11 readiness; no threshold test may be weakened. |
+| F-11 anonymous mode | Anonymous answer flow, explicit mode label, privacy-safe owner summary, and per-population threshold behavior. | Merged to sprint-2-staging in PR #141 at 60cb15e (CI 48069307120 passed). F-14 branch sync 6d1878d passed exact-head CI 48089024704: 351 server tests across 30 files, 36 client tests across 7 files, 31 Chromium tests, 0 failures/skips, builds and Docker passed. Additional final-candidate route/state coverage remains open. |
 | F-12 export | Supported answer types, safe CSV download, pending/error states, and identified-survey labeling. | Pending integration; candidate behavior and browser evidence not yet recorded here. |
-| F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | A approved C3 in #124 comment 7518270911. Contract v1.1 and compatibility test are on B branch dd9ae7f. CI 48074549212 passed server 342/342 and client 36/36, but browser suite had 27 passed and 1 failure: existing TEST-285/286 summary loading assertion in hardening.spec.ts:342 (expects no response-count result while request is held). No skips; Docker was skipped after browser failure. Staging sync and regression fix remain pending; F-13 is not in staging. |
+| F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | A approved F-13 compatibility scope in #124 comments 7518270911 and 7519946798. Contract v1.2 at 083ff58 pins its tests and evidence. The F-13 branch remains separate and is not in staging; its current exact-head CI and A review are in progress. This F-14 staging pass does not claim F-13 filters or text analysis as integrated. |
 | F-14 benchmark | Measure the release candidate with 500 responses and 20 timed requests; preserve raw samples, authorization checks, and data cleanup. | Staging baseline p95 50.8087 ms is recorded for product source 2268953 at staging b108a2b; it is not the final release candidate. T23 remains open. |
 
 ## Verified test checkpoint
@@ -46,3 +46,9 @@ These checks cover the current staging baseline; complete late-feature and final
 ## Next checks
 
 After each late feature merges into staging, rerun the route inventory at 375 CSS px with meaningful long titles/text and stable page states. Record each test ID, exact candidate commit, command, counts, failures/skips, and evidence path. Keep untested or unavailable rows explicitly pending; do not claim NFR-07 or NFR-10 complete until every final route has candidate-specific results.
+
+## Current staging sync and F-11 checkpoint — 8 December 2026
+
+Current `sprint-2-staging` is `60cb15e86569dc24b5110ed0386fbe6ed45514fc`, which merges the reviewed F-11 PR #141. F-14 branch merge commit `6d1878dda91076dac070b3f6c25464132b111d9c` synced that staging head without conflicts. Exact CI run 48089024704 passed 351 server tests across 30 files, 36 client tests across 7 files, and 31 Chromium tests; 0 failures and 0 skips. Both builds and Docker passed. The browser command was `npm run test:e2e -- --reporter=line`.
+
+This verifies the F-14 checks against the current F-11 staging baseline. It does not close F-14's full route/state inventory, the pending F-12/F-13 integrations, final-main T23 benchmark, deployed checks, or human UAT.
