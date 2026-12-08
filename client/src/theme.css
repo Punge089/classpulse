@@ -78,3 +78,37 @@ h1, h2, h3, .cp-brand {
 .cp-badge-draft { color: var(--cp-muted); border-color: var(--cp-muted); }
 .cp-badge-published { color: #FFFFFF; background: var(--cp-ok); border-color: var(--cp-ok); }
 .cp-badge-closed { color: var(--cp-ink); border-color: var(--cp-ink); }
+
+/* Responsive owner survey list: keep long saved titles inside their own rows. */
+.owner-surveys-list,
+.owner-survey-row,
+.owner-survey-content {
+  min-width: 0;
+}
+
+.owner-survey-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem 1rem;
+}
+
+.owner-survey-content,
+.owner-survey-title,
+.owner-survey-meta {
+  overflow-wrap: anywhere;
+}
+
+.owner-survey-status {
+  justify-self: end;
+}
+
+@media (max-width: 575.98px) {
+  .owner-survey-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-survey-status {
+    justify-self: start;
+  }
+}
