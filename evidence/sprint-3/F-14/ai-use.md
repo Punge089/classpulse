@@ -12,7 +12,7 @@ Papangkorn Jitvoottikrai (B/book6349) reviewed PR #99 at `2268953edf7fd7f498dd64
 
 Papangkorn Jitvoottikrai (B/book6349) used Codex GPT-6 to review the F-14 source routes at staging `b108a2b` and draft `ui-state-inventory.md`. The inventory distinguishes source-visible existing states from unverified and pending F-11/F-12/F-13 and release-candidate checks. It does not claim browser verification or product readiness. B's PR #163 is a draft source-review checkpoint and awaits A's review.
 
-B then used Codex GPT-6 to add three test-only Playwright cases in `e2e/hardening.spec.ts`: new-survey course loading, a simulated course-service error, and keyboard submission pending plus actual server validation/field feedback at 375 CSS px. No product code changed. Exact-head CI and saved GREEN evidence are pending.
+B then used Codex GPT-6 to add three test-only Playwright cases in `e2e/hardening.spec.ts`: new-survey course loading, a simulated course-service error, and keyboard submission pending plus actual server validation/field feedback at 375 CSS px. No product code changed. Exact-head CI 48072589783 tested B test commit 80cd779: 342 server tests across 29 files, 36 client tests across 7 files, and 30 Chromium tests passed; 0 failures/skips; both builds and Docker passed. The saved result is in new-survey-mobile-states.md.
 
 ## Remaining evidence and human work
 

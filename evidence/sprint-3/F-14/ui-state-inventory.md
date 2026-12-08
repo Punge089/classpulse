@@ -13,7 +13,7 @@ This is a source-review checklist, not a final acceptance result. The F-13 imple
 | / and unknown paths | Root redirect to login; not-found page; signed-out, wrong-role, and expired-session behavior at role guards. | No F-14 viewport/state run listed for these transitions. |
 | /login | Idle form, request pending, invalid credentials and service error; keyboard submit and visible focus. | TEST-285 covers owner sign-in at 375px and 1280px in PR #99. Auth failure coverage is in the existing browser suite; full responsive/error matrix remains open. |
 | /owner | Owner survey list loading, empty, loaded, and API error; links and list overflow. | TEST-286 covers loading, empty, and 503 at 375px in PR #99. |
-| /owner/surveys/new | Course loading/error, required-field validation, option/question limits, submitting, and create failure; keyboard access to all form controls. | TEST-285 reaches and saves a draft at 375px and 1280px. Remaining validation/error states need final-candidate checks. |
+| /owner/surveys/new | Course loading/error, required-field validation, option/question limits, submitting, and create failure; keyboard access to all form controls. | TEST-285 saves a draft at 375px and 1280px. TEST-286/287 at head 80cd779 covers course loading, simulated 503, and real server validation/pending state at 375px; exact CI 48072589783 passed. Other final-candidate states remain open. |
 | /owner/surveys/:id | Loading/not-found, draft/published/closed lifecycle actions, pending and failed mutations, stale-version reload, scheduled close, reopen reason validation, and lifecycle-history loading/empty/error/retry/pagination. | Existing lifecycle tests cover several paths. F-14 still needs a single 375px screen/state inventory on the integrated candidate. |
 | /owner/surveys/:id/edit | Loading/not-found, validation, save pending/failure, 409 stale edit with unsaved content retained, and add/remove/reorder controls by keyboard. | Source branches exist; targeted final-candidate 375px checks are open. |
 | /owner/surveys/:id/summary | Loading/error, no responses, empty eligible roster, aggregate results, and CSV pending/error; test long values, wrapping, and no horizontal overflow. | TEST-285 includes the owner draft screen only. F-13 section/text filters and F-12 export integration are pending on this staging snapshot. |
@@ -28,12 +28,20 @@ This is a source-review checklist, not a final acceptance result. The F-13 imple
 |---|---|---|
 | F-11 anonymous mode | Anonymous answer flow, explicit mode label, privacy-safe owner summary, and per-population threshold behavior. | Pending integration and F-11 readiness; no threshold test may be weakened. |
 | F-12 export | Supported answer types, safe CSV download, pending/error states, and identified-survey labeling. | Pending integration; candidate behavior and browser evidence not yet recorded here. |
-| F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | B branch 5e3b4e9043e180c67782e8092dc526defbcc94a6 failed exact-head CI run 48064535214 at the existing TEST-150/151 visibility assertion; a narrow scope update and reviewer C3 are pending. It is not in staging b108. |
+| F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | A approved C3 in #124 comment 7518270911. Contract v1.1 and compatibility test are on B branch dd9ae7f. CI 48074549212 passed server 342/342 and client 36/36, but browser suite had 27 passed and 1 failure: existing TEST-285/286 summary loading assertion in hardening.spec.ts:342 (expects no response-count result while request is held). No skips; Docker was skipped after browser failure. Staging sync and regression fix remain pending; F-13 is not in staging. |
 | F-14 benchmark | Measure the release candidate with 500 responses and 20 timed requests; preserve raw samples, authorization checks, and data cleanup. | Staging baseline p95 50.8087 ms is recorded for product source 2268953 at staging b108a2b; it is not the final release candidate. T23 remains open. |
 
 ## Verified test checkpoint
 
 PR #99 T07 replacement head 80d74732724a763412e6ebb5670c88c1fd03ef2b (product source 2268953) was tested by exact-head CI run 48066511193 against staging b108a2b570e0ff901e11c4faaf7c9f66ec7cf101, then merged to staging as 9763f7fc2c76d7a1d3e6d9fa509d575287794e84. The run passed 342 server tests across 29 files, 36 client tests across 7 files, and 27 Chromium tests; server/client builds and Docker passed; 0 failures and 0 skips. Separate staging-baseline benchmark evidence recorded a 50.8087 ms nearest-rank p95 over 20 valid requests on 500 respondents, with cleanup verified. These results describe the T07 baseline only; they do not close the pending rows above or establish the final integrated candidate.
+
+## T14 new-survey mobile-state checkpoint
+
+Exact-head CI 48072589783 tested F14 branch head 80cd779 and passed 342 server tests across 29 files, 36 client tests across 7 files, and 30 Chromium tests; 0 failures and 0 skips. Both builds and the Docker image passed. The full browser command was npm run test:e2e -- --reporter=line.
+
+New TEST-286/287 cases cover a held course read that is released to the real API, a simulated 503 course-service alert, and a keyboard-triggered create request held pending then released to the real server. The real server returns 400 for a whitespace-only title; the test verifies visible field feedback, aria-describedby, preserved input, and controls within the 375px viewport. The evidence is in new-survey-mobile-states.md. No product code changed.
+
+These checks cover the current staging baseline; complete late-feature and final-release screen verification remains pending.
 
 ## Next checks
 
