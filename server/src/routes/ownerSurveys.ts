@@ -61,6 +61,10 @@ function transition(action: SurveyAction) {
         SELECT "id" FROM "Survey" WHERE "id" = ${id} AND "ownerId" = ${ownerId} FOR UPDATE`;
       if (owned.length !== 1) throw notFound();
       const survey = await tx.survey.findFirstOrThrow({ where: { id, ownerId } });
+      if (req.body && typeof req.body === "object" && Object.hasOwn(req.body, "mode")) {
+        const message = "Survey mode can only be chosen when creating a survey";
+        throw new ApiError(400, "VALIDATION_ERROR", message, [{ field: "mode", message }]);
+      }
       const input = action === "reopen" ? parseReopenInput(req.body) : null;
       const stale = () => new ApiError(409, "STALE_SURVEY", "The survey changed; reload and explicitly try again");
       if (input && input.expectedVersion !== survey.statusVersion) throw stale();
