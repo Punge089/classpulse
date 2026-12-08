@@ -1076,3 +1076,41 @@ test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px
     await studentContext.close();
   }
 });
+
+test("TEST-285/286 edit screen preserves unsaved questions after a stale conflict at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "F-14 stale edit fallback remains readable for a long survey title";
+  const surveyId = await openOwnerDraft(page, title);
+  const editPath = `/owner/surveys/${surveyId}/edit`;
+  await page.goto(editPath);
+
+  const heading = page.getByRole("heading", { name: "Edit questions" });
+  const titleLine = page.getByText(`Editing ${title}`, { exact: true });
+  const prompt = page.getByLabel("Question 1 text", { exact: true });
+  const save = page.getByRole("button", { name: "Save questions" });
+  const cancel = page.getByRole("link", { name: "Cancel and return" });
+  const unsaved = "How clearly did the detailed practical assessment instructions explain the required steps and feedback?";
+  await expect(prompt).toHaveValue("How helpful were the detailed assignment instructions and practical exercises?");
+  await prompt.fill(unsaved);
+  await expectWithinViewport(page, [heading, titleLine, prompt, save, cancel]);
+
+  await page.route(`**/api/owner/surveys/${surveyId}/questions`, async route => {
+    if (route.request().method() !== "PUT") return route.continue();
+    await route.fulfill({ status: 409, json: {
+      error: { code: "STALE_SURVEY", message: "The survey changed; reload and try again" }
+    } });
+  });
+  const saved = page.waitForResponse(response => response.request().method() === "PUT"
+    && new URL(response.url()).pathname === `/api/owner/surveys/${surveyId}/questions`);
+  await save.focus();
+  await expect(save).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  expect((await saved).status()).toBe(409);
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText("The survey changed; reload and try again Reload the survey before trying again; your unsaved edits are still shown.");
+  await expect(page).toHaveURL(editPath);
+  await expect(prompt).toHaveValue(unsaved);
+  await expect(save).toBeEnabled();
+  await expectWithinViewport(page, [heading, titleLine, alert, prompt, save, cancel]);
+});
