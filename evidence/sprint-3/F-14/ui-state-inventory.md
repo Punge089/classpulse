@@ -29,11 +29,11 @@ This is a source-review checklist, not a final acceptance result. The F-13 imple
 | F-11 anonymous mode | Anonymous answer flow, explicit mode label, privacy-safe owner summary, and per-population threshold behavior. | Pending integration and F-11 readiness; no threshold test may be weakened. |
 | F-12 export | Supported answer types, safe CSV download, pending/error states, and identified-survey labeling. | Pending integration; candidate behavior and browser evidence not yet recorded here. |
 | F-13 analysis filters | All/section/unassigned filters, text-question selection, safe text rendering, empty/error/retry states, stale-request protection, keyboard access, and 375px overflow. | B branch 5e3b4e9043e180c67782e8092dc526defbcc94a6 failed exact-head CI run 48064535214 at the existing TEST-150/151 visibility assertion; a narrow scope update and reviewer C3 are pending. It is not in staging b108. |
-| F-14 benchmark | Measure the release candidate with 500 responses and 20 timed requests; preserve raw samples, authorization checks, and data cleanup. | Baseline p95 49.0904 ms is recorded for source f96c94e, not the final release candidate. T23 remains open. |
+| F-14 benchmark | Measure the release candidate with 500 responses and 20 timed requests; preserve raw samples, authorization checks, and data cleanup. | Staging baseline p95 50.8087 ms is recorded for product source 2268953 at staging b108a2b; it is not the final release candidate. T23 remains open. |
 
 ## Verified test checkpoint
 
-PR #99 head 2268953edf7fd7f498dd642eecf4280391941dd2 was tested by CI run 48058749426 against staging b108a2b570e0ff901e11c4faaf7c9f66ec7cf101. The run passed 342 server tests across 29 files, 36 client tests across 7 files, and 23 Chromium tests; server/client builds and Docker passed; 0 failures and 0 skips. This confirms that PR #99's present baseline tests pass. It does not close the pending rows above or establish the final integrated candidate.
+PR #99 T07 replacement head 80d74732724a763412e6ebb5670c88c1fd03ef2b (product source 2268953) was tested by exact-head CI run 48066511193 against staging b108a2b570e0ff901e11c4faaf7c9f66ec7cf101, then merged to staging as 9763f7fc2c76d7a1d3e6d9fa509d575287794e84. The run passed 342 server tests across 29 files, 36 client tests across 7 files, and 27 Chromium tests; server/client builds and Docker passed; 0 failures and 0 skips. Separate staging-baseline benchmark evidence recorded a 50.8087 ms nearest-rank p95 over 20 valid requests on 500 respondents, with cleanup verified. These results describe the T07 baseline only; they do not close the pending rows above or establish the final integrated candidate.
 
 ## Next checks
 
