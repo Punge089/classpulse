@@ -1,0 +1,32 @@
+F-12 v1.3 test-only RED, 8 December 2026 ICT
+Contract f1a2ec22d01f5a637ffac65dc0b933d5c7eb6e8e. B C3 issue comment 7522634926.
+Product base f88b8151857636b46587d973984873d18a856597 (staging 62ba618).
+Local Chromium and disposable PostgreSQL; seven migrations applied.
+Server: npm test -- tests/api/ownerExport.test.ts tests/api/anonymousMode.test.ts tests/unit/surveyCsv.test.ts
+Browser: npm run test:e2e -- e2e/owner-export.spec.ts --reporter=line
+
+Server output excerpt:
+ FAIL  tests/api/anonymousMode.test.ts > TEST-227 anonymous CSV is suppressed below the threshold and analysis remains unavailable
+AssertionError: expected 'EXPORT_NOT_AVAILABLE' to be 'ANONYMOUS_THRESHOLD_NOT_MET' // Object.is equality
+Expected: "ANONYMOUS_THRESHOLD_NOT_MET"
+Received: "EXPORT_NOT_AVAILABLE"
+ FAIL  tests/api/anonymousMode.test.ts > TEST-227/243 anonymous CSV exposes only existing F-11 aggregates at five
+AssertionError: expected 409 to be 200 // Object.is equality
+ FAIL  tests/api/ownerExport.test.ts > TEST-240/244 exports persisted TEXT and multiple options in question position order
+AssertionError: expected 500 to be 200 // Object.is equality
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 24 passed (27)
+
+Browser output excerpt:
+[2/2] owner-export.spec.ts:67:5 › TEST-247 identifies an empty mixed-question survey as downloadable
+  1) owner-export.spec.ts:67:5 › TEST-247 identifies an empty mixed-question survey as downloadable
+    Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+    Locator: getByText('This CSV includes respondent names and emails.')
+    Expected: visible
+    Received: <element(s) not found>
+  1 failed
+    owner-export.spec.ts:67:5 › TEST-247 identifies an empty mixed-question survey as downloadable ─
+  1 passed (18.9s)
+
+Server 24 passed, 3 failed, 0 skipped. Chromium 1 passed, 1 failed, 0 skipped. Both exits 1.
+Existing failures are the missing threshold-specific denial, aggregate CSV, identified TEXT/MULTI_CHOICE export, and mixed-survey download control.

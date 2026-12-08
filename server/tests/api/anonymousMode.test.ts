@@ -276,7 +276,7 @@ test("TEST-226 only the participant sees their anonymous marker without answer d
   expect((await other.get(`/api/responses/${saved.body.response.id}`)).status).toBe(404);
 });
 
-test("TEST-227 anonymous CSV and analysis remain unavailable through the threshold", async () => {
+test("TEST-227 anonymous CSV is suppressed below the threshold and analysis remains unavailable", async () => {
   const survey = await anonymousSurvey();
   const owner = await loginAs(app, fixture.owner1.email);
   const path = `/api/owner/surveys/${survey.id}`;
@@ -285,8 +285,11 @@ test("TEST-227 anonymous CSV and analysis remain unavailable through the thresho
     expect((await submit(await loginAs(app, user.email), survey)).status).toBe(201);
     if (user.id !== users[3].id && user.id !== users[4].id) continue;
     const csv = await owner.get(`${path}/export.csv`);
-    expect(csv.status).toBeGreaterThanOrEqual(400);
-    expect(csv.headers["content-type"]).not.toContain("text/csv");
+    if (user.id === users[3].id) {
+      expect(csv.status).toBe(409);
+      expect(csv.body.error.code).toBe("ANONYMOUS_THRESHOLD_NOT_MET");
+      expect(csv.headers["content-type"]).not.toContain("text/csv");
+    }
     const analysis = await owner.get(`${path}/analysis?sectionId=1`);
     expect(analysis.status).toBeGreaterThanOrEqual(400);
     expect(analysis.body).not.toHaveProperty("summary");
@@ -314,4 +317,64 @@ test("TEST-228 identified survey and saved answers retain their existing project
   expect(result.status).toBe(200);
   expect(result.body.response.answers).toEqual([{ questionId: survey.questions[0].id,
     prompt: survey.questions[0].prompt, type: "RATING", ratingValue: 3 }]);
+});
+
+test("TEST-227/243 anonymous CSV exposes only existing F-11 aggregates at five", async () => {
+  const survey = await makeSurvey({
+    course: fixture.cpe334, owner: fixture.owner1, questions: [
+      { prompt: "Pace", type: "RATING" },
+      { prompt: "Best", type: "SINGLE_CHOICE", options: ["Practice", "Lecture"] },
+      { prompt: "Formats", type: "MULTI_CHOICE", options: ["Video", "Reading", "Workshop"] },
+      { prompt: "Feedback", type: "TEXT", required: false }
+    ]
+  });
+  await prisma.survey.update({ where: { id: survey.id }, data: { mode: "ANONYMOUS" } });
+  const [rating, best, formats, feedback] = survey.questions;
+  const owner = await loginAs(app, fixture.owner1.email);
+  const path = "/api/owner/surveys/" + survey.id;
+  const users = await eligibleRespondents();
+
+  for (const [index, user] of users.entries()) {
+    const respondent = await loginAs(app, user.email);
+    const answers = [
+      { questionId: rating.id, ratingValue: index + 1 },
+      { questionId: best.id, optionId: best.options[0].id },
+      { questionId: formats.id, optionIds: index % 2 === 0
+        ? [formats.options[2].id, formats.options[0].id] : [formats.options[1].id] },
+      ...(index === 4 ? [] : [{ questionId: feedback.id, textValue: "PRIVATE MARKER " + index }])
+    ];
+    expect((await respondent.post("/api/surveys/" + survey.id + "/responses").send({ answers })).status).toBe(201);
+    const analysis = await owner.get(path + "/analysis?sectionId=1");
+    expect(analysis.status).toBeGreaterThanOrEqual(400);
+    expect(analysis.body).not.toHaveProperty("summary");
+    const filter = await owner.get(path + "/summary?sectionId=1");
+    expect(filter.status).toBeGreaterThanOrEqual(400);
+    expect(filter.body).not.toHaveProperty("summary");
+  }
+
+  const countsBefore = await anonymousCounts(survey.id);
+  const summaryBefore = await owner.get(path + "/summary");
+  const csv = await owner.get(path + "/export.csv");
+  expect(csv.status).toBe(200);
+  expect(csv.headers["cache-control"]).toBe("private, no-store");
+  expect(csv.headers["content-type"]).toMatch(/^text\/csv/);
+  expect(csv.text).toBe([
+    "question_position,question_text,question_type,metric,bucket_position,bucket_label,value",
+    "1,Pace,RATING,rating_average,,,3",
+    ...[1, 2, 3, 4, 5].map(bucket => "1,Pace,RATING,rating_count," + bucket + ",,1"),
+    "2,Best,SINGLE_CHOICE,option_count,1,Practice,5",
+    "2,Best,SINGLE_CHOICE,option_count,2,Lecture,0",
+    "3,Formats,MULTI_CHOICE,answered_count,,,5",
+    "3,Formats,MULTI_CHOICE,option_count,1,Video,3",
+    "3,Formats,MULTI_CHOICE,option_count,2,Reading,2",
+    "3,Formats,MULTI_CHOICE,option_count,3,Workshop,3",
+    "4,Feedback,TEXT,answered_count,,,4",
+    ""
+  ].join("\r\n"));
+  expect(summaryBefore.body.summary.questions.map((question: { type: string; text?: { answeredCount: number } }) =>
+    question.type === "TEXT" ? question.text!.answeredCount : question.type)).toEqual(["RATING", "SINGLE_CHOICE", "MULTI_CHOICE", 4]);
+  expect((await owner.get(path + "/summary")).body).toEqual(summaryBefore.body);
+  expect(await anonymousCounts(survey.id)).toEqual(countsBefore);
+  const foreign = await loginAs(app, fixture.owner2.email);
+  expect((await foreign.get(path + "/export.csv")).status).toBe(404);
 });

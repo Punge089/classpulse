@@ -94,3 +94,14 @@ test.each([
   expect(row[1]).toBe("เจ้าของ");
   expect(row[5]).toBe(expected);
 });
+
+test("TEST-246 refuses a snapshot above the response or row cap before reading responses", async () => {
+  setSnapshot([question(1, 1, "RATING", "Rating")], []);
+  prisma.response.count.mockResolvedValueOnce(5001);
+  await expect(readIdentifiedSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
+
+  setSnapshot(Array.from({ length: 21 }, (_, index) => question(index + 1, index + 1, "RATING", "Rating")), []);
+  prisma.response.count.mockResolvedValueOnce(5000);
+  await expect(readIdentifiedSurveyCsv(1, 2)).rejects.toMatchObject({ code: "EXPORT_TOO_LARGE" });
+  expect(prisma.response.findMany).not.toHaveBeenCalled();
+});
