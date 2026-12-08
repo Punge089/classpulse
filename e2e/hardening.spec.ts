@@ -330,7 +330,8 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
   expect((await page.request.post(`/api${path}/publish`)).status()).toBe(200);
   let releaseAnalysis!: () => void;
   const heldAnalysis = new Promise<void>(resolve => { releaseAnalysis = resolve; });
-  await page.route(`**/api${path}/analysis`, async route => {
+  const analysisPattern = `**/api${path}/analysis*`;
+  await page.route(analysisPattern, async route => {
     await heldAnalysis;
     await route.fulfill({ status: 503, json: {
       error: { code: "SERVICE_UNAVAILABLE", message: "Analysis service temporarily unavailable" }
@@ -343,6 +344,9 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
       error: { code: "SERVICE_UNAVAILABLE", message: "Summary service temporarily unavailable" }
     } });
   });
+  const summaryFailure = page.waitForResponse(response =>
+    response.url().endsWith(`/api${path}/summary`) && response.status() === 503
+  );
   try {
     await page.goto(`${path}/summary`);
     const heading = page.getByRole("heading", { name: "Survey summary" });
@@ -353,10 +357,11 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
   } finally {
     releaseAnalysis();
   }
+  await summaryFailure;
   await expect.poll(() => summaryRequests).toBe(1);
-  await expectWithinViewport(page, [page.getByRole("alert")]);
+  await expectWithinViewport(page, [page.getByRole("alert").filter({ hasText: "Summary service temporarily unavailable" })]);
   await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
-  await page.unroute(`**/api${path}/analysis`);
+  await page.unroute(analysisPattern);
   await page.unroute(`**/api${path}/summary`);
   await page.reload();
   const download = page.getByRole("button", { name: "Download CSV" });
