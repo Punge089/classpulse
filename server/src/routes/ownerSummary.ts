@@ -5,10 +5,22 @@ import { ApiError } from "../lib/errors";
 import { parseId } from "../lib/params";
 import { currentRosterRate } from "../lib/sectionEligibility";
 import { summarize } from "../lib/summary";
+import { readSurveyAnalysis } from "../lib/surveyAnalysis";
 import { readIdentifiedSurveyCsv } from "../lib/surveyCsv";
 import { getPrisma } from "../prisma";
 
 export const ownerSummaryRouter = Router();
+
+ownerSummaryRouter.get("/:id/analysis", asyncRoute(async (req, res) => {
+  const surveyId = parseId(req.params.id);
+  const result = await readSurveyAnalysis(req.user!.id, surveyId, req.originalUrl);
+  if (!result.available) {
+    res.status(409).json({ error: { code: "ANALYSIS_NOT_AVAILABLE", message: "Analysis is not available for anonymous surveys" } });
+    return;
+  }
+  res.set("Cache-Control", "private, no-store");
+  res.json({ analysis: result.analysis });
+}));
 
 ownerSummaryRouter.get("/:id/summary", asyncRoute(async (req, res) => {
   const id = parseId(req.params.id);

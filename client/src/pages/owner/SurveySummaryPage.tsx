@@ -36,6 +36,15 @@ type Summary = {
   questions: Array<RatingQuestionSummary | ChoiceQuestionSummary | MultiChoiceQuestionSummary | TextQuestionSummary>;
 };
 
+type Analysis = {
+  selection: { section: string | number; textQuestionId: number | null; limit: number };
+  sections: Array<{ id: number; label: string }>;
+  summary: Summary;
+  textQuestions: Array<{ id: number; position: number; prompt: string }>;
+  selectedTextQuestionId: number | null;
+  textPage: { values: string[]; nextCursor: string | null };
+};
+
 function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -94,33 +103,194 @@ function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
 
 export function SurveySummaryPage() {
   const { id } = useParams();
-  const [summary, setSummary] = useState<Summary | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [sections, setSections] = useState<Analysis["sections"]>([]);
+  const [textQuestions, setTextQuestions] = useState<Analysis["textQuestions"]>([]);
+  const [selectedTextQuestionId, setSelectedTextQuestionId] = useState<number | null>(null);
+  const [textQuestionId, setTextQuestionId] = useState<number | null>(null);
+  const [section, setSection] = useState("all");
+  const [textValues, setTextValues] = useState<string[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [failedMoreCursor, setFailedMoreCursor] = useState<string | null>(null);
+  const [retryVersion, setRetryVersion] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
+  const requestSequence = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
+    if (!id) return;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    const sequence = ++requestSequence.current;
+    activeRequest.current = controller;
+    const params = new URLSearchParams({ section });
+    if (textQuestionId !== null) params.set("textQuestionId", String(textQuestionId));
     setLoading(true);
+    setLoadingMore(false);
     setError("");
-    apiFetch<{ summary: Summary }>(`/api/owner/surveys/${id}/summary`)
-      .then(result => { if (!cancelled) setSummary(result.summary); })
-      .catch((reason: unknown) => {
-        if (!cancelled) {
-          setError(reason instanceof ApiClientError ? reason.message : "Could not load the survey summary.");
-        }
-      })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [id]);
+    setFailedMoreCursor(null);
+    setAnalysis(null);
+    setTextValues([]);
+    setNextCursor(null);
+
+    apiFetch<{ analysis: Analysis }>("/api/owner/surveys/" + id + "/analysis?" + params.toString(), {
+      signal: controller.signal
+    }).then(result => {
+      if (sequence !== requestSequence.current) return;
+      setAnalysis(result.analysis);
+      setSections(result.analysis.sections);
+      setTextQuestions(result.analysis.textQuestions);
+      setSelectedTextQuestionId(result.analysis.selectedTextQuestionId);
+      setTextValues(result.analysis.textPage.values);
+      setNextCursor(result.analysis.textPage.nextCursor);
+    }).catch((reason: unknown) => {
+      if (controller.signal.aborted || sequence !== requestSequence.current) return;
+      setError(reason instanceof ApiClientError ? reason.message : "Could not load analysis. Try again.");
+    }).finally(() => {
+      if (sequence === requestSequence.current) {
+        setLoading(false);
+        if (activeRequest.current === controller) activeRequest.current = null;
+      }
+    });
+
+    return () => {
+      controller.abort();
+      if (requestSequence.current === sequence) requestSequence.current += 1;
+      if (activeRequest.current === controller) activeRequest.current = null;
+    };
+  }, [id, section, textQuestionId, retryVersion]);
+
+  function clearCurrentResults() {
+    activeRequest.current?.abort();
+    requestSequence.current += 1;
+    setAnalysis(null);
+    setTextValues([]);
+    setNextCursor(null);
+    setFailedMoreCursor(null);
+    setError("");
+    setLoading(true);
+    setLoadingMore(false);
+  }
+
+  function errorMessage(reason: unknown, fallback: string): string {
+    return reason instanceof ApiClientError ? reason.message : fallback;
+  }
+
+  async function loadMore(cursor: string | null = nextCursor) {
+    if (!id || !cursor || loadingMore || !analysis) return;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    const sequence = ++requestSequence.current;
+    activeRequest.current = controller;
+    const params = new URLSearchParams({
+      section,
+      limit: String(analysis.selection.limit),
+      cursor
+    });
+    const currentQuestionId = textQuestionId ?? selectedTextQuestionId;
+    if (currentQuestionId !== null) params.set("textQuestionId", String(currentQuestionId));
+    setLoadingMore(true);
+    setError("");
+    setFailedMoreCursor(null);
+    try {
+      const result = await apiFetch<{ analysis: Analysis }>(
+        "/api/owner/surveys/" + id + "/analysis?" + params.toString(),
+        { signal: controller.signal }
+      );
+      if (sequence !== requestSequence.current) return;
+      setAnalysis(result.analysis);
+      setTextValues(current => [...current, ...result.analysis.textPage.values]);
+      setNextCursor(result.analysis.textPage.nextCursor);
+    } catch (reason: unknown) {
+      if (controller.signal.aborted || sequence !== requestSequence.current) return;
+      setError(errorMessage(reason, "Could not load more answers. Try again."));
+      setFailedMoreCursor(cursor);
+    } finally {
+      if (sequence === requestSequence.current) {
+        setLoadingMore(false);
+        if (activeRequest.current === controller) activeRequest.current = null;
+      }
+    }
+  }
+
+  function retry() {
+    if (failedMoreCursor !== null) {
+      void loadMore(failedMoreCursor);
+      return;
+    }
+    setRetryVersion(version => version + 1);
+  }
+
+  function changeSection(value: string) {
+    if (value === section) return;
+    clearCurrentResults();
+    setSection(value);
+  }
+
+  function changeTextQuestion(value: string) {
+    const questionId = value === "" ? null : Number(value);
+    if (questionId === textQuestionId) return;
+    clearCurrentResults();
+    setSelectedTextQuestionId(questionId);
+    setTextQuestionId(questionId);
+  }
+
+  const summary = analysis?.summary ?? null;
 
   return (
     <section aria-labelledby="summary-heading">
       <h1 id="summary-heading">Survey summary</h1>
-      {loading && <PulseLine width={240} animate />}
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+      <div className="cp-card p-3 mt-3">
+        <div className="row g-3">
+          <div className="col-12 col-sm-6">
+            <label className="form-label" htmlFor="analysis-section">Section</label>
+            <select
+              id="analysis-section"
+              className="form-select"
+              value={section}
+              onChange={event => changeSection(event.target.value)}
+            >
+              <option value="all">All sections</option>
+              <option value="unassigned">Unassigned at submission</option>
+              {sections.map(item => <option key={item.id} value={String(item.id)}>{item.label}</option>)}
+            </select>
+          </div>
+          <div className="col-12 col-sm-6">
+            <label className="form-label" htmlFor="analysis-text-question">Text question</label>
+            <select
+              id="analysis-text-question"
+              className="form-select"
+              value={selectedTextQuestionId === null ? "" : String(selectedTextQuestionId)}
+              onChange={event => changeTextQuestion(event.target.value)}
+              disabled={textQuestions.length === 0}
+            >
+              {textQuestions.length === 0
+                ? <option value="">No text questions</option>
+                : textQuestions.map(question => (
+                  <option key={question.id} value={String(question.id)}>{question.prompt}</option>
+                ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {loading && <p className="mt-3" role="status" aria-live="polite">Loading analysis…</p>}
+      {error && (
+        <div className="alert alert-danger mt-3" role="alert">
+          <p className="mb-2">{error}</p>
+          <button type="button" className="btn btn-outline-danger" onClick={retry} disabled={loading}>
+            Retry
+          </button>
+        </div>
+      )}
+
       {!loading && summary && (
         <>
-          <p className="cp-card p-3 mt-3" aria-label={`Response count: ${summary.responseCount}`}>
+          <p className="small fw-semibold mb-2">Identified survey</p>
+          <p className="cp-card p-3 mt-3" aria-label={"Response count: " + summary.responseCount}>
             <strong>Responses:</strong> {summary.responseCount}
           </p>
           {summary.responseRate && (
@@ -138,6 +308,40 @@ export function SurveySummaryPage() {
               ? <p className="cp-muted">CSV download currently supports rating and single-choice surveys.</p>
               : <IdentifiedCsvDownload key={summary.surveyId} surveyId={summary.surveyId} />
           )}
+
+          <section className="cp-card p-3 p-sm-4 mb-3" aria-labelledby="text-answers-heading">
+            <h2 id="text-answers-heading" className="h5">Text answers</h2>
+            <p className="cp-muted">Saved text from identified responses. Respondent names and emails are not shown.</p>
+            {selectedTextQuestionId === null
+              ? <p className="mb-0">This survey has no text questions.</p>
+              : textValues.length === 0
+                ? <p className="mb-0">No text responses for this selection.</p>
+                : (
+                  <ul className="list-unstyled d-grid gap-2 mb-0" aria-label="Text answers">
+                    {textValues.map((value, index) => (
+                      <li
+                        key={String(index) + ":" + String(value.length)}
+                        className="border rounded p-2"
+                        style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                      >
+                        {value}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+            {nextCursor !== null && (
+              <button
+                type="button"
+                className="btn btn-outline-primary mt-3"
+                onClick={() => void loadMore()}
+                disabled={loading || loadingMore}
+              >
+                {loadingMore ? "Loading more…" : "Load more"}
+              </button>
+            )}
+            {loadingMore && <p role="status" aria-live="polite" className="mt-2 mb-0">Loading more answers…</p>}
+          </section>
+
           <div className="d-grid gap-3">
             {summary.questions.map(question => (
               <article className="cp-card p-3 p-sm-4" key={question.questionId}>
@@ -147,8 +351,8 @@ export function SurveySummaryPage() {
                     <p className="mb-1">
                       Average: <strong>{question.rating.average === null ? "—" : question.rating.average.toFixed(2)}</strong>
                     </p>
-                    <div role="group" aria-label={`Rating summary for ${question.prompt}`}>
-                      <RatingDots value={question.rating.average} name={`summary-${question.questionId}`} readOnly />
+                    <div role="group" aria-label={"Rating summary for " + question.prompt}>
+                      <RatingDots value={question.rating.average} name={"summary-" + question.questionId} readOnly />
                     </div>
                     <dl className="row mb-0 mt-2">
                       {(["1", "2", "3", "4", "5"] as const).map(rating => (
@@ -173,8 +377,8 @@ export function SurveySummaryPage() {
                             <div className="d-flex justify-content-between gap-3">
                               <span>{option.label}</span><strong>{option.count}</strong>
                             </div>
-                            <div className="progress" role="img" aria-label={`${option.label}: ${option.count} responses` }>
-                              <div className="progress-bar" style={{ width: `${width}%` }} />
+                            <div className="progress" role="img" aria-label={option.label + ": " + option.count + " responses"}>
+                              <div className="progress-bar" style={{ width: width + "%" }} />
                             </div>
                           </li>
                         );
