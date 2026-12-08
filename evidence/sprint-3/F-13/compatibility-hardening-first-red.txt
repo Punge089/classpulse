@@ -21,3 +21,25 @@ Received: 1
 ```
 
 The existing test held only the legacy `/summary` request. After F-13 was synced with F-11, the identified summary page requested `/analysis` first and rendered the response count before reaching the held legacy route. This records the unchanged test's compatibility failure before the approved test-only orchestration update; no product code or assertion was changed for this baseline.
+
+Compatibility test orchestration check — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48085018884
+F-13 head: 4f9e23847a9eb0c3a2773d56db196020dfd28fd0
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 357 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 28 passed, 1 failed, 0 skipped. Docker was skipped after the browser failure.
+
+The updated TEST-285/286 check failed before reaching its error/recovery assertions:
+
+```text
+Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+Locator: getByRole('status')
+Expected: visible
+Received: <element(s) not found>
+at expectWithinViewport (/home/runner/work/classpulse/classpulse/e2e/hardening.spec.ts:13:27)
+at e2e/hardening.spec.ts:351:5
+```
+
+The route glob ended at `/analysis` and did not include the `?section=all` query, so the real analysis request completed instead of remaining held. This is a test-harness failure, not evidence against the product change; the next test revision will match the queried URL and preserve the loading assertion.
