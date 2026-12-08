@@ -10,7 +10,7 @@ Papangkorn Jitvoottikrai (B/book6349) reviewed PR #99 at `2268953edf7fd7f498dd64
 
 ## B-owned T14 source inventory
 
-Papangkorn Jitvoottikrai (B/book6349) used Codex GPT-6 to review the F-14 source routes at staging `b108a2b` and draft `ui-state-inventory.md`. The inventory distinguishes source-visible existing states from unverified and pending F-11/F-12/F-13 and release-candidate checks. It does not claim browser verification or product readiness. B's PR #163 is a draft source-review checkpoint and awaits A's review.
+Papangkorn Jitvoottikrai (B/book6349) used Codex GPT-6 to review the F-14 source routes at staging `b108a2b` and draft `ui-state-inventory.md`. The inventory distinguishes source-visible existing states from unverified and pending F-11/F-12/F-13 and release-candidate checks. It does not claim browser verification or product readiness. B's PR #163 was merged to sprint-2-staging on 8 December as merge commit 62ba6189c26b6fcdc6741ea79ea03e4d62d96434 after A's review and exact-head CI 48090899900. Its source inventory remains historical; this later checkpoint records the newer integration state.
 
 B then used Codex GPT-6 to add three test-only Playwright cases in `e2e/hardening.spec.ts`: new-survey course loading, a simulated course-service error, and keyboard submission pending plus actual server validation/field feedback at 375 CSS px. No product code changed. Exact-head CI 48072589783 tested B test commit 80cd779: 342 server tests across 29 files, 36 client tests across 7 files, and 30 Chromium tests passed; 0 failures/skips; both builds and Docker passed. The saved result is in new-survey-mobile-states.md.
 
@@ -18,6 +18,23 @@ B then used Codex GPT-6 to add three test-only Playwright cases in `e2e/hardenin
 
 The complete integrated 375px/keyboard and screen-state replay, final-main T23 benchmark, deployed checks and independent human UAT remain open. A and B must perform their assigned human acceptance and submission steps themselves.
 
+## B-owned T14 candidate tests and respondent-list RED
+
+Papangkorn Jitvoottikrai (B/book6349), assisted by Codex GPT-6, added four test-only Playwright checks to e2e/hardening.spec.ts on PR #169: edit loading/error/save, confirmation loading/error/navigation, login pending/error, and a 375px respondent list with an unbroken title. No application source, API, schema or migration changed.
+
+At PR head 781fea5c1c156778546d2b6aa550197ed4444048 over staging bbedaac1ba66bc4f92b0aede6763150e9a4ff04b, exact CI run 48129189860 tested merge candidate 00bc62c8e2e03be42773fc494c835f95f353dddd. Server passed 355 tests across 30 files; client passed 36 across 7 files; Chromium passed 39 of 40 with one failure and zero skips. Both builds and artifact retention passed; Docker was skipped after the browser failure. The expected RED is TEST-285: at 375px the synthetic 120-character title yields documentElement.scrollWidth - clientWidth = 687px, exceeding the <=1px criterion. Full run details are in respondent-list-red.txt.
+
+The local Playwright command could not start in this worktree because the package is not installed; this is separate from the completed CI run. The CI test uses a synthetic mocked list response, not persisted database data. A separately scoped issue is required before changing the page source.
+
+
+## Expanded TEST-285 RED record
+
+B, assisted by Codex GPT-6, extended the test-only respondent-list check after A approved the scoped SurveyListPage.tsx correction in #98 comment 7527297812. Exact CI run 48135329241 tested test head a67b0bf8cf7537e827492e9346ac5f3d9f2a026b on merge candidate b7b30ce1353a8853cb5c4cf70e09c92e701c8edf. It passed 355 server and 36 client tests; Chromium passed 39, failed 1, skipped 0; builds and artifact retention passed; Docker skipped after the expected browser failure. The mocked 120-character row measured 687/298/42px overflow at 375/768/1280px. Keyboard focus and Enter navigation passed. No product source changed before this RED. Full output is in respondent-list-red.txt.
+
+
+## Respondent-list GREEN
+
+After the committed test-only RED, B used Codex GPT-6 to add min-width:0 to the row content and Bootstrap text-break to the respondent title link in SurveyListPage.tsx. Product source commit 159108cc2344b22029e97e84baa43f970b8b3698 passed exact CI run 48138299042: 355 server tests across 30 files, 36 client tests across 7 files and 40 Chromium tests, zero failures or skips; builds, artifact retention and Docker passed. TEST-285 verified the full 120-character title, course/mode, closing time, Submitted badge, 375/768/1280 CSS px bounds and keyboard focus/Enter navigation. The synthetic list fixture is mocked; no persisted fixture is claimed. Numeric green viewport measurements were not printed and are not fabricated. Details are in respondent-list-green.txt.
 
 ## F-14 #170 exact-head GREEN record
 

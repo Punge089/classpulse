@@ -52,3 +52,13 @@ After each late feature merges into staging, rerun the route inventory at 375 CS
 Current `sprint-2-staging` is `60cb15e86569dc24b5110ed0386fbe6ed45514fc`, which merges the reviewed F-11 PR #141. F-14 branch merge commit `6d1878dda91076dac070b3f6c25464132b111d9c` synced that staging head without conflicts. Exact CI run 48089024704 passed 351 server tests across 30 files, 36 client tests across 7 files, and 31 Chromium tests; 0 failures and 0 skips. Both builds and Docker passed. The browser command was `npm run test:e2e -- --reporter=line`.
 
 This verifies the F-14 checks against the current F-11 staging baseline. It does not close F-14's full route/state inventory, the pending F-12/F-13 integrations, final-main T23 benchmark, deployed checks, or human UAT.
+
+## Candidate checkpoint — 9 December 2026
+
+The current integration branch used by the F-14 candidate is sprint-2-staging at bbedaac1ba66bc4f92b0aede6763150e9a4ff04b, including the merged F-12 integration, F-11, and responsive owner list/detail fixes #166 and #168. PR #163 was merged as 62ba6189c26b6fcdc6741ea79ea03e4d62d96434; its earlier inventory is historical. F-13 PR #162 remains separate, open, and labeled blocked:human; its identified fallback fixture question awaits B's human decision.
+
+PR #169 head 781fea5c1c156778546d2b6aa550197ed4444048 was tested by exact CI run 48129189860 on merge candidate 00bc62c8e2e03be42773fc494c835f95f353dddd against staging bbedaac1ba66bc4f92b0aede6763150e9a4ff04b. Server: 355 passed across 30 files. Client: 36 passed across 7 files. Chromium: 39 passed, 1 failed, 0 skipped. Both builds and artifact retention passed; Docker was skipped after the browser failure. The full browser command was npm run test:e2e -- --reporter=line.
+
+The test-only PR covers draft editing, saved-response confirmation, login and the respondent list at 375x812. Its mocked respondent-list test uses a synthetic 120-character title and recorded RED overflow of 687/298/42 CSS px at widths 375/768/1280 (run 48135329241). A reviewed #98 scope change authorized the fix in client/src/pages/respondent/SurveyListPage.tsx. Product commit 159108cc added min-width:0 and text-break without clipping or truncation; exact CI 48138299042 passed 355 server, 36 client and 40 Chromium tests, with builds, artifact retention and Docker. Green evidence is in respondent-list-green.txt.
+
+The respondent-list fixture is mocked, not persisted. Separately scoped #170 uses a real persisted synthetic TEXT response. Final integrated route coverage, benchmark, deployment checks and human UAT remain open.
