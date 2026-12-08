@@ -521,7 +521,7 @@ test("TEST-285/286 edit screen exposes loading, service error and failed-save re
 
   const prompt = page.getByLabel("Question 1 text", { exact: true });
   const save = page.getByRole("button", { name: "Save questions" });
-  const originalPrompt = "How clear were the assignment instructions?";
+  const originalPrompt = "How helpful were the detailed assignment instructions and practical exercises?";
   const changedPrompt = "How clearly did the long assignment instructions explain the assessment and feedback?";
   await expect(prompt).toHaveValue(originalPrompt);
   await expectWithinViewport(page, [prompt, save, page.getByRole("link", { name: "Cancel and return" })]);
@@ -564,6 +564,7 @@ test("TEST-285/286 edit screen exposes loading, service error and failed-save re
 test("TEST-285/286/287 confirmation screen handles readback states and long saved text at 375px", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
   const responseId = 987654321;
   const responseApi = `**/api/responses/${responseId}`;
   const responsePath = `/responses/${responseId}`;
@@ -616,4 +617,70 @@ test("TEST-285/286/287 confirmation screen handles readback states and long save
   await expect(heading).toBeVisible();
   await expectWithinViewport(page, [heading, answerPrompt, answerText, successBack]);
   await page.screenshot({ path: testInfo.outputPath("candidate-confirmation-375.png"), fullPage: true });
+});
+
+test("TEST-285/286/287 login preserves keyboard input through pending and service-error states at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  let releaseLogin = () => {};
+  let signalLogin = () => {};
+  const loginStarted = new Promise<void>(resolve => { signalLogin = resolve; });
+  const loginGate = new Promise<void>(resolve => { releaseLogin = resolve; });
+  await page.route("**/api/auth/login", async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    signalLogin();
+    await loginGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Sign-in service temporarily unavailable" }
+    } });
+  });
+
+  await page.goto("/login");
+  const email = page.getByLabel("Email");
+  const password = page.getByLabel("Password");
+  const signIn = page.getByRole("button", { name: "Sign in" });
+  await expectWithinViewport(page, [email, password, signIn]);
+  await email.fill("student1@classpulse.test");
+  await password.fill("synthetic-invalid-password");
+  await password.press("Tab");
+  await expect(signIn).toBeFocused();
+
+  const responsePromise = page.waitForResponse(response => response.request().method() === "POST"
+    && new URL(response.url()).pathname === "/api/auth/login");
+  try {
+    await page.keyboard.press("Enter");
+    await loginStarted;
+    const pending = page.getByRole("button", { name: "Signing in…" });
+    await expect(pending).toBeDisabled();
+    await expectWithinViewport(page, [email, password, pending]);
+  } finally {
+    releaseLogin();
+  }
+
+  expect((await responsePromise).status()).toBe(503);
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText("Sign-in service temporarily unavailable");
+  await expect(email).toHaveValue("student1@classpulse.test");
+  await expect(password).toHaveValue("synthetic-invalid-password");
+  await expectWithinViewport(page, [email, password, alert, page.getByRole("button", { name: "Sign in" })]);
+});
+
+test("TEST-285 respondent list keeps an unbroken published title within the 375px viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "RespondentSurveyTitle".repeat(6).slice(0, 120);
+  await page.route("**/api/surveys", route => route.fulfill({ json: { surveys: [{
+    id: 987654322,
+    title,
+    courseCode: "CPE334",
+    mode: "IDENTIFIED",
+    status: "PUBLISHED",
+    hasResponded: false,
+    closesAt: null
+  }] } }));
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
+
+  const heading = page.getByRole("heading", { name: "Available surveys" });
+  const survey = page.getByRole("link", { name: title, exact: true });
+  const mode = page.getByText("CPE334 · Identified survey", { exact: true });
+  await expectWithinViewport(page, [heading, survey, mode]);
 });
