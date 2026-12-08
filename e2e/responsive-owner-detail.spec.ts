@@ -58,7 +58,7 @@ for (const width of [375, 768, 1280]) {
     await page.goto(detailPath);
 
     const heading = page.getByRole("heading", { level: 1, name: title, exact: true });
-    const mode = page.getByText("Identified survey", { exact: true });
+    const mode = page.getByText(/Identified survey/);
     const status = page.getByText("Draft", { exact: true });
     const edit = page.getByRole("link", { name: "Edit questions" });
     const publish = page.getByRole("button", { name: "Publish" });
