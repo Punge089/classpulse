@@ -285,6 +285,80 @@ describe("F-13 identified owner survey analysis", () => {
     for (const result of denied) expect(result.body).not.toHaveProperty("analysis");
   });
 
+  test("TEST-265 denies anonymous analysis without weakening the legacy threshold at zero, four and five", async () => {
+    const survey = await makeSurvey({
+      course: f.cpe334,
+      owner: f.owner1,
+      questions: [
+        { prompt: "Rate the pace", type: "RATING", required: true },
+        { prompt: "Additional feedback", type: "TEXT", required: false }
+      ]
+    });
+    const [rating, feedback] = survey.questions;
+    await prisma.survey.update({ where: { id: survey.id }, data: { mode: "ANONYMOUS" } });
+    const owner = await loginAs(app, f.owner1.email);
+    const summaryPath = "/api/owner/surveys/" + survey.id + "/summary";
+    const expectAnalysisUnavailable = async () => {
+      const result = await owner.get(analysisPath(survey.id));
+      expect(result.status).toBe(409);
+      expect(result.body.error.code).toBe("ANALYSIS_NOT_AVAILABLE");
+      expect(result.body).not.toHaveProperty("analysis");
+      expect(result.body).not.toHaveProperty("summary");
+    };
+
+    const zero = await owner.get(summaryPath);
+    expect(zero.status).toBe(200);
+    expect(zero.body.summary).toEqual({
+      surveyId: survey.id, status: survey.status, mode: "ANONYMOUS", suppressed: true
+    });
+    await expectAnalysisUnavailable();
+
+    const extraRespondents = await Promise.all([1, 2, 3].map(index => prisma.user.create({
+      data: {
+        email: "analysis-anonymous-" + index + "@classpulse.test",
+        fullName: "Analysis Anonymous " + index,
+        role: "RESPONDENT",
+        passwordHash: f.student1.passwordHash,
+        enrollments: { create: { courseId: f.cpe334.id } }
+      }
+    })));
+    const respondents = [f.student1, f.student2, ...extraRespondents];
+    const answers = { answers: [
+      { questionId: rating.id, ratingValue: 4 },
+      { questionId: feedback.id, textValue: "Synthetic anonymous feedback" }
+    ] };
+    for (const respondent of respondents.slice(0, 4)) {
+      const submission = await (await loginAs(app, respondent.email))
+        .post("/api/surveys/" + survey.id + "/responses").send(answers);
+      expect(submission.status).toBe(201);
+    }
+
+    const four = await owner.get(summaryPath);
+    expect(four.status).toBe(200);
+    expect(four.body).toEqual(zero.body);
+    await expectAnalysisUnavailable();
+
+    const fifth = await (await loginAs(app, respondents[4].email))
+      .post("/api/surveys/" + survey.id + "/responses").send(answers);
+    expect(fifth.status).toBe(201);
+    const five = await owner.get(summaryPath);
+    expect(five.status).toBe(200);
+    expect(five.body.summary).toEqual({
+      surveyId: survey.id,
+      status: survey.status,
+      mode: "ANONYMOUS",
+      suppressed: false,
+      responseCount: 5,
+      questions: [
+        { questionId: rating.id, prompt: "Rate the pace", type: "RATING",
+          rating: { average: 4, distribution: { "1": 0, "2": 0, "3": 0, "4": 5, "5": 0 } } },
+        { questionId: feedback.id, prompt: "Additional feedback", type: "TEXT", text: { answeredCount: 5 } }
+      ]
+    });
+    expect(JSON.stringify(five.body.summary)).not.toContain("@classpulse.test");
+    await expectAnalysisUnavailable();
+  });
+
   test("TEST-267 preserves the legacy summary and stored response snapshots while its roster rate stays survey-wide", async () => {
     const survey = await makeSurvey({ course: f.cpe334, owner: f.owner1 });
     const [rating, choice] = survey.questions;
