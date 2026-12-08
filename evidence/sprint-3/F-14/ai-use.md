@@ -1,7 +1,17 @@
-# F-14 AI use - B-owned T14
+# F-14 AI use and review record
 
-B (book6349) used Codex GPT-6 to review the F-14 source route inventory at staging commit b108a2b and draft the working state checklist in ui-state-inventory.md. This records source branches and pending checks; it does not claim browser verification or product readiness.
+## A-owned T07 baseline PR #99
 
-Codex GPT-6 reviewed A's PR #99 at head 2268953edf7fd7f498dd642eecf4280391941dd2, checked the exact-head CI run 48058749426, and submitted review 6240813066 requesting changes for missing final-candidate NFR-06/NFR-07/NFR-10 evidence. B did not author A's PR code or approve/merge it.
+Bannasorn Thongkorn (A/Punge089) used Codex GPT-6.1 Sol and Codex GPT-6 for the original F-14 measurement contract, benchmark and responsive baseline. The independent C3 is recorded on Issue #98; the PR history retains the original fixture, sample vectors, RED/GREEN evidence and scope.
 
-The current PR #99 CI result was 342 server, 36 client, and 23 Chromium tests passed; 0 failed and 0 skipped; builds and Docker passed. The final release-candidate benchmark, full integrated screen inventory, deployment evidence, and human UAT remain outstanding.
+A used Codex GPT-6.2 Sol to sync the baseline to current Sprint 3 staging, rerun the disposable HTTP benchmark, extend current-candidate browser checks and record results and remaining release dependencies. The work used synthetic accounts and local isolated PostgreSQL, with no application source or migration changes.
+
+Papangkorn Jitvoottikrai (B/book6349) reviewed PR #99 at `2268953edf7fd7f498dd642eecf4280391941dd2` and requested candidate evidence in review 6240813066. After A added the staging-baseline benchmark and browser evidence at `80d74732724a763412e6ebb5670c88c1fd03ef2b`, B checked exact-head CI 48066511193: 342 server, 36 client and 27 Chromium tests passed; 0 failures/skips; builds and Docker passed. B's approval 6241360922 superseded the earlier request for changes, and B merged PR #99 using merge commit `9763f7fc2c76d7a1d3e6d9fa509d575287794e84` on 8 December 2026. This is the T07 staging-baseline handoff. The late-feature final screen/state replay and final-main benchmark remain T14/T23 work under #159.
+
+## B-owned T14 source inventory
+
+Papangkorn Jitvoottikrai (B/book6349) used Codex GPT-6 to review the F-14 source routes at staging `b108a2b` and draft `ui-state-inventory.md`. The inventory distinguishes source-visible existing states from unverified and pending F-11/F-12/F-13 and release-candidate checks. It does not claim browser verification or product readiness. B's PR #163 is a draft source-review checkpoint and awaits A's review.
+
+## Remaining evidence and human work
+
+The complete integrated 375px/keyboard and screen-state replay, final-main T23 benchmark, deployed checks and independent human UAT remain open. A and B must perform their assigned human acceptance and submission steps themselves.
