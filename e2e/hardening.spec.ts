@@ -956,3 +956,44 @@ test("TEST-285/286/287 respondent history preserves rows through keyboard pagina
   await expect(alert).toHaveCount(0);
   await expectWithinViewport(page, [heading, first, second]);
 });
+
+test("TEST-285/286 owner survey detail handles loading, service error and keyboard recovery at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "Owner survey detail for the semester-end practical assessment and assignment feedback";
+  const surveyId = await openOwnerDraft(page, title);
+  const surveyPath = `/owner/surveys/${surveyId}`;
+  const detailApi = `**/api/owner/surveys/${surveyId}`;
+  let releaseDetail = () => {};
+  let signalDetail = () => {};
+  const detailStarted = new Promise<void>(resolve => { signalDetail = resolve; });
+  const detailGate = new Promise<void>(resolve => { releaseDetail = resolve; });
+  await page.route(detailApi, async route => {
+    if (route.request().method() !== "GET") return route.continue();
+    signalDetail();
+    await detailGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Survey detail temporarily unavailable" }
+    } });
+  });
+
+  try {
+    await page.goto(surveyPath);
+    await detailStarted;
+    const loading = page.getByRole("status");
+    await expect(loading).toContainText("Loading survey…");
+    await expectWithinViewport(page, [loading]);
+  } finally {
+    releaseDetail();
+  }
+
+  const alert = page.getByRole("alert");
+  const back = page.getByRole("link", { name: "Back to your surveys", exact: true });
+  await expect(alert).toHaveText("Survey detail temporarily unavailable");
+  await expectWithinViewport(page, [alert, back]);
+  await page.unroute(detailApi);
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/owner$/);
+  await page.goto(surveyPath);
+  await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true })]);
+});
