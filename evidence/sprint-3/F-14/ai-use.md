@@ -25,3 +25,8 @@ Papangkorn Jitvoottikrai (B/book6349), assisted by Codex GPT-6, added four test-
 At PR head 781fea5c1c156778546d2b6aa550197ed4444048 over staging bbedaac1ba66bc4f92b0aede6763150e9a4ff04b, exact CI run 48129189860 tested merge candidate 00bc62c8e2e03be42773fc494c835f95f353dddd. Server passed 355 tests across 30 files; client passed 36 across 7 files; Chromium passed 39 of 40 with one failure and zero skips. Both builds and artifact retention passed; Docker was skipped after the browser failure. The expected RED is TEST-285: at 375px the synthetic 120-character title yields documentElement.scrollWidth - clientWidth = 687px, exceeding the <=1px criterion. Full run details are in respondent-list-red.txt.
 
 The local Playwright command could not start in this worktree because the package is not installed; this is separate from the completed CI run. The CI test uses a synthetic mocked list response, not persisted database data. A separately scoped issue is required before changing the page source.
+
+
+## Expanded TEST-285 RED record
+
+B, assisted by Codex GPT-6, extended the test-only respondent-list check after A approved the scoped SurveyListPage.tsx correction in #98 comment 7527297812. Exact CI run 48135329241 tested test head a67b0bf8cf7537e827492e9346ac5f3d9f2a026b on merge candidate b7b30ce1353a8853cb5c4cf70e09c92e701c8edf. It passed 355 server and 36 client tests; Chromium passed 39, failed 1, skipped 0; builds and artifact retention passed; Docker skipped after the expected browser failure. The mocked 120-character row measured 687/298/42px overflow at 375/768/1280px. Keyboard focus and Enter navigation passed. No product source changed before this RED. Full output is in respondent-list-red.txt.
