@@ -1,0 +1,63 @@
+{
+  "command": "npm test",
+  "working_directory": "server",
+  "test": "TEST-220",
+  "expected": "ANONYMOUS",
+  "actual": "IDENTIFIED",
+  "run": "https://github.com/Punge089/classpulse/actions/runs/46104962652",
+  "pull_request_head": "8a19ef04b3364d6574f7195263caa47022b875e4",
+  "base": "ac630fb4a7e465a5410beb2cccb24f91255d8cd0",
+  "checkout": "54aff85e2720ce1931cdd44c99871604accc96bb",
+  "exit_code": 1,
+  "tests": {
+    "passed": 272,
+    "failed": 1,
+    "skipped": 0
+  },
+  "workflow_steps_skipped": 8,
+  "current_staging_replay": {
+    "command": "npm test",
+    "working_directory": "server",
+    "test": "TEST-220",
+    "expected": "ANONYMOUS",
+    "actual": "IDENTIFIED",
+    "run": "https://github.com/Punge089/classpulse/actions/runs/47894478444",
+    "pull_request_head": "4147e80898e83f58ddcaa12f398fbc9518f61580",
+    "base": "5bf38b583f20a69a74e642532ecf810e962e09bd",
+    "checkout": "7de107e027d7a36471d4d203dd86370c2fed8678",
+    "exit_code": 1,
+    "tests": {
+      "passed": 332,
+      "failed": 1,
+      "skipped": 0
+    },
+    "workflow_steps_skipped": 8
+  },
+  "expanded_red": {
+    "command": "npm test",
+    "working_directory": "server",
+    "run": "https://github.com/Punge089/classpulse/actions/runs/48049523785",
+    "pull_request_head": "1656c39c4412259954fd7ad9d54aacffaabcb62f",
+    "base": "c8b451fd60aa0dccc2ab9b7f988a920515f05fcb",
+    "checkout": "8d02e44124c6b8f792016eb43b7977effdeb36ea",
+    "exit_code": 1,
+    "tests": {
+      "passed": 333,
+      "failed": 8,
+      "skipped": 0
+    },
+    "workflow_steps_skipped": 8
+  },
+  "browser_red": {
+    "command": "npm run test:e2e -- e2e/anonymous-mode.spec.ts --reporter=line",
+    "checkout": "85981f06ad5f49eaa5718b659cca41339a24de81",
+    "test": "TEST-221",
+    "actual": "Identified mode radio is absent from the create form",
+    "exit_code": 1,
+    "tests": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
+  }
+}

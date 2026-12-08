@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ApiClientError, apiFetch, type FieldError } from "../../api";
 import { PulseLine } from "../../components/pulse/PulseLine";
-import type { Course, QuestionType, SurveyDetail } from "./surveyTypes";
+import type { Course, QuestionType, SurveyDetail, SurveyMode } from "./surveyTypes";
 
 interface QuestionDraft {
   prompt: string;
@@ -19,6 +19,7 @@ export function NewSurveyPage() {
   const [courseId, setCourseId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [mode, setMode] = useState<SurveyMode>("IDENTIFIED");
   const [questions, setQuestions] = useState<QuestionDraft[]>([newQuestion()]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<ApiClientError | null>(null);
@@ -62,6 +63,7 @@ export function NewSurveyPage() {
         body: JSON.stringify({
           courseId: courseId === "" ? null : Number(courseId),
           title,
+          mode,
           description: description.trim() === "" ? undefined : description,
           questions: questions.map(q => ({
             prompt: q.prompt,
@@ -132,6 +134,24 @@ export function NewSurveyPage() {
           />
           {feedback("description", "survey-description-error")}
         </div>
+
+        <fieldset className="border rounded p-3 mb-3" disabled={sending}>
+          <legend className="h5 px-1 float-none w-auto">Survey mode</legend>
+          <div className="form-check">
+            <input className="form-check-input" type="radio" id="mode-identified" name="survey-mode"
+              checked={mode === "IDENTIFIED"} onChange={() => setMode("IDENTIFIED")} />
+            <label className="form-check-label" htmlFor="mode-identified">Identified</label>
+            <div className="form-text">Respondent names are stored with their answers.</div>
+          </div>
+          <div className="form-check mt-2">
+            <input className="form-check-input" type="radio" id="mode-anonymous" name="survey-mode"
+              checked={mode === "ANONYMOUS"} onChange={() => setMode("ANONYMOUS")} />
+            <label className="form-check-label" htmlFor="mode-anonymous">Anonymous</label>
+            <div className="form-text">Participation is stored separately. Results appear after five submissions.</div>
+          </div>
+          <p className="form-text mb-0 mt-2">The mode is fixed when you create the survey.</p>
+          {feedback("mode", "survey-mode-error")}
+        </fieldset>
 
         <h2 className="h5">Questions</h2>
         {feedback("questions", "survey-questions-error")}
