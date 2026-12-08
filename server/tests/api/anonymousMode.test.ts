@@ -91,10 +91,17 @@ test("TEST-220 creates each supported mode and rejects an unsupported mode", asy
     questions: body.questions
   });
   expect((await mutation()).status).toBe(400);
+  expect((await owner.post(`${surveyPath}/publish`).send({ mode: "IDENTIFIED" })).status).toBe(400);
   expect((await owner.post(`${surveyPath}/publish`)).status).toBe(200);
   expect((await mutation()).status).toBe(400);
+  expect((await owner.post(`${surveyPath}/close`).send({ mode: "IDENTIFIED" })).status).toBe(400);
   const closed = await owner.post(`${surveyPath}/close`);
   expect(closed.status).toBe(200);
+  expect((await owner.post(`${surveyPath}/reopen`).send({
+    expectedVersion: closed.body.survey.statusVersion,
+    reason: "Verify anonymous mode through reopen",
+    mode: "IDENTIFIED"
+  })).status).toBe(400);
   const reopened = await owner.post(`${surveyPath}/reopen`).send({
     expectedVersion: closed.body.survey.statusVersion,
     reason: "Verify anonymous mode through reopen"
