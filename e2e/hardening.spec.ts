@@ -1048,7 +1048,6 @@ test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px
     const student = await studentContext.newPage();
     await student.setViewportSize({ width: 375, height: 812 });
     await signIn(student, "student1@classpulse.test", seedPassword());
-    await student.goto("/surveys");
     await expect(student).toHaveURL(new RegExp("/surveys$"));
     const surveyLink = student.getByRole("link", { name: title, exact: true });
     await expect(surveyLink).toBeVisible();
