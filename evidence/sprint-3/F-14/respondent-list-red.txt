@@ -12,3 +12,13 @@ Results: server 355/355 across 30 files; client 36/36 across 7 files; Chromium 3
 Expected RED: TEST-285 at e2e/hardening.spec.ts:667, “respondent list keeps an unbroken published title within the 375px viewport.” At a 375 CSS px viewport with a synthetic mocked survey title of 120 uninterrupted characters, the check document.documentElement.scrollWidth - document.documentElement.clientWidth expected <=1 and received 687. This demonstrates horizontal overflow from a valid long title.
 
 The test was already committed before any product change. This CI run used a mocked list response, not a persisted database fixture. No application source was changed. The product page client/src/pages/respondent/SurveyListPage.tsx is outside #98's Files; an explicit reviewed scope change is required before the test-first fix.
+
+
+## Expanded TEST-285 RED — exact CI run
+
+Test-only head: a67b0bf8cf7537e827492e9346ac5f3d9f2a026b
+CI tested merge candidate: b7b30ce1353a8853cb5c4cf70e09c92e701c8edf
+Exact workflow run: https://github.com/Punge089/classpulse/actions/runs/48135329241
+Browser command: npm run test:e2e -- --reporter=line
+
+Results: server 355/355 across 30 files; client 36/36 across 7 files; Chromium 39 passed, 1 failed, 0 skipped (40 tests). Both builds and artifact retention passed; Docker was skipped after the browser failure. The test-only fixture checked a 120-character title, CPE334 identified mode, closing time and Submitted badge at 375, 768 and 1280 CSS px. It recorded overflow of 687px, 298px and 42px respectively while all selected content boxes remained inside the viewport. Keyboard focus and Enter activation passed; the final viewport overflow assertion failed as intended. This is a mocked synthetic list response, not a persisted fixture. No product source changed before this RED.
