@@ -728,3 +728,101 @@ test("TEST-285 respondent list keeps a long title, course, mode, deadline and Su
   const failedWidths = measurements.filter(sample => sample.overflow > 1 || !sample.contentInsideViewport);
   expect(failedWidths, "Respondent-list measurements: " + JSON.stringify(measurements)).toEqual([]);
 });
+
+test("TEST-285/286/287 respondent answer form handles loading, error and keyboard submission states at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const title = "Course feedback for the semester-end practical assessment and supporting assignment instructions";
+  const surveyId = await openOwnerDraft(page, title);
+  const published = await page.request.post(`/api/owner/surveys/${surveyId}/publish`);
+  expect(published.status()).toBe(200);
+
+  await page.getByRole("button", { name: "Logout" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
+
+  const surveyPath = `/surveys/${surveyId}`;
+  const detailApi = `**/api/surveys/${surveyId}`;
+  let releaseLoad = () => {};
+  let signalLoad = () => {};
+  const loadStarted = new Promise<void>(resolve => { signalLoad = resolve; });
+  const loadGate = new Promise<void>(resolve => { releaseLoad = resolve; });
+  await page.route(detailApi, async route => {
+    if (route.request().method() !== "GET") return route.continue();
+    signalLoad();
+    await loadGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Survey details temporarily unavailable" }
+    } });
+  });
+
+  try {
+    await page.goto(surveyPath);
+    await loadStarted;
+    const loading = page.getByRole("status");
+    await expect(loading).toContainText("Loading survey…");
+    await expectWithinViewport(page, [loading]);
+  } finally {
+    releaseLoad();
+  }
+
+  const loadAlert = page.getByRole("alert");
+  const back = page.getByRole("link", { name: "Back to surveys" });
+  await expect(loadAlert).toHaveText("Survey details temporarily unavailable");
+  await expectWithinViewport(page, [loadAlert, back]);
+  await page.unroute(detailApi);
+  await page.reload();
+
+  const heading = page.getByRole("heading", { name: title, exact: true });
+  const notice = page.getByRole("note").filter({ hasText: "Identified survey" });
+  const prompt = page.getByText("How helpful were the detailed assignment instructions and practical exercises?", { exact: true });
+  const rating = page.getByLabel("Rating 4 of 5");
+  const submit = page.getByRole("button", { name: "Submit", exact: true });
+  await expect(notice).toHaveText("Identified survey — your name is stored with your answers");
+  await expectWithinViewport(page, [heading, notice, prompt, rating, submit]);
+  await rating.focus();
+  await page.keyboard.press("Space");
+  await expect(rating).toBeChecked();
+  await submit.focus();
+  await expect(submit).toBeFocused();
+
+  let releaseSubmit = () => {};
+  let signalSubmit = () => {};
+  const submitStarted = new Promise<void>(resolve => { signalSubmit = resolve; });
+  const submitGate = new Promise<void>(resolve => { releaseSubmit = resolve; });
+  const submitApi = `**/api/surveys/${surveyId}/responses`;
+  await page.route(submitApi, async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    signalSubmit();
+    await submitGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Response service temporarily unavailable" }
+    } });
+  });
+  const response = page.waitForResponse(result => result.request().method() === "POST"
+    && new URL(result.url()).pathname === `/api/surveys/${surveyId}/responses`);
+
+  try {
+    await page.keyboard.press("Enter");
+    await submitStarted;
+    const pending = page.getByRole("button", { name: "Submitting…" });
+    await expect(pending).toBeDisabled();
+    await expect(rating).toBeChecked();
+    await expectWithinViewport(page, [heading, notice, prompt, rating, pending]);
+  } finally {
+    releaseSubmit();
+  }
+
+  expect((await response).status()).toBe(503);
+  const submitAlert = page.getByRole("alert");
+  await expect(submitAlert).toHaveText("Response service temporarily unavailable");
+  await expect(rating).toBeChecked();
+  await expect(submit).toBeEnabled();
+  await expectWithinViewport(page, [heading, notice, prompt, rating, submitAlert, submit]);
+
+  await page.unroute(submitApi);
+  await submit.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/responses\/\d+$/);
+  await expect(page.getByText("Thanks — your response is in.", { exact: true })).toBeVisible();
+});
