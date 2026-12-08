@@ -1,0 +1,17 @@
+F-14 anonymous respondent 375x812 GREEN
+Date: 9 December 2026 (Asia/Bangkok)
+PR: #172, branch `feature/98-f14-hardening-states`
+Tested source head: `d8fa40f38cdf4af571455923c262d7abc1e89cdb`
+Exact GitHub Actions run: https://github.com/Punge089/classpulse/actions/runs/48172954781
+Job: `test-and-docker` (147855428686)
+Browser command: `npm run test:e2e -- --reporter=line`
+
+Results on this exact source head:
+- Server: 355 passed across 30 files.
+- Client: 36 passed across 7 files.
+- Chromium: 48 passed, 0 failed, 0 skipped.
+- Prisma generation, all 7 migrations, synthetic CI account seeding, server/client builds, browser evidence retention and Docker image build passed.
+
+TEST-285/287 at 375x812 now waits for the student sign-in redirect to `/surveys`, opens the survey using its respondent-list link, checks the long title and anonymous-mode notice, rates and submits by keyboard, and checks the privacy-safe receipt. It verifies no identified response URL or timestamp is exposed. The previous RED runs remain documented in `anonymous-mobile-red.txt` and `anonymous-mobile-followup-red.txt`, including failures and parser failures. CI on this source commit is GREEN; the evidence-only commit that records this result still requires a new exact-head CI run.
+
+Local Playwright was not run because this worktree has no installed dependencies or `server/.env.test`; this does not alter the completed CI result. No product source, API, schema or migration changed.
