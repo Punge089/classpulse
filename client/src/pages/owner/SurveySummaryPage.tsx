@@ -104,6 +104,8 @@ function IdentifiedCsvDownload({ surveyId }: { surveyId: number }) {
 export function SurveySummaryPage() {
   const { id } = useParams();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [legacySummary, setLegacySummary] = useState<Summary | null>(null);
+  const [analysisUnavailableForSurvey, setAnalysisUnavailableForSurvey] = useState(false);
   const [sections, setSections] = useState<Analysis["sections"]>([]);
   const [textQuestions, setTextQuestions] = useState<Analysis["textQuestions"]>([]);
   const [selectedTextQuestionId, setSelectedTextQuestionId] = useState<number | null>(null);
@@ -118,36 +120,81 @@ export function SurveySummaryPage() {
   const [retryVersion, setRetryVersion] = useState(0);
   const activeRequest = useRef<AbortController | null>(null);
   const requestSequence = useRef(0);
+  const filterTouched = useRef(false);
+  const previousSurveyId = useRef(id);
 
   useEffect(() => {
+    const surveyChanged = previousSurveyId.current !== id;
+    if (surveyChanged) {
+      previousSurveyId.current = id;
+      filterTouched.current = false;
+      setSection("all");
+      setTextQuestionId(null);
+      setSelectedTextQuestionId(null);
+      setSections([]);
+      setTextQuestions([]);
+      setLegacySummary(null);
+      setAnalysisUnavailableForSurvey(false);
+    }
     if (!id) return;
     activeRequest.current?.abort();
     const controller = new AbortController();
     const sequence = ++requestSequence.current;
     activeRequest.current = controller;
-    const params = new URLSearchParams({ section });
-    if (textQuestionId !== null) params.set("textQuestionId", String(textQuestionId));
+    const requestSection = surveyChanged ? "all" : section;
+    const requestTextQuestionId = surveyChanged ? null : textQuestionId;
+    const params = new URLSearchParams({ section: requestSection });
+    if (requestTextQuestionId !== null) params.set("textQuestionId", String(requestTextQuestionId));
     setLoading(true);
     setLoadingMore(false);
     setError("");
     setFailedMoreCursor(null);
     setAnalysis(null);
+    setLegacySummary(null);
+    setAnalysisUnavailableForSurvey(false);
     setTextValues([]);
     setNextCursor(null);
+    let legacyFromResponse: Summary | null = null;
 
-    apiFetch<{ analysis: Analysis }>("/api/owner/surveys/" + id + "/analysis?" + params.toString(), {
+    apiFetch<{ analysis?: Analysis; summary?: Summary }>("/api/owner/surveys/" + id + "/analysis?" + params.toString(), {
       signal: controller.signal
     }).then(result => {
       if (sequence !== requestSequence.current) return;
+      if (!result?.analysis) {
+        if (result?.summary && !filterTouched.current && requestSection === "all" && requestTextQuestionId === null) {
+          legacyFromResponse = result.summary;
+          setLegacySummary(result.summary);
+        }
+        throw new Error("Analysis response did not contain the analysis data.");
+      }
       setAnalysis(result.analysis);
+      setLegacySummary(null);
+      setAnalysisUnavailableForSurvey(false);
       setSections(result.analysis.sections);
       setTextQuestions(result.analysis.textQuestions);
       setSelectedTextQuestionId(result.analysis.selectedTextQuestionId);
       setTextValues(result.analysis.textPage.values);
       setNextCursor(result.analysis.textPage.nextCursor);
-    }).catch((reason: unknown) => {
+    }).catch(async (reason: unknown) => {
       if (controller.signal.aborted || sequence !== requestSequence.current) return;
-      setError(reason instanceof ApiClientError ? reason.message : "Could not load analysis. Try again.");
+      const unavailable = reason instanceof ApiClientError && reason.code === "ANALYSIS_NOT_AVAILABLE";
+      setAnalysisUnavailableForSurvey(unavailable);
+      setError(unavailable
+        ? "Section and text analysis are not available for this anonymous survey."
+        : reason instanceof ApiClientError ? reason.message : "Could not load analysis. Try again.");
+      const canUseLegacySummary = !filterTouched.current && requestSection === "all" && requestTextQuestionId === null;
+      if (canUseLegacySummary && legacyFromResponse === null) {
+        try {
+          const fallback = await apiFetch<{ summary: Summary }>("/api/owner/surveys/" + id + "/summary", {
+            signal: controller.signal
+          });
+          if (sequence === requestSequence.current && !controller.signal.aborted) {
+            setLegacySummary(fallback.summary);
+          }
+        } catch {
+          // Keep the analysis error visible if the legacy summary is also unavailable.
+        }
+      }
     }).finally(() => {
       if (sequence === requestSequence.current) {
         setLoading(false);
@@ -161,11 +208,11 @@ export function SurveySummaryPage() {
       if (activeRequest.current === controller) activeRequest.current = null;
     };
   }, [id, section, textQuestionId, retryVersion]);
-
   function clearCurrentResults() {
     activeRequest.current?.abort();
     requestSequence.current += 1;
     setAnalysis(null);
+    setLegacySummary(null);
     setTextValues([]);
     setNextCursor(null);
     setFailedMoreCursor(null);
@@ -225,6 +272,7 @@ export function SurveySummaryPage() {
 
   function changeSection(value: string) {
     if (value === section) return;
+    filterTouched.current = true;
     clearCurrentResults();
     setSection(value);
   }
@@ -232,12 +280,13 @@ export function SurveySummaryPage() {
   function changeTextQuestion(value: string) {
     const questionId = value === "" ? null : Number(value);
     if (questionId === textQuestionId) return;
+    filterTouched.current = true;
     clearCurrentResults();
     setSelectedTextQuestionId(questionId);
     setTextQuestionId(questionId);
   }
 
-  const summary = analysis?.summary ?? null;
+  const summary = analysis?.summary ?? legacySummary;
 
   return (
     <section aria-labelledby="summary-heading">
@@ -252,6 +301,7 @@ export function SurveySummaryPage() {
               className="form-select"
               value={section}
               onChange={event => changeSection(event.target.value)}
+              disabled={analysisUnavailableForSurvey}
             >
               <option value="all">All sections</option>
               <option value="unassigned">Unassigned at submission</option>
@@ -265,7 +315,7 @@ export function SurveySummaryPage() {
               className="form-select"
               value={selectedTextQuestionId === null ? "" : String(selectedTextQuestionId)}
               onChange={event => changeTextQuestion(event.target.value)}
-              disabled={textQuestions.length === 0}
+              disabled={textQuestions.length === 0 || analysisUnavailableForSurvey}
             >
               {textQuestions.length === 0
                 ? <option value="">No text questions</option>
@@ -289,7 +339,7 @@ export function SurveySummaryPage() {
 
       {!loading && summary && (
         <>
-          <p className="small fw-semibold mb-2">Identified survey</p>
+          {analysis && <p className="small fw-semibold mb-2">Identified survey</p>}
           <p className="cp-card p-3 mt-3" aria-label={"Response count: " + summary.responseCount}>
             <strong>Responses:</strong> {summary.responseCount}
           </p>
@@ -309,7 +359,7 @@ export function SurveySummaryPage() {
               : <IdentifiedCsvDownload key={summary.surveyId} surveyId={summary.surveyId} />
           )}
 
-          <section className="cp-card p-3 p-sm-4 mb-3" aria-labelledby="text-answers-heading">
+          {analysis && (<section className="cp-card p-3 p-sm-4 mb-3" aria-labelledby="text-answers-heading">
             <h2 id="text-answers-heading" className="h5">Text answers</h2>
             <p className="cp-muted">Saved text from identified responses. Respondent names and emails are not shown.</p>
             {selectedTextQuestionId === null
@@ -340,7 +390,7 @@ export function SurveySummaryPage() {
               </button>
             )}
             {loadingMore && <p role="status" aria-live="polite" className="mt-2 mb-0">Loading more answers…</p>}
-          </section>
+          </section>)}
 
           <div className="d-grid gap-3">
             {summary.questions.map(question => (
