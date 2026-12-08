@@ -885,7 +885,7 @@ test("TEST-285/286/287 respondent history preserves rows through keyboard pagina
   let signalNextPage = () => {};
   const nextPageStarted = new Promise<void>(resolve => { signalNextPage = resolve; });
   const nextPageGate = new Promise<void>(resolve => { releaseNextPage = resolve; });
-  await page.route("**/api/responses/mine", async route => {
+  await page.route("**/api/responses/mine*", async route => {
     const url = new URL(route.request().url());
     if (!url.searchParams.has("cursor")) {
       await route.fulfill({ json: { responses: [{
