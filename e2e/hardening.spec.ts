@@ -150,7 +150,8 @@ test("TEST-287 respondent sees the mode and completes an identified form by keyb
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/responses\/\d+$/);
-  await expect(page.getByText("Thanks — your response is in.", { exact: true })).toBeVisible();
+  await expectWithinViewport(page, [page.getByText("Thanks — your response is in.", { exact: true }),
+    page.getByRole("link", { name: "Back to surveys" })]);
   await expect(page.getByText(question, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(question, { exact: true })).toBeVisible();
@@ -234,4 +235,147 @@ test("TEST-285 mobile can read an aggregate and a saved history detail", async (
   await expectWithinViewport(page, [page.getByLabel("Response count: 1"), page.getByRole("heading", { name: prompt })]);
   await expect(page.getByText("4.00", { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("mobile-owner-summary.png"), fullPage: true });
+});
+
+async function openOwnerDraft(page: Page, title: string) {
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+  const catalog = await page.request.get("/api/owner/courses");
+  expect(catalog.ok()).toBeTruthy();
+  const { courses }: { courses: Array<{ id: number; code: string }> } = await catalog.json();
+  const course = courses.find(course => course.code === "CPE334");
+  expect(course).toBeDefined();
+  const created = await page.request.post("/api/owner/surveys", { data: {
+    courseId: course!.id,
+    title,
+    questions: [{ prompt: "How helpful were the detailed assignment instructions and practical exercises?", type: "RATING" }]
+  } });
+  expect(created.status()).toBe(201);
+  const { survey }: { survey: { id: number } } = await created.json();
+  return survey.id;
+}
+
+for (const width of [375, 1280]) {
+  test(`TEST-285/286 owner deadline, audience and lifecycle controls remain usable at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 812 });
+    const surveyId = await openOwnerDraft(page, `Deadline and audience checks on a long survey title for ${width}px`);
+    const path = `/owner/surveys/${surveyId}`;
+    await page.route("**/api/owner/courses", route => route.fulfill({
+      status: 503, json: { error: { code: "SERVICE_UNAVAILABLE", message: "Sections temporarily unavailable" } }
+    }));
+    await page.goto(path);
+
+    const detail = page.getByRole("heading", { name: /Deadline and audience checks/ });
+    const audience = page.getByRole("region", { name: "Survey audience" });
+    const deadline = page.getByRole("region", { name: "Response deadline" });
+    const history = page.getByRole("region", { name: "Lifecycle history" });
+    const retry = audience.getByRole("button", { name: "Retry sections" });
+    await expectWithinViewport(page, [detail, audience.getByRole("alert"), retry,
+      history.getByText("No lifecycle events recorded for this version")]);
+    await page.unroute("**/api/owner/courses");
+    await retry.press("Enter");
+    await expectWithinViewport(page, [audience.getByLabel("All sections"), audience.getByText("This course has no sections.")]);
+    await expect(audience.getByLabel("Selected sections")).toBeDisabled();
+
+    const time = deadline.getByLabel("Closing time", { exact: true });
+    const save = deadline.getByRole("button", { name: "Save closing time" });
+    await expectWithinViewport(page, [time, save]);
+    const future = new Date();
+    future.setDate(future.getDate() + 7);
+    const localTime = new Date(future.getTime() - future.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    await time.fill(localTime);
+    let releaseSchedule!: () => void;
+    const heldSchedule = new Promise<void>(resolve => { releaseSchedule = resolve; });
+    await page.route(`**/api${path}/schedule`, async route => {
+      await heldSchedule;
+      await route.fulfill({ status: 503, json: {
+        error: { code: "SERVICE_UNAVAILABLE", message: "Schedule service temporarily unavailable" }
+      } });
+    }, { times: 1 });
+    try {
+      await save.press("Enter");
+      await expect(save).toBeDisabled();
+      await expect(time).toBeDisabled();
+    } finally {
+      releaseSchedule();
+    }
+    await expectWithinViewport(page, [deadline.getByRole("alert"), time, save]);
+    await expect(time).toHaveValue(localTime);
+    await save.press("Enter");
+    await expect(deadline.getByText(/Saved closing time/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await expect(deadline.getByText("Close this survey before changing its deadline")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("button", { name: "Reopen", exact: true }).click();
+    const reason = page.getByRole("textbox", { name: "Reason for reopening" });
+    const confirm = page.getByRole("button", { name: "Confirm reopen" });
+    await expectWithinViewport(page, [reason, confirm]);
+    await reason.fill("short");
+    await confirm.press("Enter");
+    await expect(reason).toHaveAttribute("aria-invalid", "true");
+    const validReason = "Open a second window for students completing the practical assessment.";
+    await reason.fill(validReason);
+    await confirm.press("Enter");
+    await expectWithinViewport(page, [history.getByText(validReason), page.getByText("Published", { exact: true })]);
+    await expect(page.getByRole("button", { name: "Close", exact: true })).toBeEnabled();
+    await page.screenshot({ path: testInfo.outputPath(`candidate-owner-lifecycle-${width}.png`), fullPage: true });
+  });
+}
+
+test("TEST-285/286 owner summary fits 375px during load, error and populated empty results", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const surveyId = await openOwnerDraft(page, "Responsive summary with no submitted responses");
+  const path = `/owner/surveys/${surveyId}`;
+  expect((await page.request.post(`/api${path}/publish`)).status()).toBe(200);
+  let releaseSummary!: () => void;
+  const heldSummary = new Promise<void>(resolve => { releaseSummary = resolve; });
+  await page.route(`**/api${path}/summary`, async route => {
+    await heldSummary;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Summary service temporarily unavailable" }
+    } });
+  });
+  try {
+    await page.goto(`${path}/summary`);
+    await expectWithinViewport(page, [page.getByRole("heading", { name: "Survey summary" })]);
+    await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
+  } finally {
+    releaseSummary();
+  }
+  await expectWithinViewport(page, [page.getByRole("alert").filter({ hasText: "Summary service temporarily unavailable" })]);
+  await page.unroute(`**/api${path}/summary`);
+  await page.reload();
+  const download = page.getByRole("button", { name: "Download CSV" });
+  await expectWithinViewport(page, [page.getByLabel("Response count: 0"), page.getByText("No responses yet"), download]);
+  await expect(page.getByText("This CSV includes respondent names and emails.")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("candidate-owner-summary-375.png"), fullPage: true });
+});
+
+test("TEST-285/286 respondent response history fits 375px during load, error and empty retry", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
+  let releaseHistory!: () => void;
+  const heldHistory = new Promise<void>(resolve => { releaseHistory = resolve; });
+  await page.route("**/api/responses/mine", async route => {
+    await heldHistory;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "History temporarily unavailable" }
+    } });
+  });
+  try {
+    await page.goto("/my-responses");
+    await expect(page.getByRole("status")).toContainText("Loading your responses");
+    await expectWithinViewport(page, [page.getByRole("heading", { name: "My responses" }), page.getByRole("status")]);
+  } finally {
+    releaseHistory();
+  }
+  const retry = page.getByRole("button", { name: "Retry", exact: true });
+  await expectWithinViewport(page, [page.getByRole("alert"), retry]);
+  await page.unroute("**/api/responses/mine");
+  await page.route("**/api/responses/mine", route => route.fulfill({ json: { responses: [], nextCursor: null } }));
+  await retry.press("Enter");
+  await expectWithinViewport(page, [page.getByText("No saved responses yet.")]);
+  await page.screenshot({ path: testInfo.outputPath("candidate-respondent-history-375.png"), fullPage: true });
 });
