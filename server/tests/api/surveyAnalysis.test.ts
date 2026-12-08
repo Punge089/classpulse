@@ -68,6 +68,13 @@ async function insertResponse(
   });
 }
 
+async function setEnrollmentSection(courseId: number, userId: number, sectionId: number | null) {
+  await prisma.$executeRawUnsafe(
+    'UPDATE "Enrollment" SET "sectionId" = $1 WHERE "courseId" = $2 AND "userId" = $3',
+    sectionId, courseId, userId
+  );
+}
+
 async function makeRespondent(number: number) {
   return prisma.user.create({
     data: {
@@ -151,19 +158,12 @@ describe("F-13 identified owner survey analysis", () => {
     const [rating] = survey.questions;
     const sectionA = await makeSection(f.cpe334.id, "A", "Section A");
     const sectionB = await makeSection(f.cpe334.id, "B", "Section B");
-    await prisma.enrollment.upsert({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student1.id } },
-      create: { courseId: f.cpe334.id, userId: f.student1.id, sectionId: sectionA.id },
-      update: { sectionId: sectionA.id }
-    });
+    await setEnrollmentSection(f.cpe334.id, f.student1.id, sectionA.id);
     const saved = await insertResponse(survey.id, f.student1.id, sectionA.id, [
       { questionId: rating.id, ratingValue: 5 }
     ]);
     const owner = await loginAs(app, "ann.lee@classpulse.test");
-    await prisma.enrollment.update({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student1.id } },
-      data: { sectionId: sectionB.id }
-    });
+    await setEnrollmentSection(f.cpe334.id, f.student1.id, sectionB.id);
 
     const inOriginalSection = await owner.get(analysisPath(survey.id) + "?section=" + sectionA.id);
     const inNewSection = await owner.get(analysisPath(survey.id) + "?section=" + sectionB.id);
@@ -290,21 +290,9 @@ describe("F-13 identified owner survey analysis", () => {
     const [rating, choice] = survey.questions;
     const sectionA = await makeSection(f.cpe334.id, "A", "Section A");
     const sectionB = await makeSection(f.cpe334.id, "B", "Section B");
-    await prisma.enrollment.upsert({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student1.id } },
-      create: { courseId: f.cpe334.id, userId: f.student1.id, sectionId: sectionA.id },
-      update: { sectionId: sectionA.id }
-    });
-    await prisma.enrollment.upsert({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student2.id } },
-      create: { courseId: f.cpe334.id, userId: f.student2.id, sectionId: sectionB.id },
-      update: { sectionId: sectionB.id }
-    });
-    await prisma.enrollment.upsert({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student3.id } },
-      create: { courseId: f.cpe334.id, userId: f.student3.id },
-      update: { sectionId: null }
-    });
+    await setEnrollmentSection(f.cpe334.id, f.student1.id, sectionA.id);
+    await setEnrollmentSection(f.cpe334.id, f.student2.id, sectionB.id);
+    await prisma.enrollment.create({ data: { courseId: f.cpe334.id, userId: f.student3.id } });
     const responseA = await insertResponse(survey.id, f.student1.id, sectionA.id, [
       { questionId: rating.id, ratingValue: 4 },
       { questionId: choice.id, optionId: choice.options[0].id }
@@ -326,10 +314,7 @@ describe("F-13 identified owner survey analysis", () => {
     expect(selectedSection.status).toBe(200);
     expect(analysisOf(selectedSection).summary.responseCount).toBe(1);
 
-    await prisma.enrollment.update({
-      where: { courseId_userId: { courseId: f.cpe334.id, userId: f.student2.id } },
-      data: { sectionId: sectionA.id }
-    });
+    await setEnrollmentSection(f.cpe334.id, f.student2.id, sectionA.id);
     const summaryAfter = await owner.get("/api/owner/surveys/" + survey.id + "/summary");
     expect(summaryAfter.status).toBe(200);
     expect(summaryAfter.body.summary).toEqual(summaryBefore.body.summary);
