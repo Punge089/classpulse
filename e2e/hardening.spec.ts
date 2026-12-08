@@ -872,3 +872,87 @@ test("TEST-285/286/287 owner lifecycle history handles loading, error and keyboa
   await expect(retry).toHaveCount(0);
   await expectWithinViewport(page, [page.getByRole("heading", { name: title, exact: true }), empty]);
 });
+
+test("TEST-285/286/287 respondent history preserves rows through keyboard pagination error and retry at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "student1@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/surveys$/);
+
+  const firstTitle = "Semester-end practical assessment feedback and assignment instructions for CPE334 response history";
+  const secondTitle = "A second saved response from the software engineering course";
+  let cursorAttempts = 0;
+  let releaseNextPage = () => {};
+  let signalNextPage = () => {};
+  const nextPageStarted = new Promise<void>(resolve => { signalNextPage = resolve; });
+  const nextPageGate = new Promise<void>(resolve => { releaseNextPage = resolve; });
+  await page.route("**/api/responses/mine", async route => {
+    const url = new URL(route.request().url());
+    if (!url.searchParams.has("cursor")) {
+      await route.fulfill({ json: { responses: [{
+        id: 880001,
+        surveyId: 880101,
+        surveyTitle: firstTitle,
+        surveyStatus: "CLOSED",
+        courseCode: "CPE334",
+        courseTitle: "Software Engineering",
+        submittedAt: "2026-12-08T17:00:00.000Z"
+      }], nextCursor: "fixture-page-2" } });
+      return;
+    }
+
+    cursorAttempts += 1;
+    if (cursorAttempts === 1) {
+      signalNextPage();
+      await nextPageGate;
+      await route.fulfill({ status: 503, json: {
+        error: { code: "SERVICE_UNAVAILABLE", message: "History page temporarily unavailable" }
+      } });
+      return;
+    }
+
+    await route.fulfill({ json: { responses: [{
+      id: 880002,
+      surveyId: 880102,
+      surveyTitle: secondTitle,
+      surveyStatus: "CLOSED",
+      courseCode: "CPE334",
+      courseTitle: "Software Engineering",
+      submittedAt: "2026-12-07T17:00:00.000Z"
+    }], nextCursor: null } });
+  });
+
+  await page.goto("/my-responses");
+  const heading = page.getByRole("heading", { name: "My responses" });
+  const first = page.getByRole("link", { name: firstTitle, exact: true });
+  const loadMore = page.getByRole("button", { name: "Load more", exact: true });
+  await expect(first).toBeVisible();
+  await expectWithinViewport(page, [heading, first, loadMore]);
+  await loadMore.focus();
+  await expect(loadMore).toBeFocused();
+
+  try {
+    await page.keyboard.press("Enter");
+    await nextPageStarted;
+    const pending = page.getByRole("button", { name: "Loading more…" });
+    await expect(pending).toBeDisabled();
+    await expect(first).toBeVisible();
+    await expectWithinViewport(page, [heading, first, pending]);
+  } finally {
+    releaseNextPage();
+  }
+
+  const alert = page.getByRole("alert");
+  const retry = page.getByRole("button", { name: "Retry", exact: true });
+  await expect(alert).toHaveText("History page temporarily unavailable");
+  await expect(first).toBeVisible();
+  await expectWithinViewport(page, [heading, first, alert, retry]);
+  await retry.focus();
+  await page.keyboard.press("Enter");
+
+  const second = page.getByRole("link", { name: secondTitle, exact: true });
+  await expect(second).toBeVisible();
+  await expect(first).toBeVisible();
+  await expect(page.getByRole("button", { name: "Load more", exact: true })).toHaveCount(0);
+  await expect(alert).toHaveCount(0);
+  await expectWithinViewport(page, [heading, first, second]);
+});
