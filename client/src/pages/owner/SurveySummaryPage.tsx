@@ -319,8 +319,8 @@ export function SurveySummaryPage() {
             >
               {textQuestions.length === 0
                 ? <option value="">No text questions</option>
-                : textQuestions.map(question => (
-                  <option key={question.id} value={String(question.id)}>{question.prompt}</option>
+                : textQuestions.map((question, index) => (
+                  <option key={question.id} value={String(question.id)} aria-label={question.prompt}>Text question {index + 1}</option>
                 ))}
             </select>
           </div>
@@ -393,9 +393,16 @@ export function SurveySummaryPage() {
           </section>)}
 
           <div className="d-grid gap-3">
-            {summary.questions.map(question => (
-              <article className="cp-card p-3 p-sm-4" key={question.questionId}>
-                <h2 className="h4">{question.prompt}</h2>
+            {summary.questions.map(question => {
+              const textQuestionIndex = question.type === "TEXT"
+                ? textQuestions.findIndex(textQuestion => textQuestion.id === question.questionId)
+                : -1;
+              return (
+                <article className="cp-card p-3 p-sm-4" key={question.questionId}>
+                  <h2 className="h4">
+                    {textQuestionIndex >= 0 && `Text question ${textQuestionIndex + 1}: `}
+                    {question.prompt}
+                  </h2>
                 {question.type === "RATING" ? (
                   <div>
                     <p className="mb-1">
@@ -437,8 +444,9 @@ export function SurveySummaryPage() {
                     </ul>;
                   })()
                 )}
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </>
       )}
