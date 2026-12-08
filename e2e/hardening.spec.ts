@@ -328,22 +328,35 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
   const surveyId = await openOwnerDraft(page, "Responsive summary with no submitted responses");
   const path = `/owner/surveys/${surveyId}`;
   expect((await page.request.post(`/api${path}/publish`)).status()).toBe(200);
-  let releaseSummary!: () => void;
-  const heldSummary = new Promise<void>(resolve => { releaseSummary = resolve; });
+  let releaseAnalysis!: () => void;
+  const heldAnalysis = new Promise<void>(resolve => { releaseAnalysis = resolve; });
+  await page.route(`**/api${path}/analysis`, async route => {
+    await heldAnalysis;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "Analysis service temporarily unavailable" }
+    } });
+  });
+  let summaryRequests = 0;
   await page.route(`**/api${path}/summary`, async route => {
-    await heldSummary;
+    summaryRequests += 1;
     await route.fulfill({ status: 503, json: {
       error: { code: "SERVICE_UNAVAILABLE", message: "Summary service temporarily unavailable" }
     } });
   });
   try {
     await page.goto(`${path}/summary`);
-    await expectWithinViewport(page, [page.getByRole("heading", { name: "Survey summary" })]);
+    const heading = page.getByRole("heading", { name: "Survey summary" });
+    const loading = page.getByRole("status");
+    await expect(loading).toContainText("Loading analysis");
+    await expectWithinViewport(page, [heading, loading]);
     await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
   } finally {
-    releaseSummary();
+    releaseAnalysis();
   }
-  await expectWithinViewport(page, [page.getByRole("alert").filter({ hasText: "Summary service temporarily unavailable" })]);
+  await expect.poll(() => summaryRequests).toBe(1);
+  await expectWithinViewport(page, [page.getByRole("alert")]);
+  await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
+  await page.unroute(`**/api${path}/analysis`);
   await page.unroute(`**/api${path}/summary`);
   await page.reload();
   const download = page.getByRole("button", { name: "Download CSV" });
