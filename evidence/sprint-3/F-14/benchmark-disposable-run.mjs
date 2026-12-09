@@ -101,8 +101,14 @@ try {
         option.count === (position < 2 ? 84 : 83));
     });
   };
-  const timing = await runSummaryRequests({ target, surveyId: fixture.survey.id, cookie: ownerCookie, verifySummary });
-  result = { baseline, statuses: [...statuses, 200], surveyId: fixture.survey.id, courseId: fixture.courseId, questions: 20,
+  const timing = await runSummaryRequests({
+    target,
+    surveyId: fixture.survey.id,
+    cookie: ownerCookie,
+    authorizationProbeCookies: { student: studentCookie, foreignOwner: foreignCookie },
+    verifySummary
+  });
+  result = { baseline, statuses: timing.accessProbeStatuses, denialBodiesChecked: statuses, surveyId: fixture.survey.id, courseId: fixture.courseId, questions: 20,
     eligibleRespondents: 500, answers: 10000, warmups: 5, os: os.platform() + " " + os.release(),
     cpu: os.cpus()[0]?.model, ramBytes: os.totalmem(), node: process.version, timeUtc: new Date().toISOString(), ...timing };
 } catch {

@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix="classpulse-f14-") as directory:
         step("prisma generate", [npm, "exec", "--", "prisma", "generate"], root / "server")
         step("migrate disposable DB", [npm, "exec", "--", "prisma", "migrate", "deploy"], root / "server")
         step("server build", [npm, "run", "build"], root / "server")
-        measured = json.loads(step("benchmark", ["node", "autopilot/benchmark-disposable-run.mjs"]))
+        measured = json.loads(step("benchmark", ["node", "evidence/sprint-3/F-14/benchmark-disposable-run.mjs"]))
         measured["sourceCommit"] = step("source", ["git", "rev-parse", "HEAD"])
         measured["postgres"] = step("PostgreSQL version", [pg / "postgres.exe", "--version"])
         measured["appMode"] = "production, loopback"
