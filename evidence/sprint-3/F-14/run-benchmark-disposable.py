@@ -1,7 +1,12 @@
 import json, os, secrets, socket, subprocess, tempfile
 from pathlib import Path
 root = Path.cwd()
-pg = Path(r"C:/Program Files/PostgreSQL/18/bin")
+pg = next((candidate for candidate in (
+    Path(r"C:/Program Files/PostgreSQL/18/bin"),
+    Path(r"C:/Program Files/PostgreSQL/16/bin"),
+) if (candidate / "initdb.exe").is_file() and (candidate / "pg_ctl.exe").is_file()), None)
+if pg is None:
+    raise SystemExit("No local PostgreSQL 18 or 16 binaries found")
 npm = Path(r"C:/Program Files/nodejs/npm.cmd")
 port = 5547
 with socket.socket() as listener:
