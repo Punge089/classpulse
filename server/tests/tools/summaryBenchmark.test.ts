@@ -178,3 +178,45 @@ test("TEST-281 refuses a non-loopback target before any request", async () => {
   })).rejects.toThrow(/^Benchmark app must use a loopback origin$/);
   expect(calls).toBe(0);
 });
+
+test("TEST-284 probes unauthenticated, student, foreign-owner and owner access outside timing", async () => {
+  const calls: Array<{ cookie: string | null; status: number }> = [];
+  let clockReads = 0;
+  const result = await runSummaryRequests({
+    target: isolatedTarget,
+    surveyId: 42,
+    cookie: "cp_session=owner-session",
+    authorizationProbeCookies: {
+      student: "cp_session=student-session",
+      foreignOwner: "cp_session=foreign-owner-session"
+    },
+    verifySummary: matchesExpectedSummary,
+    now: () => {
+      clockReads += 1;
+      return clockReads * 10;
+    },
+    request: async (_url: string, init: RequestInit) => {
+      const cookie = new Headers(init.headers).get("cookie");
+      const status = cookie === null ? 401
+        : cookie === "cp_session=student-session" ? 403
+          : cookie === "cp_session=foreign-owner-session" ? 404
+            : 200;
+      calls.push({ cookie, status });
+      return {
+        status,
+        text: async () => status === 200 ? JSON.stringify(expectedSummary) : "private response detail"
+      };
+    }
+  });
+
+  expect(calls.slice(0, 4)).toEqual([
+    { cookie: null, status: 401 },
+    { cookie: "cp_session=student-session", status: 403 },
+    { cookie: "cp_session=foreign-owner-session", status: 404 },
+    { cookie: "cp_session=owner-session", status: 200 }
+  ]);
+  expect(calls).toHaveLength(29);
+  expect(result.accessProbeStatuses).toEqual([401, 403, 404, 200]);
+  expect(result.samplesMs).toEqual(Array<number>(20).fill(10));
+  expect(clockReads).toBe(50);
+});

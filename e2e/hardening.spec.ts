@@ -1114,3 +1114,46 @@ test("TEST-285/286 edit screen preserves unsaved questions after a stale conflic
   await expect(save).toBeEnabled();
   await expectWithinViewport(page, [heading, titleLine, alert, prompt, save, cancel]);
 });
+
+
+test("TEST-285 edit screen keeps a maximum-density draft usable at 375px and 1280px", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+
+  const catalog = await page.request.get("/api/owner/courses");
+  expect(catalog.status()).toBe(200);
+  const { courses }: { courses: Array<{ id: number; code: string }> } = await catalog.json();
+  const course = courses.find(item => item.code === "CPE334");
+  expect(course).toBeDefined();
+
+  const title = "Practical assessment guidance and feedback across a full 20-question survey";
+  const prompts = Array.from({ length: 20 }, (_, index) =>
+    `Question ${String(index + 1).padStart(2, "0")} — How clearly did the practical assessment guidance explain the expected result and useful feedback?`
+  );
+  const created = await page.request.post("/api/owner/surveys", { data: {
+    courseId: course!.id,
+    title,
+    questions: prompts.map(prompt => ({ prompt, type: "RATING" }))
+  } });
+  expect(created.status()).toBe(201);
+  const { survey }: { survey: { id: number } } = await created.json();
+
+  await page.goto(`/owner/surveys/${survey.id}/edit`);
+  const heading = page.getByRole("heading", { name: "Edit questions" });
+  const titleLine = page.getByText(`Editing ${title}`, { exact: true });
+  const first = page.getByLabel("Question 1 text", { exact: true });
+  const last = page.getByLabel("Question 20 text", { exact: true });
+  const save = page.getByRole("button", { name: "Save questions" });
+  const cancel = page.getByRole("link", { name: "Cancel and return" });
+
+  await expect(page.getByLabel(/Question \d+ text/)).toHaveCount(20);
+  await expect(first).toHaveValue(prompts[0]);
+  await expect(last).toHaveValue(prompts[19]);
+  await expectWithinViewport(page, [heading, titleLine, first, last, save, cancel]);
+  await page.screenshot({ path: testInfo.outputPath("20-question-edit-mobile.png"), fullPage: true });
+
+  await page.setViewportSize({ width: 1280, height: 812 });
+  await expectWithinViewport(page, [heading, titleLine, first, last, save, cancel]);
+  await page.screenshot({ path: testInfo.outputPath("20-question-edit-desktop.png"), fullPage: true });
+});
