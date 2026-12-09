@@ -1108,6 +1108,33 @@ test("TEST-285 signed-out and wrong-role routes return to an allowed page at 375
   await expectWithinViewport(page, [page.getByRole("heading", { name: "Available surveys", exact: true })]);
 });
 
+test("TEST-285 stale session cookie returns to a keyboard-usable login page at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/login");
+  await page.context().addCookies([{
+    name: "cp_session",
+    value: "revoked-test-session-token",
+    url: new URL(page.url()).origin,
+    httpOnly: true,
+    sameSite: "Lax"
+  }]);
+
+  const sessionCheck = page.waitForResponse(response => response.request().method() === "GET"
+    && new URL(response.url()).pathname === "/api/auth/me");
+  await page.goto("/owner/surveys/new");
+  expect((await sessionCheck).status()).toBe(401);
+  await expect(page).toHaveURL(/\/login$/);
+
+  const heading = page.getByRole("heading", { name: "Sign in", exact: true });
+  const email = page.getByLabel("Email", { exact: true });
+  const password = page.getByLabel("Password", { exact: true });
+  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+  await email.focus();
+  await page.keyboard.press("Tab");
+  await expect(password).toBeFocused();
+  await expectWithinViewport(page, [heading, email, password, submit]);
+});
+
 test("TEST-285/287 anonymous answer mode and confirmation stay readable at 375px", async ({ browser, page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const title = "Anonymous feedback on assignment guidance, project supervision and weekly practical exercises in CPE334";
