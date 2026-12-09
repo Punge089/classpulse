@@ -1,4 +1,7 @@
 import { expect, test } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { analyzeSummarySamples, runSummaryRequests, validateBenchmarkTarget } from "../../../tools/performance/summary-benchmark.mjs";
 
 const expectedSummary = { responseCount: 500, average: 3 };
@@ -219,4 +222,16 @@ test("TEST-284 probes unauthenticated, student, foreign-owner and owner access o
   expect(result.accessProbeStatuses).toEqual([401, 403, 404, 200]);
   expect(result.samplesMs).toEqual(Array<number>(20).fill(10));
   expect(clockReads).toBe(50);
+});
+
+test("TEST-284 disposable benchmark launcher targets the committed runner and access probes", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const wrapper = readFileSync(resolve(issueDirectory, "run-benchmark-disposable.py"), "utf8");
+  const runnerPath = resolve(issueDirectory, "benchmark-disposable-run.mjs");
+  const runner = readFileSync(runnerPath, "utf8");
+
+  expect(existsSync(runnerPath)).toBe(true);
+  expect(wrapper).toContain('"evidence/sprint-3/F-14/benchmark-disposable-run.mjs"');
+  expect(runner).toMatch(/authorizationProbeCookies:\s*\{/);
+  expect(runner).toContain("statuses: timing.accessProbeStatuses");
 });
