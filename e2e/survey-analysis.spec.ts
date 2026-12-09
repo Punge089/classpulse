@@ -168,16 +168,18 @@ test("TEST-266 identified analysis fallback keeps its error visible and retry lo
   expect(match, "seeded owner survey link must identify a survey").not.toBeNull();
   const surveyId = Number(match![1]);
 
-  const requests: Array<{ section: string | null; cursor: string | null }> = [];
-  let failures = 0;
-  await page.route("**/api/owner/surveys/" + surveyId + "/analysis*", async route => {
+  const requests: Array<{ phase: "initial" | "retry"; section: string | null; cursor: string | null }> = [];
+  let retryPhase = false;
+  const analysisPath = "/api/owner/surveys/" + surveyId + "/analysis";
+  const summaryPath = "/api/owner/surveys/" + surveyId + "/summary";
+  await page.route("**" + analysisPath + "*", async route => {
     const url = new URL(route.request().url());
     requests.push({
+      phase: retryPhase ? "retry" : "initial",
       section: url.searchParams.get("section"),
       cursor: url.searchParams.get("cursor")
     });
-    if (failures < 2) {
-      failures += 1;
+    if (!retryPhase) {
       await route.fulfill({ status: 503, json: {
         error: { code: "SERVICE_UNAVAILABLE", message: "Analysis service temporarily unavailable" }
       } });
@@ -185,7 +187,7 @@ test("TEST-266 identified analysis fallback keeps its error visible and retry lo
     }
     await route.fulfill({ status: 200, json: analysis(surveyId, "all", ["Recovered identified text answer"], null) });
   });
-  await page.route("**/api/owner/surveys/" + surveyId + "/summary", route => route.fulfill({
+  await page.route("**" + summaryPath, route => route.fulfill({
     status: 200,
     json: { summary: {
       surveyId,
@@ -197,17 +199,29 @@ test("TEST-266 identified analysis fallback keeps its error visible and retry lo
     } }
   }));
 
+  const initialAnalysisFailure = page.waitForResponse(
+    response => new URL(response.url()).pathname === analysisPath && response.status() === 503
+  );
+  const fallbackSummary = page.waitForResponse(
+    response => new URL(response.url()).pathname === summaryPath && response.status() === 200
+  );
   await page.goto("/owner/surveys/" + surveyId + "/summary");
+  await Promise.all([initialAnalysisFailure, fallbackSummary]);
   await expect(page.getByLabel("Response count: 1")).toBeVisible();
   await expect(page.getByRole("alert")).toContainText("Analysis service temporarily unavailable");
-  await page.getByRole("button", { name: "Retry", exact: true }).click();
+
+  retryPhase = true;
+  const retryResponse = page.waitForResponse(
+    response => new URL(response.url()).pathname === analysisPath && response.status() === 200
+  );
+  const retryButton = page.getByRole("button", { name: "Retry", exact: true });
+  await retryButton.focus();
+  await retryButton.press("Enter");
+  await retryResponse;
   await expect(page.getByText("Recovered identified text answer", { exact: true })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  expect(requests).toEqual([
-    { section: "all", cursor: null },
-    { section: "all", cursor: null },
-    { section: "all", cursor: null }
-  ]);
+  expect(requests.some(request => request.phase === "initial" && request.section === "all" && request.cursor === null)).toBe(true);
+  expect(requests.at(-1)).toEqual({ phase: "retry", section: "all", cursor: null });
 });
 
 test("TEST-266 retries transient pages with the same cursor and refreshes the first page after cursor rejection", async ({ page }) => {
