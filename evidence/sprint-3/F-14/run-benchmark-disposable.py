@@ -1,4 +1,5 @@
 import json, os, secrets, socket, subprocess, tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 root = Path.cwd()
 pg = next((candidate for candidate in (
@@ -52,7 +53,13 @@ with tempfile.TemporaryDirectory(prefix="classpulse-f14-") as directory:
         measured["sourceCommit"] = step("source", ["git", "rev-parse", "HEAD"])
         measured["postgres"] = step("PostgreSQL version", [pg / "postgres.exe", "--version"])
         measured["appMode"] = "production, loopback"
-        (root / "evidence/sprint-3/F-14/benchmark-disposable-result.json").write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")
+        outputDirectory = root / "evidence/sprint-3/F-14"
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        outputPath = outputDirectory / f"benchmark-disposable-run-{measured['sourceCommit'][:12]}-{timestamp}-{secrets.token_hex(3)}.json"
+        with outputPath.open("x", encoding="utf-8") as outputFile:
+            json.dump(measured, outputFile, indent=2)
+            outputFile.write("\n")
+        print("Evidence saved: " + str(outputPath.relative_to(root)))
         print(f"Real HTTP sample p95 {measured['p95Ms']} ms; {len(measured['samplesMs'])} samples; access {measured['statuses']}; cleanup {measured['afterCleanup']}")
     finally:
         if running or (pgdata / "postmaster.pid").exists():

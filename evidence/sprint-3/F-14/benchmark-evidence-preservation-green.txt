@@ -1,0 +1,14 @@
+
+> classpulse-server@0.1.0 test
+> vitest run tests/tools/summaryBenchmark.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/Jitvoottikrai/.codex/worktrees/f14-final-benchmark/classpulse-git/server
+
+ ✓ tests/tools/summaryBenchmark.test.ts (14 tests) 24ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  20:53:51
+   Duration  524ms (transform 71ms, setup 38ms, collect 56ms, tests 24ms, environment 0ms, prepare 157ms)
