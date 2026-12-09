@@ -1,0 +1,24 @@
+# F-14 #170 confirmation overflow RED
+
+Test-only commit and PR head: afa82c88b31828da365ba3436851227e60c6e1e1
+Base: sprint-2-staging at bbedaac1ba66bc4f92b0aede6763150e9a4ff04b
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48134157835
+CI tested merge candidate: a61703310c0106c7cd7295ed97cba6e044563e13
+Browser command: npm run test:e2e -- --reporter=line
+
+Results: server 355 passed across 30 files; client 36 passed across 7 files; Chromium 36 passed, 1 failed, 0 skipped (37 tests). Both builds and browser-artifact retention passed; Docker was skipped after the browser failure.
+
+The new F-14 #170 test created and published a unique identified survey, submitted a real 500-character uninterrupted TEXT answer, then verified the exact saved value through the authenticated response API and the rendered confirmation page. The responsive measurements failed as expected: root overflow was 4154 CSS px at 375px, 3773px at 768px and 3517px at 1280px; the heading/prompt/answer/action bounds did not all fit. The threshold is <=1 CSS px. The test also reached the keyboard-navigation checks after recording the measurements.
+
+This is a real persisted synthetic fixture in CI's isolated PostgreSQL service, not a mocked confirmation response. No product source has changed yet. The RED test is committed before the product fix. Local Playwright is unavailable in this worktree; CI is the actual execution evidence.
+
+
+## GREEN — exact implementation head
+
+Product commit / PR head: 8c2d9318a9c98ab6f3ab485677a4a881d7f87fb8
+Exact workflow run: https://github.com/Punge089/classpulse/actions/runs/48136031863
+Browser command: npm run test:e2e -- --reporter=line
+
+Results: server 355/355 across 30 files; client 36/36 across 7 files; Chromium 37 passed, 0 failed, 0 skipped. Server/client builds, browser-evidence retention and Docker image build passed. The same persisted 500-character answer test now passed at 375, 768 and 1280 CSS px, including visible focus and keyboard activation of Back to surveys. The test asserts root overflow <=1px and all required content within the viewport at each width.
+
+The only product change is Bootstrap text-break on the saved TEXT answer in ConfirmationPage.tsx. No API, schema or migration changed. This is exact-head CI evidence; A review and independent UAT remain pending.

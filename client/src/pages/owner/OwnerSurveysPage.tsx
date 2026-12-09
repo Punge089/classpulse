@@ -40,18 +40,18 @@ export function OwnerSurveysPage() {
         </section>
       )}
       {surveys !== null && surveys.length > 0 && (
-        <ul className="list-unstyled mt-3 mb-0 d-grid gap-2">
+        <ul className="owner-surveys-list list-unstyled mt-3 mb-0 d-grid gap-2">
           {surveys.map(survey => (
-            <li key={survey.id} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-              <div>
-                <Link to={`/owner/surveys/${survey.id}`} className="fw-semibold">{survey.title}</Link>
-                <div className="cp-muted small">
+            <li key={survey.id} className="cp-card p-3 owner-survey-row">
+              <div className="owner-survey-content">
+                <Link to={`/owner/surveys/${survey.id}`} className="fw-semibold owner-survey-title">{survey.title}</Link>
+                <div className="cp-muted small owner-survey-meta">
                   {survey.courseCode} · {survey.mode === "ANONYMOUS"
                     ? "Anonymous survey"
                     : `${survey.responseCount} ${survey.responseCount === 1 ? "response" : "responses"}`}
                 </div>
               </div>
-              <StatusBadge status={survey.status} />
+              <div className="owner-survey-status"><StatusBadge status={survey.status} /></div>
             </li>
           ))}
         </ul>

@@ -73,6 +73,7 @@ export async function runSummaryRequests({
   target,
   surveyId,
   cookie,
+  authorizationProbeCookies,
   verifySummary,
   request = fetch,
   now = () => performance.now()
@@ -85,6 +86,62 @@ export async function runSummaryRequests({
     throw new Error("Benchmark requires one valid session cookie");
   }
   const url = `${origin}/api/owner/surveys/${surveyId}/summary`;
+  const accessProbeStatuses = [];
+  if (authorizationProbeCookies !== undefined) {
+    const studentCookie = authorizationProbeCookies?.student;
+    const foreignOwnerCookie = authorizationProbeCookies?.foreignOwner;
+    const validSessionCookie = value => typeof value === "string" && /^cp_session=[A-Za-z0-9_-]+$/.test(value);
+    if (!validSessionCookie(studentCookie) || !validSessionCookie(foreignOwnerCookie) ||
+        studentCookie === cookie || foreignOwnerCookie === cookie || studentCookie === foreignOwnerCookie) {
+      throw new Error("Benchmark requires distinct owner, student and foreign-owner session cookies");
+    }
+
+    const probes = [
+      { label: "Unauthenticated", cookie: null, expectedStatus: 401 },
+      { label: "Student", cookie: studentCookie, expectedStatus: 403 },
+      { label: "Foreign-owner", cookie: foreignOwnerCookie, expectedStatus: 404 },
+      { label: "Owner", cookie, expectedStatus: 200 }
+    ];
+    for (const probe of probes) {
+      let response;
+      try {
+        const headers = new Headers({ accept: "application/json" });
+        if (probe.cookie !== null) headers.set("cookie", probe.cookie);
+        response = await request(url, {
+          headers,
+          redirect: "manual",
+          signal: AbortSignal.timeout(10000)
+        });
+      } catch {
+        throw new Error(`${probe.label} access probe request failed`);
+      }
+      if (response.status !== probe.expectedStatus) {
+        throw new Error(`${probe.label} access probe did not return HTTP ${probe.expectedStatus}`);
+      }
+      accessProbeStatuses.push(response.status);
+      if (probe.label === "Owner") {
+        let rawBody;
+        try {
+          rawBody = await response.text();
+        } catch {
+          throw new Error("Owner access probe body read failed");
+        }
+        let body;
+        try {
+          body = JSON.parse(rawBody);
+        } catch {
+          throw new Error("Owner access probe summary did not match");
+        }
+        let matches = false;
+        try {
+          matches = verifySummary(body) === true;
+        } catch {
+          // Do not include owner response data in diagnostic output.
+        }
+        if (!matches) throw new Error("Owner access probe summary did not match");
+      }
+    }
+  }
   const warmupCount = 5;
   const samplesMs = [];
   for (let index = 0; index < warmupCount + SAMPLE_COUNT; index += 1) {
@@ -114,5 +171,5 @@ export async function runSummaryRequests({
     const validated = validateMeasurement({ elapsedMs, status: response.status, body }, verifySummary, label);
     if (!warmup) samplesMs.push(validated);
   }
-  return summarizeSampleTimes(samplesMs);
+  return { ...summarizeSampleTimes(samplesMs), accessProbeStatuses };
 }
