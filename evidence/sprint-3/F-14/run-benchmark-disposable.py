@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix="classpulse-f14-") as directory:
         measured["sourceCommit"] = step("source", ["git", "rev-parse", "HEAD"])
         measured["postgres"] = step("PostgreSQL version", [pg / "postgres.exe", "--version"])
         measured["appMode"] = "production, loopback"
-        (root / "autopilot/benchmark-disposable-result.json").write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")
+        (root / "evidence/sprint-3/F-14/benchmark-disposable-result.json").write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")
         print(f"Real HTTP sample p95 {measured['p95Ms']} ms; {len(measured['samplesMs'])} samples; access {measured['statuses']}; cleanup {measured['afterCleanup']}")
     finally:
         if running or (pgdata / "postmaster.pid").exists():
