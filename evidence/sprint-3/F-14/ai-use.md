@@ -59,4 +59,13 @@ Papangkorn Jitvoottikrai (B/book6349), assisted by Codex GPT-6, added one test-o
 
 The first exact-head CI run 48181743008 on test commit `64d990f62a5c53523a09a787669851adf2761632` passed 355 server tests across 30 files and 36 client tests across 7 files; Chromium had 48 passed, 1 failed and 0 skipped. The unrelated failure was existing TEST-150/151 timing out in `signIn` while waiting for the Email label. The new stale-edit case ran and passed; the failure record is `stale-edit-ci-failure-481817.txt`.
 
-Evidence-only head `1a60c67a529bf7e7795dce081f737fd9b760bc93` was rerun as exact-head CI 48199791291 over staging `204fdede0c3f0b9c4680f1bf3c605ba9de41c6be`: server 355/30 files, client 36/7 files, Chromium 49 passed, 0 failures/skips; migrations, synthetic seeding, builds, browser-evidence retention and Docker passed. The saved run summary is `stale-edit-green-481997.md`. PR #173 awaits A review. Final integrated-candidate replay, final-main benchmark, deployment checks and independent human UAT remain open.
+Evidence-only head `1a60c67a529bf7e7795dce081f737fd9b760bc93` was rerun as exact-head CI 48199791291 over staging `204fdede0c3f0b9c4680f1bf3c605ba9de41c6be`: server 355/30 files, client 36/7 files, Chromium 49 passed, 0 failures/skips; migrations, synthetic seeding, builds, browser-evidence retention and Docker passed. The saved run summary is `stale-edit-green-481997.md`. PR #173 later merged into `sprint-2-staging` as `e2fb0df070652b83a0c492038c21d2e83090c6ae`. Final integrated-candidate replay, final-main benchmark, deployment checks and independent human UAT remain open.
+
+
+## B-owned dense editor baseline — PR #174
+
+Papangkorn Jitvoottikrai (B/book6349), assisted by Codex GPT-6, added a test-only TEST-285 Playwright check in `e2e/hardening.spec.ts`. It creates a synthetic 20-question rating draft with 112-character prompts and checks viewport overflow, heading, first/last prompt and Save/Cancel bounds at 375x812 and 1280x812, retaining full-page screenshots. No application source, API, schema or migration changed; no RED or product defect is claimed.
+
+Exact-head CI 48206922820 tested PR head `526ec6e1a8bdb42492f9969bc8254f4f8babc776` over staging `e2fb0df070652b83a0c492038c21d2e83090c6ae` (merge candidate `40663759a635bca60749462d423c749d35d3c3be`). Server passed 355 tests across 30 files; client passed 36 across 7 files; Chromium passed 50 tests, with zero failures or skips. Migrations, both builds, browser evidence retention and Docker passed. The detailed result is `dense-editor-green.md`, with screenshots in the retained browser artifact.
+
+This first run covers test head 526ec6e. The following evidence-only commit needs its own exact-head run before PR #174 can be handed to A for review. Full integrated-candidate replay, final-main benchmark, deployment checks and independent human UAT remain pending.
