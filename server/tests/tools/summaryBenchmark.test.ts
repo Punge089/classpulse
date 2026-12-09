@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { analyzeSummarySamples, runSummaryRequests, validateBenchmarkTarget } from "../../../tools/performance/summary-benchmark.mjs";
 
 const expectedSummary = { responseCount: 500, average: 3 };
@@ -237,6 +237,9 @@ test("TEST-284 disposable benchmark launcher targets the committed runner and ac
 });
 
 test("TEST-284 runner-relative imports resolve from the committed runner directory", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const runnerPath = resolve(issueDirectory, "benchmark-disposable-run.mjs");
+  const runner = readFileSync(runnerPath, "utf8");
   const runnerDirectory = dirname(runnerPath);
   const summaryImport = runner.match(/from ["']([^"']*summary-benchmark\.mjs)["']/)?.[1];
   const serverManifest = runner.match(/createRequire\(new URL\(["']([^"']*server\/package\.json)["']/)?.[1];
@@ -248,6 +251,8 @@ test("TEST-284 runner-relative imports resolve from the committed runner directo
 });
 
 test("TEST-284 result JSON targets the tracked F-14 evidence directory in a clean checkout", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const wrapper = readFileSync(resolve(issueDirectory, "run-benchmark-disposable.py"), "utf8");
   const repositoryRoot = resolve(issueDirectory, "../../..");
   const outputRelativePath = wrapper.match(/root\s*\/\s*["']([^"']*benchmark-disposable-result\.json)["']/)?.[1];
 
