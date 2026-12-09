@@ -91,7 +91,7 @@ The PR #173 candidate starts from `sprint-2-staging` at `204fdede0c3f0b9c4680f1b
 
 Exact-head CI run 48199791291 tested PR #173 evidence head `1a60c67a529bf7e7795dce081f737fd9b760bc93` over that base. Server tests: 355 passed across 30 files. Client tests: 36 passed across 7 files. Chromium: 49 passed, 0 failed, 0 skipped; the TEST-285/286 stale-edit case at 375x812 passed. Prisma generation, all seven migrations, synthetic account seeding, both builds, browser-evidence retention and Docker passed. The earlier exact-head CI 48181743008 had one unrelated existing TEST-150/151 sign-in timeout; that run is recorded in `stale-edit-ci-failure-481817.txt`, and the evidence-head rerun is in `stale-edit-green-481997.md`.
 
-PR #173 later merged into `sprint-2-staging` on 9 December as `e2fb0df070652b83a0c492038c21d2e83090c6ae`. PR #174's initial exact-head run is recorded in `dense-editor-green.md`; a follow-up run is required after the evidence-only commit described below. This checkpoint does not claim full NFR-07/NFR-10 acceptance, final-main benchmark, deployment checks or human UAT.
+PR #173 later merged into `sprint-2-staging` on 9 December as `e2fb0df070652b83a0c492038c21d2e83090c6ae`. PR #174's evidence-only commit `ef242d96ee845f266ebf4eedecc1098e0a9f67ed` passed exact-head CI 48208451604, as recorded in `dense-editor-green.md`; TEST-284's later RED/GREEN sequence is below. This checkpoint does not claim full NFR-07/NFR-10 acceptance, final-main benchmark, deployment checks or human UAT.
 
 
 ## Dense editor mobile baseline — 9 December 2026
