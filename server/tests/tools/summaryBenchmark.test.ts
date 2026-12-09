@@ -250,14 +250,17 @@ test("TEST-284 runner-relative imports resolve from the committed runner directo
   expect(existsSync(new URL(serverManifest!, pathToFileURL(runnerPath)))).toBe(true);
 });
 
-test("TEST-284 result JSON targets the tracked F-14 evidence directory in a clean checkout", () => {
+test("TEST-284 preserves the historical result and writes new evidence exclusively", () => {
   const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
   const wrapper = readFileSync(resolve(issueDirectory, "run-benchmark-disposable.py"), "utf8");
-  const repositoryRoot = resolve(issueDirectory, "../../..");
-  const outputRelativePath = wrapper.match(/root\s*\/\s*["']([^"']*benchmark-disposable-result\.json)["']/)?.[1];
+  const historical = JSON.parse(readFileSync(resolve(issueDirectory, "benchmark-disposable-result.json"), "utf8"));
+  const smoke = JSON.parse(readFileSync(resolve(issueDirectory, "benchmark-disposable-smoke-d6fea37.json"), "utf8"));
 
-  expect(outputRelativePath).toBe("evidence/sprint-3/F-14/benchmark-disposable-result.json");
-  const outputPath = resolve(repositoryRoot, outputRelativePath!);
-  expect(dirname(outputPath)).toBe(issueDirectory);
-  expect(existsSync(dirname(outputPath))).toBe(true);
+  expect(historical.sourceCommit).toBe("f96c94e13cbef4b569df0400bfa4207464a6e680");
+  expect(historical.p95Ms).toBeCloseTo(49.0904, 3);
+  expect(smoke.sourceCommit).toBe("d6fea37793a309086d1ae22011063e85bbb790c0");
+  expect(smoke.p95Ms).toBeCloseTo(195.5155, 3);
+  expect(wrapper).toContain('outputDirectory = root / "evidence/sprint-3/F-14"');
+  expect(wrapper).toContain('outputPath.open("x"');
+  expect(wrapper).not.toContain('root / "evidence/sprint-3/F-14/benchmark-disposable-result.json"');
 });
