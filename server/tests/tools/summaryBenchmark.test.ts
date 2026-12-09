@@ -235,3 +235,24 @@ test("TEST-284 disposable benchmark launcher targets the committed runner and ac
   expect(runner).toMatch(/authorizationProbeCookies:\s*\{/);
   expect(runner).toContain("statuses: timing.accessProbeStatuses");
 });
+
+test("TEST-284 runner-relative imports resolve from the committed runner directory", () => {
+  const runnerDirectory = dirname(runnerPath);
+  const summaryImport = runner.match(/from ["']([^"']*summary-benchmark\.mjs)["']/)?.[1];
+  const serverManifest = runner.match(/createRequire\(new URL\(["']([^"']*server\/package\.json)["']/)?.[1];
+
+  expect(summaryImport).toBeDefined();
+  expect(existsSync(resolve(runnerDirectory, summaryImport!))).toBe(true);
+  expect(serverManifest).toBeDefined();
+  expect(existsSync(new URL(serverManifest!, pathToFileURL(runnerPath)))).toBe(true);
+});
+
+test("TEST-284 result JSON targets the tracked F-14 evidence directory in a clean checkout", () => {
+  const repositoryRoot = resolve(issueDirectory, "../../..");
+  const outputRelativePath = wrapper.match(/root\s*\/\s*["']([^"']*benchmark-disposable-result\.json)["']/)?.[1];
+
+  expect(outputRelativePath).toBe("evidence/sprint-3/F-14/benchmark-disposable-result.json");
+  const outputPath = resolve(repositoryRoot, outputRelativePath!);
+  expect(dirname(outputPath)).toBe(issueDirectory);
+  expect(existsSync(dirname(outputPath))).toBe(true);
+});
