@@ -1,0 +1,59 @@
+F-13 first red run (test-only; before implementation)
+PR: https://github.com/Punge089/classpulse/pull/162
+Test commit: 2dd31ec03fc08b7467b8f1455e17cff5f651a63f
+Base: sprint-2-staging at d8b291e115f48e1e52593bb37de0634dce176e0e
+Workflow: CI and Docker, run 48055540684, job 147439960064
+Command: server npm test (Vitest). The exact-head run completed with the expected RED result.
+
+Raw CI summary:
+tests/api/surveyAnalysis.test.ts (6 tests | 6 failed)
+TEST-260: expected 404 to be 200
+TEST-261: expected 404 to be 200
+TEST-262: expected 404 to be 200
+TEST-263: expected 404 to be 200
+TEST-264: expected [401, 403, 404, 404, 404, 404, 404] to equal [401, 403, 404, 400, 400, 400, 400]
+TEST-267: expected 404 to be 200
+Test Files: 1 failed | 28 passed (29)
+Tests: 6 failed | 332 passed (338); 0 Vitest skips
+
+All failures are missing-feature assertions: GET /analysis returns 404; TEST-264 invalid-query cases therefore return 404 instead of 400. The corrected run had no Prisma fixture or setup failures.
+
+TEST-266 is included in the test-only commit but the browser suite did not execute. The sequential CI job skipped client tests/builds, Chromium setup, browser tests and Docker after the server test step failed. No browser test was counted as skipped by Vitest.
+
+F-13 anonymous summary fallback regression — TEST-266 — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48083352705
+Test-only head: 684a1fd1ce58754168a1a338769bc2845ebd2cd6
+Job: 147537055376
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 357 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 27 passed, 2 failed, 0 skipped. Docker was skipped after the browser failures.
+
+TEST-266 creates an anonymous survey through the owner UI. The suppression status appeared, but the successful legacy summary fallback left the earlier analysis error alert visible:
+
+```text
+survey-analysis.spec.ts:40:5 › TEST-266 a seeded owner uses section filters, safe text, stale-response guards, retry and keyboard pagination at 375px
+Expected: 0
+Received: 1
+> 158 | await expect(page.getByRole("alert")).toHaveCount(0);
+at e2e/survey-analysis.spec.ts:158:41
+```
+
+The second Chromium failure was the separately recorded pre-edit TEST-285/286 summary-loading compatibility baseline. This run preserves the new TEST-266 RED before the client fallback error-state fix; no tests were skipped.
+
+
+F-13 C7 review-round RED — 8 December 2026
+Test-only commit: b2f3b6592c87388c5642c9901025b88eb4ab69eb. Current staging base: 62ba6189c26b6fcdc6741ea79ea03e4d62d96434.
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48102845812; job 147606521158; command: npm run test:e2e -- --reporter=line.
+Server: 31 files, 358 passed, 0 failed, 0 skipped. Client: 7 files, 36 passed, 0 failed, 0 skipped. Chromium: 34 total, 32 passed, 2 failed, 0 skipped. Both builds passed; Docker was skipped after the browser failure.
+Expected TEST-266 RED 1 — identified analysis returned 503 and the legacy summary returned 200, but the UI cleared the analysis error; the alert did not contain “Analysis service temporarily unavailable” within 5 seconds.
+Expected TEST-266 RED 2 — a 400 VALIDATION_ERROR for details.field=cursor left Retry using the rejected cursor; “Section A refreshed first page” did not become visible within 5 seconds. The transient 503 retry with its original cursor passed.
+The two new assertions are test-only and fail for the two C7 findings. Existing browser cases passed. Local Playwright discovery separately failed because the playwright executable is not installed in this worktree; no local app/database test was run.
+
+F-13 current-staging integration RED — 8 December 2026
+PR head `7976e4e5789387544927b9ce852521a08f2d56a2`; merge candidate `7dc01881b493b8bc4b705b2c22d7d6d123b9c181`; base `13da350d0ae5624f66869d9f20ec6b5257a8fcdb` (F-12 merge). Exact CI run [48108835038](https://github.com/Punge089/classpulse/actions/runs/48108835038), job 147627925452; browser command `npm run test:e2e -- --reporter=line`.
+Server: 31 files, 362 passed, 0 failed, 0 skipped. Client: 7 files, 36 passed, 0 failed, 0 skipped. Chromium: 33 passed, 2 failed, 0 skipped. Both builds passed; Docker was skipped after the browser failures.
+TEST-266 fallback assertion: `survey-analysis.spec.ts:162` could not find the alert after the first intercepted 503. The Vite/React development run replays the initial effect under `StrictMode`; the test intercepted a 503 for the first request, which was aborted, then returned 200 for the active request. The assertion was therefore not exercising a visible failure.
+TEST-266 cursor assertion: `survey-analysis.spec.ts:210` showed an extra `section=all,cursor=null` initial request from the same `StrictMode` effect replay. The section-11 transient cursor retry, expired-cursor rejection, and first-page recovery otherwise completed; only the exact all-request count differed.
+No tests were skipped. Preserve this failed integration run while correcting the test harness and classifying the anonymous 409 separately from service failures.
