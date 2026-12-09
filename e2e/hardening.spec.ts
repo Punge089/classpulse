@@ -352,6 +352,88 @@ test("TEST-285/286 owner summary fits 375px during load, error and populated emp
   await page.screenshot({ path: testInfo.outputPath("candidate-owner-summary-375.png"), fullPage: true });
 });
 
+test("TEST-285/286/287 owner summary CSV exposes pending and error states with keyboard recovery at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+
+  const catalog = await page.request.get("/api/owner/courses");
+  expect(catalog.status()).toBe(200);
+  const { courses }: { courses: Array<{ id: number; code: string }> } = await catalog.json();
+  const course = courses.find(item => item.code === "CPE334");
+  expect(course).toBeDefined();
+
+  const title = "Semester-end practical assessment feedback and assignment guidance across a full survey";
+  const prompts = Array.from({ length: 20 }, (_, index) =>
+    `Question ${String(index + 1).padStart(2, "0")} — How clearly did the detailed practical assessment guidance explain the expected result and useful feedback?`
+  );
+  const created = await page.request.post("/api/owner/surveys", { data: {
+    courseId: course!.id,
+    title,
+    questions: prompts.map(prompt => ({ prompt, type: "RATING" }))
+  } });
+  expect(created.status()).toBe(201);
+  const { survey }: { survey: { id: number } } = await created.json();
+  const surveyId = survey.id;
+  expect((await page.request.post(`/api/owner/surveys/${surveyId}/publish`)).status()).toBe(200);
+
+  await page.goto(`/owner/surveys/${surveyId}/summary`);
+  const heading = page.getByRole("heading", { name: "Survey summary", exact: true });
+  const responseCount = page.getByLabel("Response count: 0");
+  const lastPrompt = page.getByRole("heading", { name: prompts[19], exact: true });
+  const downloadButton = page.getByRole("button", { name: "Download CSV", exact: true });
+  await expectWithinViewport(page, [heading, responseCount, lastPrompt, downloadButton]);
+  await expect(page.getByText("No responses yet", { exact: true })).toBeVisible();
+
+  const exportPath = `**/api/owner/surveys/${surveyId}/export.csv`;
+  let releaseExport = () => {};
+  let signalExportStarted = () => {};
+  const exportStarted = new Promise<void>(resolve => { signalExportStarted = resolve; });
+  const exportGate = new Promise<void>(resolve => { releaseExport = resolve; });
+  await page.route(exportPath, async route => {
+    signalExportStarted();
+    await exportGate;
+    await route.fulfill({ status: 503, json: {
+      error: { code: "SERVICE_UNAVAILABLE", message: "CSV service temporarily unavailable" }
+    } });
+  });
+  const failedExport = page.waitForResponse(response => response.request().method() === "GET"
+    && new URL(response.url()).pathname === `/api/owner/surveys/${surveyId}/export.csv`);
+  await downloadButton.focus();
+  await expect(downloadButton).toBeFocused();
+  try {
+    await page.keyboard.press("Enter");
+    await exportStarted;
+    const pending = page.getByRole("status");
+    await expect(pending).toHaveText("Preparing CSV…");
+    await expect(downloadButton).toBeDisabled();
+    await expectWithinViewport(page, [heading, responseCount, lastPrompt, pending]);
+  } finally {
+    releaseExport();
+  }
+
+  expect((await failedExport).status()).toBe(503);
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText("CSV service temporarily unavailable");
+  await expect(downloadButton).toBeEnabled();
+  await expectWithinViewport(page, [heading, responseCount, lastPrompt, alert, downloadButton]);
+
+  await page.unroute(exportPath);
+  await page.route(exportPath, route => route.fulfill({
+    status: 200,
+    contentType: "text/csv; charset=utf-8",
+    body: "question,answer\nSynthetic question,Synthetic answer\n"
+  }));
+  await downloadButton.focus();
+  const downloadEvent = page.waitForEvent("download");
+  await page.keyboard.press("Enter");
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe(`classpulse-survey-${surveyId}.csv`);
+  await expect(alert).toHaveCount(0);
+  await expect(downloadButton).toBeEnabled();
+  await expectWithinViewport(page, [heading, responseCount, lastPrompt, downloadButton]);
+});
+
 test("TEST-285/286 respondent response history fits 375px during load, error and empty retry", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await signIn(page, "student1@classpulse.test", seedPassword());
