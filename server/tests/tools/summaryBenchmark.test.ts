@@ -1,4 +1,7 @@
 import { expect, test } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { analyzeSummarySamples, runSummaryRequests, validateBenchmarkTarget } from "../../../tools/performance/summary-benchmark.mjs";
 
 const expectedSummary = { responseCount: 500, average: 3 };
@@ -219,4 +222,45 @@ test("TEST-284 probes unauthenticated, student, foreign-owner and owner access o
   expect(result.accessProbeStatuses).toEqual([401, 403, 404, 200]);
   expect(result.samplesMs).toEqual(Array<number>(20).fill(10));
   expect(clockReads).toBe(50);
+});
+
+test("TEST-284 disposable benchmark launcher targets the committed runner and access probes", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const wrapper = readFileSync(resolve(issueDirectory, "run-benchmark-disposable.py"), "utf8");
+  const runnerPath = resolve(issueDirectory, "benchmark-disposable-run.mjs");
+  const runner = readFileSync(runnerPath, "utf8");
+
+  expect(existsSync(runnerPath)).toBe(true);
+  expect(wrapper).toContain('"evidence/sprint-3/F-14/benchmark-disposable-run.mjs"');
+  expect(runner).toMatch(/authorizationProbeCookies:\s*\{/);
+  expect(runner).toContain("statuses: timing.accessProbeStatuses");
+});
+
+test("TEST-284 runner-relative imports resolve from the committed runner directory", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const runnerPath = resolve(issueDirectory, "benchmark-disposable-run.mjs");
+  const runner = readFileSync(runnerPath, "utf8");
+  const runnerDirectory = dirname(runnerPath);
+  const summaryImport = runner.match(/from ["']([^"']*summary-benchmark\.mjs)["']/)?.[1];
+  const serverManifest = runner.match(/createRequire\(new URL\(["']([^"']*server\/package\.json)["']/)?.[1];
+
+  expect(summaryImport).toBeDefined();
+  expect(existsSync(resolve(runnerDirectory, summaryImport!))).toBe(true);
+  expect(serverManifest).toBeDefined();
+  expect(existsSync(new URL(serverManifest!, pathToFileURL(runnerPath)))).toBe(true);
+});
+
+test("TEST-284 preserves the historical result and writes new evidence exclusively", () => {
+  const issueDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../../evidence/sprint-3/F-14");
+  const wrapper = readFileSync(resolve(issueDirectory, "run-benchmark-disposable.py"), "utf8");
+  const historical = JSON.parse(readFileSync(resolve(issueDirectory, "benchmark-disposable-result.json"), "utf8"));
+  const smoke = JSON.parse(readFileSync(resolve(issueDirectory, "benchmark-disposable-smoke-d6fea37.json"), "utf8"));
+
+  expect(historical.sourceCommit).toBe("f96c94e13cbef4b569df0400bfa4207464a6e680");
+  expect(historical.p95Ms).toBeCloseTo(49.0904, 3);
+  expect(smoke.sourceCommit).toBe("d6fea37793a309086d1ae22011063e85bbb790c0");
+  expect(smoke.p95Ms).toBeCloseTo(195.5155, 3);
+  expect(wrapper).toContain('outputDirectory = root / "evidence/sprint-3/F-14"');
+  expect(wrapper).toContain('outputPath.open("x"');
+  expect(wrapper).not.toContain('root / "evidence/sprint-3/F-14/benchmark-disposable-result.json"');
 });

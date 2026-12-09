@@ -1,7 +1,13 @@
 import json, os, secrets, socket, subprocess, tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 root = Path.cwd()
-pg = Path(r"C:/Program Files/PostgreSQL/18/bin")
+pg = next((candidate for candidate in (
+    Path(r"C:/Program Files/PostgreSQL/18/bin"),
+    Path(r"C:/Program Files/PostgreSQL/16/bin"),
+) if (candidate / "initdb.exe").is_file() and (candidate / "pg_ctl.exe").is_file()), None)
+if pg is None:
+    raise SystemExit("No local PostgreSQL 18 or 16 binaries found")
 npm = Path(r"C:/Program Files/nodejs/npm.cmd")
 port = 5547
 with socket.socket() as listener:
@@ -43,11 +49,17 @@ with tempfile.TemporaryDirectory(prefix="classpulse-f14-") as directory:
         step("prisma generate", [npm, "exec", "--", "prisma", "generate"], root / "server")
         step("migrate disposable DB", [npm, "exec", "--", "prisma", "migrate", "deploy"], root / "server")
         step("server build", [npm, "run", "build"], root / "server")
-        measured = json.loads(step("benchmark", ["node", "autopilot/benchmark-disposable-run.mjs"]))
+        measured = json.loads(step("benchmark", ["node", "evidence/sprint-3/F-14/benchmark-disposable-run.mjs"]))
         measured["sourceCommit"] = step("source", ["git", "rev-parse", "HEAD"])
         measured["postgres"] = step("PostgreSQL version", [pg / "postgres.exe", "--version"])
         measured["appMode"] = "production, loopback"
-        (root / "autopilot/benchmark-disposable-result.json").write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")
+        outputDirectory = root / "evidence/sprint-3/F-14"
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        outputPath = outputDirectory / f"benchmark-disposable-run-{measured['sourceCommit'][:12]}-{timestamp}-{secrets.token_hex(3)}.json"
+        with outputPath.open("x", encoding="utf-8") as outputFile:
+            json.dump(measured, outputFile, indent=2)
+            outputFile.write("\n")
+        print("Evidence saved: " + str(outputPath.relative_to(root)))
         print(f"Real HTTP sample p95 {measured['p95Ms']} ms; {len(measured['samplesMs'])} samples; access {measured['statuses']}; cleanup {measured['afterCleanup']}")
     finally:
         if running or (pgdata / "postmaster.pid").exists():

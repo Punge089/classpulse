@@ -2,9 +2,9 @@ import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { once } from "node:events";
 import os from "node:os";
-import { runSummaryRequests, validateBenchmarkTarget } from "../tools/performance/summary-benchmark.mjs";
+import { runSummaryRequests, validateBenchmarkTarget } from "../../../tools/performance/summary-benchmark.mjs";
 
-const fromServer = createRequire(new URL("../server/package.json", import.meta.url));
+const fromServer = createRequire(new URL("../../../server/package.json", import.meta.url));
 const { PrismaClient } = fromServer("@prisma/client");
 const { createApp } = fromServer("./dist/app.js");
 const { hashPassword } = fromServer("./dist/lib/password.js");
@@ -101,8 +101,14 @@ try {
         option.count === (position < 2 ? 84 : 83));
     });
   };
-  const timing = await runSummaryRequests({ target, surveyId: fixture.survey.id, cookie: ownerCookie, verifySummary });
-  result = { baseline, statuses: [...statuses, 200], surveyId: fixture.survey.id, courseId: fixture.courseId, questions: 20,
+  const timing = await runSummaryRequests({
+    target,
+    surveyId: fixture.survey.id,
+    cookie: ownerCookie,
+    authorizationProbeCookies: { student: studentCookie, foreignOwner: foreignCookie },
+    verifySummary
+  });
+  result = { baseline, statuses: timing.accessProbeStatuses, denialBodiesChecked: statuses, surveyId: fixture.survey.id, courseId: fixture.courseId, questions: 20,
     eligibleRespondents: 500, answers: 10000, warmups: 5, os: os.platform() + " " + os.release(),
     cpu: os.cpus()[0]?.model, ramBytes: os.totalmem(), node: process.version, timeUtc: new Date().toISOString(), ...timing };
 } catch {
