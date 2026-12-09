@@ -1,0 +1,65 @@
+F-13 / F-14 summary compatibility baseline — TEST-285/286
+
+PR: https://github.com/Punge089/classpulse/pull/162
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48080978078
+F-13 head: acf991972dd49b085fad82268b9b07c0734d1b5d
+CI merge commit: abc12c70c5cd11048fd5fa0e604f065a0f6d51f6 (F-13 head into F-11 merge 60cb15e)
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 357 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 28 passed, 1 failed, 0 skipped. Docker was skipped after the browser failure.
+
+Failure output:
+
+```text
+1) hardening.spec.ts:326:5 › TEST-285/286 owner summary fits 375px during load, error and populated empty results
+Error: Timed out 5000ms waiting for expect(locator).toHaveCount(expected)
+Expected: 0
+Received: 1
+> 342 | await expect(page.getByLabel("Response count: 0")).toHaveCount(0);
+```
+
+The existing test held only the legacy `/summary` request. After F-13 was synced with F-11, the identified summary page requested `/analysis` first and rendered the response count before reaching the held legacy route. This records the unchanged test's compatibility failure before the approved test-only orchestration update; no product code or assertion was changed for this baseline.
+
+Compatibility test orchestration check — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48085018884
+F-13 head: 4f9e23847a9eb0c3a2773d56db196020dfd28fd0
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 357 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 28 passed, 1 failed, 0 skipped. Docker was skipped after the browser failure.
+
+The updated TEST-285/286 check failed before reaching its error/recovery assertions:
+
+```text
+Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+Locator: getByRole('status')
+Expected: visible
+Received: <element(s) not found>
+at expectWithinViewport (/home/runner/work/classpulse/classpulse/e2e/hardening.spec.ts:13:27)
+at e2e/hardening.spec.ts:351:5
+```
+
+The route glob ended at `/analysis` and did not include the `?section=all` query, so the real analysis request completed instead of remaining held. This is a test-harness failure, not evidence against the product change; the next test revision will match the queried URL and preserve the loading assertion.
+
+Fallback error assertion review — 8 December 2026
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48087710625
+F-13 head: 352a76e6dfac8727263f8786731972c7147c5cab
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 31 test files, 358 passed, 0 failed, 0 skipped (including TEST-265).
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 28 passed, 1 failed, 0 skipped. Docker was skipped after the browser assertion failure.
+
+The route-matching and loading checks passed, and the test received the mocked legacy-summary 503. Its overly specific alert-text assertion failed:
+
+```text
+Locator: getByRole('alert').filter({ hasText: 'Summary service temporarily unavailable' })
+Expected: visible
+Received: <element(s) not found>
+at e2e/hardening.spec.ts:362:3
+```
+
+F-13 retains the earlier analysis-service error when both analysis and legacy summary fail; the UI provides its genuine error and Retry state. Per A's guidance in comment 7520470672, the compatibility check will assert the visible error and Retry controls without requiring the fallback service's exact wording. This is a test expectation correction; no product source change is indicated by this run.
