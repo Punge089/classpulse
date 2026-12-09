@@ -307,9 +307,9 @@ export function SurveyDetailPage() {
   return (
     <>
       <div className="d-flex align-items-start justify-content-between gap-3 flex-wrap">
-        <div>
+        <div className="mw-100 flex-grow-1 text-break">
           <h1 className="mb-1">{survey.title}</h1>
-          <div className="cp-muted">{survey.courseCode} · Identified survey</div>
+          <div className="cp-muted">{survey.courseCode} · {survey.mode === "ANONYMOUS" ? "Anonymous survey" : "Identified survey"}</div>
         </div>
         {deadlineReached ? <span className="badge rounded-pill text-bg-secondary">Closed - deadline reached</span>
           : <StatusBadge status={survey.status} />}

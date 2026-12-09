@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
+import { saveAnonymousResponse } from "../lib/anonymousResponses";
 import { ApiError } from "../lib/errors";
 import { parseId } from "../lib/params";
 import { validateAnswers } from "../lib/responseValidation";
@@ -13,7 +14,7 @@ function asyncRoute(handler: (req: Request, res: Response) => Promise<void>): Re
 }
 
 const notFound = () => new ApiError(404, "NOT_FOUND", "Record not found");
-type HistoryCursor = { submittedAt: Date; id: number };
+type HistoryCursor = { submittedAt: Date; id: number } | { anonymousAfterSurveyId: number };
 type HistoryQuery = { limit: number; cursor: HistoryCursor | null };
 
 function invalidQuery(field: string, message: string): ApiError {
@@ -58,6 +59,14 @@ function parseHistoryCursor(value: string): HistoryCursor {
     throw invalidQuery("cursor", "Cursor payload must contain submittedAt and id");
   }
   const keys = Object.keys(payload);
+  if (keys.length === 1 && keys[0] === "anonymousAfterSurveyId") {
+    const { anonymousAfterSurveyId } = payload as { anonymousAfterSurveyId: unknown };
+    if (typeof anonymousAfterSurveyId !== "number" || !Number.isInteger(anonymousAfterSurveyId) ||
+        anonymousAfterSurveyId < 0 || anonymousAfterSurveyId > 2147483647) {
+      throw invalidQuery("cursor", "Anonymous page cursor is out of range");
+    }
+    return { anonymousAfterSurveyId };
+  }
   if (keys.length !== 2 || !keys.includes("submittedAt") || !keys.includes("id")) {
     throw invalidQuery("cursor", "Cursor payload must contain exactly submittedAt and id");
   }
@@ -107,8 +116,8 @@ function parseHistoryQuery(originalUrl: string): HistoryQuery {
   return { limit, cursor: rawCursor === undefined ? null : parseHistoryCursor(rawCursor) };
 }
 
-function encodeHistoryCursor(row: { submittedAt: Date; id: number }): string {
-  return Buffer.from(JSON.stringify({ submittedAt: row.submittedAt.toISOString(), id: row.id })).toString("base64url");
+function encodeHistoryCursor(cursor: HistoryCursor): string {
+  return Buffer.from(JSON.stringify(cursor)).toString("base64url");
 }
 
 export const surveyResponsesRouter = Router();
@@ -128,6 +137,7 @@ surveyResponsesRouter.post("/:surveyId/responses", asyncRoute(async (req, res) =
         select: {
           id: true,
           courseId: true,
+          mode: true,
           status: true,
           closesAt: true,
           sectionTargets: { select: { sectionId: true } },
@@ -158,6 +168,10 @@ surveyResponsesRouter.post("/:surveyId/responses", asyncRoute(async (req, res) =
       const validated = validateAnswers(survey.questions, req.body);
       if (!validated.ok) {
         throw new ApiError(400, "VALIDATION_ERROR", "Please correct the answers", validated.details);
+      }
+
+      if (survey.mode === "ANONYMOUS") {
+        return saveAnonymousResponse(tx, survey.id, userId, survey.questions, validated.value);
       }
 
       return tx.response.create({
@@ -191,32 +205,28 @@ surveyResponsesRouter.post("/:surveyId/responses", asyncRoute(async (req, res) =
 
 responsesRouter.get("/mine", asyncRoute(async (req, res) => {
   const { limit, cursor } = parseHistoryQuery(req.originalUrl);
-  const where: Prisma.ResponseWhereInput = { respondentId: req.user!.id };
-  if (cursor) {
-    where.OR = [
-      { submittedAt: { lt: cursor.submittedAt } },
-      { submittedAt: cursor.submittedAt, id: { lt: cursor.id } }
-    ];
-  }
-  const rows = await getPrisma().response.findMany({
-    where,
-    orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
-    take: limit + 1,
-    select: {
-      id: true,
-      surveyId: true,
-      submittedAt: true,
-      survey: { select: {
-        title: true,
-        status: true,
-        course: { select: { code: true, title: true } }
-      } }
+  const respondentId = req.user!.id;
+  const anonymousCursor = cursor && "anonymousAfterSurveyId" in cursor ? cursor : null;
+  const history = await getPrisma().$transaction(async tx => {
+    const where: Prisma.ResponseWhereInput = { respondentId, survey: { mode: "IDENTIFIED" } };
+    if (cursor && "submittedAt" in cursor) {
+      where.OR = [
+        { submittedAt: { lt: cursor.submittedAt } },
+        { submittedAt: cursor.submittedAt, id: { lt: cursor.id } }
+      ];
     }
-  });
-  const hasMore = rows.length > limit;
-  const page = hasMore ? rows.slice(0, limit) : rows;
-  res.json({
-    responses: page.map(row => ({
+    const surveyFields = {
+      title: true,
+      status: true,
+      course: { select: { code: true, title: true } }
+    } as const;
+    const rows = anonymousCursor ? [] : await tx.response.findMany({
+      where,
+      orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+      take: limit + 1,
+      select: { id: true, surveyId: true, submittedAt: true, survey: { select: surveyFields } }
+    });
+    const identified = rows.slice(0, limit).map(row => ({
       id: row.id,
       surveyId: row.surveyId,
       surveyTitle: row.survey.title,
@@ -224,14 +234,37 @@ responsesRouter.get("/mine", asyncRoute(async (req, res) => {
       courseCode: row.survey.course.code,
       courseTitle: row.survey.course.title,
       submittedAt: row.submittedAt
-    })),
-    nextCursor: hasMore && page.length ? encodeHistoryCursor(page[page.length - 1]) : null
-  });
+    }));
+    if (rows.length > limit) {
+      const { id, submittedAt } = rows[limit - 1];
+      return { responses: identified, nextCursor: encodeHistoryCursor({ submittedAt, id }) };
+    }
+    // Survey ID order describes the survey, not when this person submitted.
+    const remaining = limit - identified.length;
+    const after = anonymousCursor?.anonymousAfterSurveyId ?? 0;
+    const markers = await tx.anonymousParticipation.findMany({
+      where: { respondentId, surveyId: { gt: after }, survey: { mode: "ANONYMOUS" } },
+      orderBy: { surveyId: "asc" },
+      take: remaining + 1,
+      select: { surveyId: true, survey: { select: surveyFields } }
+    });
+    const anonymous = markers.slice(0, remaining).map(({ surveyId, survey }) => ({
+      mode: "ANONYMOUS" as const, surveyId, submitted: true,
+      surveyTitle: survey.title, surveyStatus: survey.status,
+      courseCode: survey.course.code, courseTitle: survey.course.title
+    }));
+    const nextCursor = markers.length > remaining
+      ? encodeHistoryCursor({ anonymousAfterSurveyId: anonymous.at(-1)?.surveyId ?? after })
+      : null;
+    return { responses: [...identified, ...anonymous], nextCursor };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+  res.json(history);
 }));
+
 responsesRouter.get("/:id", asyncRoute(async (req, res) => {
   const id = parseId(req.params.id);
   const response = await getPrisma().response.findFirst({
-    where: { id, respondentId: req.user!.id },
+    where: { id, respondentId: req.user!.id, survey: { mode: "IDENTIFIED" } },
     include: {
       answers: {
         include: {

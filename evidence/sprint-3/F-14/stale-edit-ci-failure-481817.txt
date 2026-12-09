@@ -1,0 +1,6 @@
+CI run 48181743008 — exact-head browser suite failure record
+PR #173, test head 64d990f62a5c53523a09a787669851adf2761632; base sprint-2-staging 204fdede0c3f0b9c4680f1bf3c605ba9de41c6be.
+Command: npm run test:e2e -- --reporter=line
+Server: 355 passed across 30 files. Client: 36 passed across 7 files. Playwright: 49 total; 48 passed, 1 failed, 0 skipped. The new TEST-285/286 stale-edit case appeared at [32/49] and was not the reported failure.
+Failure: existing TEST-150/151 in e2e/extended-question-types.spec.ts:7. At line 32, signIn timed out after 5 seconds waiting for getByLabel('Email') in e2e/helpers.ts:20. The test and helper are outside this PR diff. Trace: test-results/extended-question-types-TE-ed1d5-rizes-TEXT-and-MULTI-CHOICE/trace.zip.
+All 7 Prisma migrations, server/client builds and browser-evidence retention passed. Docker image build was skipped after the browser failure. This is an unrelated suite failure; no product defect or failure of the new stale-edit assertion is claimed.

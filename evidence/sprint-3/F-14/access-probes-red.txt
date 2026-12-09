@@ -1,0 +1,15 @@
+# TEST-284 summary access probes — RED
+
+Date: 9 December 2026  
+Test commit: `4ef0976cdb9eca35b20a3cf6f5dd4b94c57f95da`  
+Staging base: `e2fb0df070652b83a0c492038c21d2e83090c6ae`  
+Exact CI run: [48209486642](https://github.com/Punge089/classpulse/actions/runs/48209486642)  
+CI merge candidate: `a504a79e9619d4736691dbc3dd85c441714065fd`
+
+Command: server `npm test`.
+
+Result: 29 test files passed and 1 failed; 355 tests passed and 1 failed (356 total). The failing assertion is `TEST-284 probes unauthenticated, student, foreign-owner and owner access outside timing` in `tests/tools/summaryBenchmark.test.ts`. It expected the four ordered status probes `401, 403, 404, 200`; the current helper instead sent repeated owner requests returning `200`. The failure was an assertion on observed behavior, not a compile or import failure.
+
+Prisma generation, all 7 migrations and synthetic CI account seeding passed before the test step. The following CI steps were skipped after the server failure: client tests, server/client builds, Chromium installation, browser reseed, browser suite and Docker build. Browser-evidence retention, source checkout cleanup and container cleanup completed.
+
+This is the committed test-only RED before any benchmark-tool implementation. No application source, benchmark tool, API, schema or migration changed at this head. Session values and response bodies are omitted from this evidence.

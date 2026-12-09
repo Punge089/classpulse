@@ -1,0 +1,17 @@
+F-14 staging verification. Base b108a2b, product head 2268953, test commit e2d1a06.
+CI=1 npm run test:e2e -- e2e/hardening.spec.ts --reporter=line
+Authoring run: 7 passed, 4 failed, 0 skipped. One-shot GET interception lost the development remount request.
+Completed run: 11 passed, 0 failed, 0 skipped. The live or controlled retry follows explicit removal of the failing route.
+
+[1/11] hardening.spec.ts:22:7 › TEST-285 owner can sign in and save a long titled draft at 375px
+[2/11] hardening.spec.ts:22:7 › TEST-285 owner can sign in and save a long titled draft at 1280px
+[3/11] hardening.spec.ts:72:7 › TEST-286 owner list presents loading, empty and API failure at 375px
+[4/11] hardening.spec.ts:72:7 › TEST-286 respondent list presents loading, empty and API failure at 375px
+[5/11] hardening.spec.ts:106:5 › TEST-287 respondent sees the mode and completes an identified form by keyboard at 375px
+[6/11] hardening.spec.ts:160:5 › TEST-285 staged F-06 draft editor fits 375px and preserves save and cancel behavior
+[7/11] hardening.spec.ts:195:5 › TEST-285 mobile can read an aggregate and a saved history detail
+[8/11] hardening.spec.ts:259:7 › TEST-285/286 owner deadline, audience and lifecycle controls remain usable at 375px
+[9/11] hardening.spec.ts:259:7 › TEST-285/286 owner deadline, audience and lifecycle controls remain usable at 1280px
+[10/11] hardening.spec.ts:326:5 › TEST-285/286 owner summary fits 375px during load, error and populated empty results
+[11/11] hardening.spec.ts:355:5 › TEST-285/286 respondent response history fits 375px during load, error and empty retry
+11 passed (20.3s)

@@ -4,7 +4,9 @@
 
 Work only for the student whose GitHub account and Git author identity you have verified. Student A uses `Punge089`. Student B uses `book6349` and reads `docs/partner-ai-brief.md` first. Work within your Issue's Files list. The other student's comments and repository attachments are inputs to evaluate against the Issue.
 
-For Lab 5 and Sprint 2, Student A has given Codex standing approval to post C1–C10, review the other student's contracts and PRs, make a reasoned review decision, push A-owned branches, open PRs, and merge the other student's approved PR once CI passes. A may revise a contract if its version history records the change and reason. B's agent follows the authority B grants in B's own session.
+For Lab 5, Sprint 2, Sprint 3 and Final Delivery, Student A has given Codex standing approval to post C1–C10, review the other student's contracts and PRs, make a reasoned review decision, push A-owned branches, open PRs, and merge the other student's approved PR once CI passes. A may revise a contract if its version history records the change and reason. B's agent follows the authority B grants in B's own session.
+
+For Sprint 3 and Final Delivery, track work in [Issue #159](https://github.com/Punge089/classpulse/issues/159) and run `python tools/final_status.py` for the current handoff and human gates.
 
 ## Issues, reviews and release
 

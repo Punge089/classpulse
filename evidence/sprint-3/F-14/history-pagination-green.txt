@@ -1,0 +1,16 @@
+# F-14 respondent-history pagination GREEN
+
+Issue: #98; PR: #172 draft
+Test-only RED head: `41f93ca1fa2be909c0d07fabee855492befe766b`
+RED evidence commit: `26b7d093c06577962dbfc5fb6e5d4af9e0dcdb22`
+Route correction commit: `1819ea67fbcb80d7b492ac8a3626c62240555dac`
+Exact successful head: `ea4951100e101e46fa6f5e9915be4eab32f841f0`
+Base: `sprint-2-staging` at `7954f7e767af46f65523d7ad31580aa9f4d085d9`
+Exact workflow run: https://github.com/Punge089/classpulse/actions/runs/48161962545
+Browser command: `npm run test:e2e -- --reporter=line`
+
+Results: server 355/355 across 30 files; client 36/36 across 7 files; Chromium 45 passed, 0 failed, 0 skipped. Prisma generation, migrations, synthetic seeding, server/client builds, browser-evidence retention and Docker image build passed.
+
+The corrected pagination fixture matches `/api/responses/mine?cursor=...`, holds the next-page request for the pending assertion, returns a simulated 503, then returns the next saved response on keyboard retry while preserving the first row. The full browser suite passed on the exact head above. Local Playwright was not run because the worktree has no installed dependencies or `server/.env.test`.
+
+No product source, API, schema or migration changed. Final screen inventory, final-main benchmark, release checks and independent UAT remain open.
