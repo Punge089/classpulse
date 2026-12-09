@@ -22,4 +22,4 @@ Commands and results from the exact-head CI run:
 
 This was a test-only baseline check. No RED or product defect is claimed, and no application source, API, schema, or migration changed. This run does not complete the full final-candidate NFR-07/NFR-10 replay, the final-main benchmark, deployment checks, or independent human UAT.
 
-The evidence-only commit containing this record, the AI-use update, and the inventory update requires its own exact-head CI result before PR #174 is ready for review.
+The evidence-only commit `ef242d96ee845f266ebf4eedecc1098e0a9f67ed` passed exact-head CI 48208451604: 355 server tests, 36 client tests, 50 Chromium tests, and no failures or skips. That run also verified this record, the AI-use update and inventory update. Subsequent TEST-284 work is recorded in `access-probes-red.txt` and `access-probes-green.txt`.

@@ -68,4 +68,13 @@ Papangkorn Jitvoottikrai (B/book6349), assisted by Codex GPT-6, added a test-onl
 
 Exact-head CI 48206922820 tested PR head `526ec6e1a8bdb42492f9969bc8254f4f8babc776` over staging `e2fb0df070652b83a0c492038c21d2e83090c6ae` (merge candidate `40663759a635bca60749462d423c749d35d3c3be`). Server passed 355 tests across 30 files; client passed 36 across 7 files; Chromium passed 50 tests, with zero failures or skips. Migrations, both builds, browser evidence retention and Docker passed. The detailed result is `dense-editor-green.md`, with screenshots in the retained browser artifact.
 
-This first run covers test head 526ec6e. The following evidence-only commit needs its own exact-head run before PR #174 can be handed to A for review. Full integrated-candidate replay, final-main benchmark, deployment checks and independent human UAT remain pending.
+The evidence-only commit `ef242d96ee845f266ebf4eedecc1098e0a9f67ed` passed exact-head CI 48208451604: 355 server, 36 client and 50 Chromium tests, with zero failures or skips; migrations, builds, retained browser evidence and Docker passed. PR #174 then added TEST-284's committed RED and the authorization-probe helper. Full integrated-candidate replay, final-main benchmark, deployment checks and independent human UAT remain pending.
+
+
+## B-owned TEST-284 summary access probes — PR #174
+
+B, assisted by Codex GPT-6, added the test-only regression at `4ef0976cdb9eca35b20a3cf6f5dd4b94c57f95da`. Exact CI 48209486642 found 1 failing TEST-284 and 355 passing server tests. The failure showed the helper sent owner-only `200` requests rather than the required ordered `401/403/404/200` probes. The failing test and sanitized RED output were committed as `c1b30b30fe521b018c2e14b18af32080f879b85f` before implementation.
+
+B then changed only `tools/performance/summary-benchmark.mjs` in commit `173923d9294d242181d9d338aea65ea6cfea2790`. Exact-head CI 48210276550 tested merge candidate `c209f59dd24340a6a61a30c381bd98b29ae66c7d`: 356 server tests across 30 files, 36 client tests across 7 files and 50 Chromium tests passed, with zero failures or skips. Prisma generation, migrations, synthetic seeding, builds, artifact retention and Docker passed. The detailed result is `access-probes-green.txt`.
+
+The TEST-284 unit fixture injects HTTP statuses and verifies request construction, ordering, owner-body correctness and exclusion from timing. It does not claim actual backend probe results. No application source, API, schema or migration changed. The final release benchmark, real access probes, local fixture setup/cleanup and independent UAT remain pending.
