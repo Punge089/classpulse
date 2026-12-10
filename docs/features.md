@@ -51,7 +51,7 @@ the number is left empty so existing IDs never change.
 
 Issue #87 adds FR-19/BR-15 and revises BR-03 within existing F-03, preserving its stable ID and original Sprint 1 scope/history. Controlled reopening changes the formerly terminal CLOSED state through a separate owner-only operation with reason, optimistic lifecycle version and atomic audit; original publish-on-CLOSED rejection stays. This is not F-06 draft editing or a replacement for F-06..F-10. [Complete contract/impact/AC/STS](labs/lab-07/maintenance-contract.md). State at v1.1 (25 Nov): contract proposed, before tests/code. Current state (v1.2): B C3 recorded, implemented and released through #143, and included in the D2 candidate. Version 1.1 reason: record the changed collection need before implementation. The v1.0 inventory remains the historical baseline.
 
-## Current status (D2 candidate `567b4fc`, 29 November 2026)
+## Historical status (D2 candidate `567b4fc`, 29 November 2026)
 
 | ID | Status | Contract / delivery | Verification at the candidate |
 |---|---|---|---|
@@ -74,3 +74,16 @@ Issue #87 adds FR-19/BR-15 and revises BR-03 within existing F-03, preserving it
 | 1.0 | 6 Nov 2026 | Initial inventory of SR-01 and F-01..F-14. |
 | 1.1 proposed | 25 Nov 2026 | Lab 7 F-03 extension (#87), recorded before implementation. |
 | 1.2 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: record accepted Lab 7 status, the identified-only F-12 dependency revision (D-09) and the current status of every feature. No ID changes. |
+
+## Final Delivery release, 10 December 2026
+
+Main commit 92ca03adc87b439ad61c27e42fdd7b5628751124 includes the Sprint 1 and Sprint 2 features listed in the historical table, the Lab 7 F-03 extension, and the four Sprint 3 features below. Independent acceptance and associated retests are tracked on [Issue #159](https://github.com/Punge089/classpulse/issues/159).
+
+| Feature | Released behavior | Integration |
+| --- | --- | --- |
+| F-11 | Anonymous surveys, separate participation and answer records, aggregate threshold of five | [PR #141](https://github.com/Punge089/classpulse/pull/141) |
+| F-12 | Owned identified CSV for all four question types and aggregate-only anonymous CSV | [PR #165](https://github.com/Punge089/classpulse/pull/165) |
+| F-13 | Identified section filtering and paginated text answers | [PR #162](https://github.com/Punge089/classpulse/pull/162) |
+| F-14 | Summary performance, recoverable UI states and responsive layouts | [PR #178](https://github.com/Punge089/classpulse/pull/178) |
+
+The 375 px contract covers the assessed screens. Follow-up checks also exercise long titles and text at 768 and 1280 px. See [traceability](traceability.md#final-delivery-verification) for verified results and open checks.
