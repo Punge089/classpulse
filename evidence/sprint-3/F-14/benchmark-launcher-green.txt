@@ -1,0 +1,14 @@
+F-14 TEST-284 benchmark launcher GREEN
+Implementation commit: 0d6c8ec4ef5c7bddcacfb991569d4a3fbdd06bac
+Exact-head CI run: 48222313917 (run 397), job 148025307031
+Tested base: sprint-2-staging 67c07168925bffdda371e0371f78f2d90211349e
+Command/results from CI:
+- Server: npm test, 30 files / 357 tests passed.
+- Client: npm test, 7 files / 36 tests passed.
+- Browser: npx playwright test --reporter=line, 51 passed.
+- Prisma generate and migrations, synthetic CI seeding, both builds, browser-evidence retention and Docker image build passed.
+- No test failures or skips; no CI steps skipped.
+Local static checks: node --check on benchmark-disposable-run.mjs, Python AST parse of run-benchmark-disposable.py, and git diff --check passed.
+The committed runner now launches from evidence/sprint-3/F-14, invokes separate 401/403/404/200 probes with fixture student and foreign-owner cookies, records those statuses, and retains denial-body validation.
+No local Vitest or benchmark run is claimed: dependencies, server/.env.test and psql are absent, and the final release SHA/approved isolated database are not available.
+RED evidence and test-first commit are in benchmark-launcher-red.txt and commits 469a69b/e1eedef.

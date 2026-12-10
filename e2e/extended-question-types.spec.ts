@@ -49,5 +49,26 @@ test("TEST-150/151 creates, edits, answers and summarizes TEXT and MULTI_CHOICE"
   await expect(page.getByText(/Answered:\s*1/).first()).toBeVisible();
   await expect(page.getByText("Which formats helped?")).toBeVisible();
   await expect(page.getByText("Worked examples", { exact: true })).toBeVisible();
-  await expect(page.getByText(textAnswer, { exact: true })).toHaveCount(0);
+  const legacySummary = await page.evaluate(async (id: number) => {
+    const response = await fetch(`/api/owner/surveys/${id}/summary`, {
+      headers: { Accept: "application/json" }
+    });
+    return { status: response.status, body: await response.json() };
+  }, surveyId);
+  expect(legacySummary.status).toBe(200);
+  expect(legacySummary.body.summary.questions).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      prompt: "What helped you learn?",
+      type: "TEXT",
+      text: { answeredCount: 1 }
+    })
+  ]));
+  const legacyJson = JSON.stringify(legacySummary.body);
+  expect(legacyJson).not.toContain(textAnswer);
+  expect(legacyJson).not.toContain("student1@classpulse.test");
+  expect(legacyJson).not.toMatch(/"respondent(?:Id|Name|Email)"/i);
+
+  const textAnswers = page.getByRole("region", { name: "Text answers" });
+  await expect(textAnswers.getByText(textAnswer, { exact: true })).toBeVisible();
+  await expect(textAnswers).toContainText("Respondent names and emails are not shown.");
 });

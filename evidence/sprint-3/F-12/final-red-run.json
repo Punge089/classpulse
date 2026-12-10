@@ -1,0 +1,17 @@
+{
+  "server": {
+    "exit": 1,
+    "failed": 3,
+    "skipped": 0,
+    "passed": 24
+  },
+  "productBase": "f88b8151857636b46587d973984873d18a856597",
+  "contract": "f1a2ec22d01f5a637ffac65dc0b933d5c7eb6e8e",
+  "reviewedStaging": "62ba6189c26b6fcdc6741ea79ea03e4d62d96434",
+  "chromium": {
+    "exit": 1,
+    "failed": 1,
+    "skipped": 0,
+    "passed": 1
+  }
+}

@@ -32,13 +32,15 @@ surveysRouter.get("/", asyncRoute(async (req, res) => {
       status: true,
       closesAt: true,
       course: { select: { code: true } },
+      anonymousParticipation: { where: { respondentId: userId }, select: { surveyId: true }, take: 1 },
       responses: { where: { respondentId: userId }, select: { id: true }, take: 1 }
     }
   }), { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 
   res.json({
-    surveys: surveys.map(({ id, title, mode, status, closesAt, course, responses }) => ({
-      id, title, courseCode: course.code, mode, status, closesAt, hasResponded: responses.length > 0
+    surveys: surveys.map(({ id, title, mode, status, closesAt, course, anonymousParticipation, responses }) => ({
+      id, title, courseCode: course.code, mode, status, closesAt,
+      hasResponded: (mode === "ANONYMOUS" ? anonymousParticipation : responses).length > 0
     }))
   });
 }));

@@ -1,0 +1,34 @@
+TEST-285/287 anonymous mobile-flow RED
+
+PR #172 exact source head: 55d1325e531aed79837bd764f6e9dc39c29e6261
+CI run: 48167532669
+CI merge candidate: 755f658eb60cfdcd6b08d3da2fd7ce49ff918750
+Actions job: 147836331133
+
+CI counts before the failed browser step:
+- Server: 355 passed across 30 files.
+- Client: 36 passed across 7 files.
+- Server and client builds passed.
+- Chromium: 47 passed, 1 failed, 0 skipped (48 total).
+- Docker was skipped after the browser failure.
+
+Failing case: TEST-285/287 anonymous answer mode and confirmation stay readable at 375px, e2e/hardening.spec.ts:1029.
+Observed output:
+  Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
+  Locator: getByText('Anonymous survey — your participation is recorded separately from your answers.', { exact: true })
+  Expected: visible
+  Received: <element(s) not found>
+  Call site: expectWithinViewport at e2e/hardening.spec.ts:1056:5
+
+This records the red run before the test-only navigation/assertion correction. The run does not by itself establish an application defect; the test reached the expected owner creation and publication steps, then did not find the respondent notice.
+
+ 
+Repeat RED on evidence-only commit 0e75aacdc8ec6d49b344e9ad6e501aa9a3f082d5:
+- CI run 48169607189 repeated the same original anonymous-banner failure: 47 Chromium passed, 1 failed, 0 skipped; server 355 and client 36 passed and both builds passed. This run is recorded separately because every exact-head failure is retained.
+- Failing test and locator were unchanged; no new application defect was established.
+
+Navigation-correction RED on source head 8b6a820c47647ed3bf1a7298dbce6e78ea601094:
+- CI run 48169929194, merge candidate d3a9b3269d0be6e40f749e7660c4a0e708abcfd1.
+- Server 355/30 files and client 36/7 files passed; both builds passed.
+- The browser step failed before executing the suite because e2e/hardening.spec.ts had a malformed regular-expression literal at line 1052:43: “Invalid regular expression flag.” No browser test count or skip count was produced.
+- This output is committed before repairing the test-only regex. No application source changed.

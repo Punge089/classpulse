@@ -6,7 +6,7 @@ import { parseId } from "../lib/params";
 import { parseSectionTarget } from "../lib/sectionEligibility";
 import { nextSurveyUpdateTime, parseScheduleInput, scheduleAvailability } from "../lib/surveySchedule";
 import { nextStatus, type SurveyAction } from "../lib/surveyLifecycle";
-import { parseCourseId, validateSurveyInput } from "../lib/surveyValidation";
+import { parseCourseId, parseSurveyMode, validateSurveyInput } from "../lib/surveyValidation";
 import { getPrisma } from "../prisma";
 import { parseLifecycleQuery, parseReopenInput } from "../lib/surveyReopenValidation";
 
@@ -61,6 +61,10 @@ function transition(action: SurveyAction) {
         SELECT "id" FROM "Survey" WHERE "id" = ${id} AND "ownerId" = ${ownerId} FOR UPDATE`;
       if (owned.length !== 1) throw notFound();
       const survey = await tx.survey.findFirstOrThrow({ where: { id, ownerId } });
+      if (req.body && typeof req.body === "object" && Object.hasOwn(req.body, "mode")) {
+        const message = "Survey mode can only be chosen when creating a survey";
+        throw new ApiError(400, "VALIDATION_ERROR", message, [{ field: "mode", message }]);
+      }
       const input = action === "reopen" ? parseReopenInput(req.body) : null;
       const stale = () => new ApiError(409, "STALE_SURVEY", "The survey changed; reload and explicitly try again");
       if (input && input.expectedVersion !== survey.statusVersion) throw stale();
@@ -122,7 +126,7 @@ ownerSurveysRouter.get("/surveys", asyncRoute(async (req, res) => {
     where: { ownerId: req.user!.id },
     orderBy: { id: "desc" },
     select: {
-      id: true, title: true, status: true, closesAt: true,
+      id: true, title: true, mode: true, status: true, closesAt: true,
       course: { select: { code: true } },
       _count: { select: { responses: true } }
     }
@@ -130,7 +134,8 @@ ownerSurveysRouter.get("/surveys", asyncRoute(async (req, res) => {
   const now = new Date();
   res.json({
     surveys: rows.map(s => ({
-      id: s.id, title: s.title, status: s.status, courseCode: s.course.code, responseCount: s._count.responses,
+      id: s.id, title: s.title, status: s.status, courseCode: s.course.code,
+      ...(s.mode === "ANONYMOUS" ? { mode: s.mode } : { responseCount: s._count.responses }),
       ...scheduleAvailability(s.status, s.closesAt, now)
     }))
   });
@@ -217,6 +222,7 @@ ownerSurveysRouter.post("/surveys", asyncRoute(async (req, res) => {
       ownerId,
       title,
       description,
+      mode: parseSurveyMode(req.body.mode),
       questions: {
         create: questions.map((q, index) => ({
           position: index + 1,
@@ -273,7 +279,8 @@ ownerSurveysRouter.put("/surveys/:id/questions", asyncRoute(async (req, res) => 
     if (!parsed.ok) throw new ApiError(400, "VALIDATION_ERROR", "Check the highlighted fields", parsed.details);
     if (survey.status !== "DRAFT") throw new ApiError(409, "INVALID_TRANSITION", "Only drafts may be edited");
     if (survey.updatedAt.getTime() !== token.getTime()) throw new ApiError(409, "STALE_SURVEY", "The survey changed; reload and try again");
-    if (await tx.response.count({ where: { surveyId: id } }) > 0) {
+    if (await tx.response.count({ where: { surveyId: id } }) > 0 ||
+        await tx.anonymousAnswerBatch.count({ where: { surveyId: id } }) > 0) {
       throw new ApiError(409, "DRAFT_HAS_RESPONSES", "This draft contains responses and cannot be edited");
     }
     const changed = await tx.survey.updateMany({ where: { id, ownerId, status: "DRAFT", updatedAt: token },
