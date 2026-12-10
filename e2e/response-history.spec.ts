@@ -20,7 +20,7 @@ test("TEST-179 respondent can read and revisit a saved response after survey clo
   const logout = page.waitForResponse(response =>
     response.url().endsWith("/api/auth/logout") && response.request().method() === "POST");
   await page.getByRole("button", { name: "Logout" }).click();
-  expect((await logout).status()).toBe(200);
+  expect((await logout).status()).toBe(204);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await signIn(page, "student1@classpulse.test", seedPassword());
   await expect(page).toHaveURL(/\/surveys$/);
