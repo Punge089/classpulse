@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiClientError, apiFetch } from "../../api";
 import { PulseLine } from "../../components/pulse/PulseLine";
 import { RatingDots } from "../../components/pulse/RatingDots";
+import type { SurveyMode } from "../owner/surveyTypes";
 
 type QuestionType = "RATING" | "SINGLE_CHOICE" | "TEXT" | "MULTI_CHOICE";
 type DraftAnswer = number | string | number[];
@@ -21,7 +22,7 @@ interface RespondentSurveyDetail {
   title: string;
   description: string | null;
   courseCode: string;
-  mode: "IDENTIFIED";
+  mode: SurveyMode;
   status: "PUBLISHED";
   closesAt?: string | null;
   questions: SurveyQuestion[];
@@ -76,11 +77,15 @@ export function AnswerSurveyPage() {
     const payload = { answers: payloadAnswers };
 
     try {
-      const result = await apiFetch<{ response: { id: number } }>(`/api/surveys/${survey.id}/responses`, {
+      const result = await apiFetch<{ response: { id: number } | { mode: "ANONYMOUS"; submitted: true } }>(`/api/surveys/${survey.id}/responses`, {
         method: "POST",
         body: JSON.stringify(payload)
       });
-      navigate(`/responses/${result.response.id}`);
+      if ("mode" in result.response) {
+        navigate("/responses/anonymous", { replace: true, state: { anonymousSubmitted: true } });
+      } else {
+        navigate(`/responses/${result.response.id}`);
+      }
     } catch (caught) {
       const apiError = caught instanceof ApiClientError
         ? caught
@@ -120,7 +125,9 @@ export function AnswerSurveyPage() {
       </div>
       <PulseLine width={240} />
       <div className="alert alert-info mt-3" role="note">
-        Identified survey — your name is stored with your answers
+        {survey.mode === "ANONYMOUS"
+          ? "Anonymous survey — your participation is recorded separately from your answers."
+          : "Identified survey — your name is stored with your answers"}
       </div>
       {survey.description && <p>{survey.description}</p>}
       {survey.closesAt && <p>Closes <time dateTime={survey.closesAt}>

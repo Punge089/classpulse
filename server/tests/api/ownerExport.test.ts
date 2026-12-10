@@ -144,3 +144,45 @@ describe("F-12 identified owner export", () => {
     expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(2);
   }, 12_000);
 });
+
+test("TEST-240/244 exports persisted TEXT and multiple options in question position order", async () => {
+  const survey = await makeSurvey({ course: fixture.cpe334, owner: fixture.owner1, questions: [
+    { prompt: "Feedback", type: "TEXT", required: false },
+    { prompt: "Formats", type: "MULTI_CHOICE", options: ["First", "Second", "Third"] }
+  ] });
+  const [feedback, formats] = survey.questions;
+  const first = await loginAs(app, fixture.student1.email);
+  const second = await loginAs(app, fixture.student2.email);
+  const path = "/api/surveys/" + survey.id + "/responses";
+  expect((await first.post(path).send({ answers: [
+    { questionId: formats.id, optionIds: [formats.options[2].id, formats.options[0].id] },
+    { questionId: feedback.id, textValue: "=feedback ไทย" }
+  ] })).status).toBe(201);
+  expect((await second.post(path).send({ answers: [
+    { questionId: formats.id, optionIds: [formats.options[1].id] }
+  ] })).status).toBe(201);
+
+  const owner = await loginAs(app, fixture.owner1.email);
+  const csv = await owner.get(exportPath(survey.id));
+  expect(csv.status).toBe(200);
+  const rows = csv.text.trimEnd().split("\r\n").slice(1).map(csvRecord);
+  expect(rows.map(row => [row[2], row[4], row[6], row[7]])).toEqual([
+    [fixture.student1.email, "1", "TEXT", "'=feedback ไทย"],
+    [fixture.student1.email, "2", "MULTI_CHOICE", '["First","Third"]'],
+    [fixture.student2.email, "1", "TEXT", ""],
+    [fixture.student2.email, "2", "MULTI_CHOICE", '["Second"]']
+  ]);
+  expect(await prisma.response.count({ where: { surveyId: survey.id } })).toBe(2);
+});
+
+test("TEST-242/246 returns a header-only closed export and denies drafts", async () => {
+  const draft = await makeSurvey({ course: fixture.cpe334, owner: fixture.owner1, status: "DRAFT" });
+  const closed = await makeSurvey({ course: fixture.cpe334, owner: fixture.owner1, status: "CLOSED" });
+  const owner = await loginAs(app, fixture.owner1.email);
+  const rejected = await owner.get(exportPath(draft.id));
+  expect(rejected.status).toBe(409);
+  expect(rejected.headers["content-disposition"]).toBeUndefined();
+  const empty = await owner.get(exportPath(closed.id));
+  expect(empty.status).toBe(200);
+  expect(empty.text).toBe("response_id,respondent_name,respondent_email,submitted_at,question_position,question_text,question_type,answer\r\n");
+});

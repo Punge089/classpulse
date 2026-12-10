@@ -1,0 +1,19 @@
+F-14 respondent mobile-test follow-up RED
+
+Run 48169607189 on evidence-only commit 0e75aacdc8ec6d49b344e9ad6e501aa9a3f082d5 repeated the prior CI result:
+- 355 server tests and 36 client tests passed; both builds passed.
+- Chromium: 47 passed, 1 failed, 0 skipped.
+- The same TEST-285/287 anonymous notice locator timed out after direct respondent URL navigation. No application defect was established.
+
+Run 48169929194 tested source head 8b6a820c47647ed3bf1a7298dbce6e78ea601094 (merge candidate d3a9b3269d0be6e40f749e7660c4a0e708abcfd1):
+- 355 server tests and 36 client tests passed; both builds passed.
+- The browser step failed before execution with SyntaxError: Invalid regular expression flag at e2e/hardening.spec.ts:1052:43.
+- No browser test or skip counts were produced. This output is committed before the regex repair.
+
+ 
+Login-navigation RED on source head b610f85a22fa5dba13567e04b48c808db232f116:
+- Exact CI run 48171541387 used merge candidate d3a9b3269d0be6e40f749e7660c4a0e708abcfd1.
+- Server 355/30 files, client 36/7 files and both builds passed. Chromium: 47 passed, 1 failed, 0 skipped. Docker was skipped after the browser failure.
+- TEST-285/287 timed out waiting for the respondent URL to reach /surveys; the observed URL remained http://localhost:5173/login.
+- The test called signIn (which clicks Submit but does not itself await navigation) and immediately navigated again. The intended fix is to await the completed login redirect before using the survey list. This is a test-fixture sequencing issue; no product defect is claimed.
+- This exact failure is saved before the test-only timing correction.

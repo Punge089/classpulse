@@ -1,0 +1,56 @@
+
+> classpulse-server@0.1.0 test
+> vitest run tests/tools/summaryBenchmark.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/Jitvoottikrai/.codex/worktrees/f14-final-benchmark/classpulse-git/server
+
+ ❯ tests/tools/summaryBenchmark.test.ts (14 tests | 2 failed) 24ms
+   × TEST-284 runner-relative imports resolve from the committed runner directory 8ms
+     → expected false to be true // Object.is equality
+   × TEST-284 result JSON targets the tracked F-14 evidence directory in a clean checkout 2ms
+     → expected 'autopilot/benchmark-disposable-result…' to be 'evidence/sprint-3/F-14/benchmark-disp…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/tools/summaryBenchmark.test.ts > TEST-284 runner-relative imports resolve from the committed runner directory
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/tools/summaryBenchmark.test.ts:248:64
+    246| 
+    247|   expect(summaryImport).toBeDefined();
+    248|   expect(existsSync(resolve(runnerDirectory, summaryImport!))).toBe(tr…
+       |                                                                ^
+    249|   expect(serverManifest).toBeDefined();
+    250|   expect(existsSync(new URL(serverManifest!, pathToFileURL(runnerPath)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/tools/summaryBenchmark.test.ts > TEST-284 result JSON targets the tracked F-14 evidence directory in a clean checkout
+AssertionError: expected 'autopilot/benchmark-disposable-result…' to be 'evidence/sprint-3/F-14/benchmark-disp…' // Object.is equality
+
+Expected: "evidence/sprint-3/F-14/benchmark-disposable-result.json"
+Received: "autopilot/benchmark-disposable-result.json"
+
+ ❯ tests/tools/summaryBenchmark.test.ts:259:30
+    257|   const outputRelativePath = wrapper.match(/root\s*\/\s*["']([^"']*ben…
+    258| 
+    259|   expect(outputRelativePath).toBe("evidence/sprint-3/F-14/benchmark-di…
+       |                              ^
+    260|   const outputPath = resolve(repositoryRoot, outputRelativePath!);
+    261|   expect(dirname(outputPath)).toBe(issueDirectory);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  20:17:32
+   Duration  354ms (transform 47ms, setup 24ms, collect 38ms, tests 24ms, environment 0ms, prepare 100ms)
+

@@ -1,0 +1,24 @@
+# TEST-284 summary access probes — GREEN
+
+Date: 9 December 2026  
+Test commit: `4ef0976cdb9eca35b20a3cf6f5dd4b94c57f95da`  
+RED evidence commit: `c1b30b30fe521b018c2e14b18af32080f879b85f`  
+Implementation commit: `173923d9294d242181d9d338aea65ea6cfea2790`  
+Staging base: `e2fb0df070652b83a0c492038c21d2e83090c6ae`  
+Exact-head CI: [48210276550](https://github.com/Punge089/classpulse/actions/runs/48210276550)  
+CI merge candidate: `c209f59dd24340a6a61a30c381bd98b29ae66c7d`
+
+The helper now supports four separate access requests before the warmups and timed samples: no session must return 401, a student session 403, a foreign owner's session 404, and the owning owner 200 with a correct summary body. The access probe requests are outside the sample clock. The test uses an injected HTTP callback to verify request construction, sequence, expected statuses, owner-body correctness and exactly 50 clock reads for 25 warmup/sample requests.
+
+CI commands and results on the implementation head:
+
+- `npx prisma generate` passed.
+- `npx prisma migrate deploy` applied all 7 migrations; `npm run prisma:seed` completed for synthetic CI accounts.
+- Server `npm test`: 356 passed across 30 files; 0 failures or skips.
+- Client `npm test`: 36 passed across 7 files; 0 failures or skips.
+- Server and client `npm run build` passed.
+- `npm run test:e2e -- --reporter=line`: 50 passed; 0 failures or skips.
+- Browser evidence retention passed.
+- `docker build --tag classpulse-ci:ci .` passed.
+
+This is a unit-level test of the tool with injected responses. It does not claim the actual backend returned these statuses. The final run must use actual distinct synthetic owner/student/foreign-owner sessions and an approved isolated `classpulse_test` database against the final release commit, then record real 401/403/404/200 results, the 500-response dataset, 20 raw sequential samples, environment metadata, and scoped fixture cleanup. No application source, API, schema, or migration changed.

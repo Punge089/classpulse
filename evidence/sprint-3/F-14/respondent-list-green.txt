@@ -1,0 +1,14 @@
+# F-14 respondent-list viewport GREEN
+
+Issue: #98; PR: #169 draft
+Test-only RED head: a67b0bf8cf7537e827492e9346ac5f3d9f2a026b
+Product source head: 159108cc2344b22029e97e84baa43f970b8b3698
+Base: sprint-2-staging bbedaac1ba66bc4f92b0aede6763150e9a4ff04b
+Exact workflow run: https://github.com/Punge089/classpulse/actions/runs/48138299042
+Browser command: npm run test:e2e -- --reporter=line
+
+Results: server 355/355 across 30 files; client 36/36 across 7 files; Chromium 40 passed, 0 failed, 0 skipped. Server and client builds, browser-evidence retention and Docker image build passed.
+
+TEST-285 passed for the mocked 120-character title with course/mode, closing time and Submitted badge at 375, 768 and 1280 CSS px. It asserts document overflow <=1px and content within the viewport, and verifies keyboard focus plus Enter navigation. Green CI does not print numeric measurements, so no values are reported. The product fix adds min-width:0 to the content container and Bootstrap text-break to the full-title link in SurveyListPage.tsx. No truncation, hidden overflow, API or schema change.
+
+This is candidate-specific CI evidence. The full integrated screen inventory, final-main benchmark, independent UAT and release checks remain open.

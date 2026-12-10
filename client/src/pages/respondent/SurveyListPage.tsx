@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiClientError, apiFetch } from "../../api";
 import { PulseLine } from "../../components/pulse/PulseLine";
+import type { SurveyMode } from "../owner/surveyTypes";
 
 interface RespondentSurvey {
   id: number;
   title: string;
   courseCode: string;
-  mode: "IDENTIFIED";
+  mode: SurveyMode;
   status: "PUBLISHED";
   hasResponded: boolean;
   closesAt?: string | null;
@@ -50,9 +51,9 @@ export function SurveyListPage() {
         <ul className="list-unstyled mt-3 mb-0 d-grid gap-2">
           {surveys.map(survey => (
             <li key={survey.id} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-              <div>
-                <Link to={`/surveys/${survey.id}`} className="fw-semibold">{survey.title}</Link>
-                <div className="cp-muted small">{survey.courseCode} · Identified survey</div>
+              <div style={{ minWidth: 0 }}>
+                <Link to={`/surveys/${survey.id}`} className="fw-semibold text-break">{survey.title}</Link>
+                <div className="cp-muted small">{survey.courseCode} · {survey.mode === "ANONYMOUS" ? "Anonymous survey" : "Identified survey"}</div>
                 {survey.closesAt && <div className="cp-muted small">Closes <time dateTime={survey.closesAt}>
                   {new Date(survey.closesAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                   {" (" + Intl.DateTimeFormat().resolvedOptions().timeZone + ")"}

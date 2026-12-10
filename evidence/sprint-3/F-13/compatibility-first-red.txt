@@ -1,0 +1,23 @@
+F-13 / F-07 compatibility baseline — TEST-150/151
+
+Exact CI run: https://github.com/Punge089/classpulse/actions/runs/48064535214
+Tested head: 5e3b4e9043e180c67782e8092dc526defbcc94a6
+Base: b108a2b570e0ff901e11c4faaf7c9f66ec7cf101
+Command: `npm run test:e2e -- --reporter=line`
+
+Server: 29 test files, 338 passed, 0 failed, 0 skipped.
+Client: 7 test files, 36 passed, 0 failed, 0 skipped.
+Chromium: 16 passed, 1 failed, 0 skipped. The Docker build step was skipped after the browser failure.
+
+Failure output from the exact run:
+
+```text
+1) extended-question-types.spec.ts:7:5 › TEST-150/151 creates, edits, answers and summarizes TEXT and MULTI_CHOICE
+Error: Timed out 5000ms waiting for expect(locator).toHaveCount(expected)
+Locator: getByText('Worked examples made the topic clear.', { exact: true })
+Expected: 0
+Received: 1
+at e2e/extended-question-types.spec.ts:52:61
+```
+
+The browser test expected the persisted TEXT answer to be absent everywhere on the owner summary page. F-13 AC-262 allows its identified-only Text answers region to display that answer. A's C3 on Issue #124 (comment 7518270911) approves keeping the existing summary API privacy boundary and moving the privacy assertion to the legacy `/api/owner/surveys/:id/summary` response, while asserting visibility in the identified-only Text answers region. This is the retained pre-change failure; no test or product change is present in this evidence file.

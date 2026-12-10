@@ -1,0 +1,13 @@
+F-14 TEST-284 benchmark launcher RED
+Test-only commit: 469a69ba96a87fe503260b41b94b7249a74e2035
+Exact tested head: 2e61d9781ea8a4501f1fe0f4753e4e4604f5ca31
+Base: sprint-2-staging 67c07168925bffdda371e0371f78f2d90211349e
+CI run: 48221388364, job 148022192827
+Command: npm test (server job; invokes vitest run)
+Result: 29 test files passed, 1 failed (30); 356 tests passed, 1 failed (357). No tests were skipped.
+Expected failure:
+FAIL tests/tools/summaryBenchmark.test.ts > TEST-284 disposable benchmark launcher targets the committed runner and access probes
+AssertionError: expected the wrapper to contain "evidence/sprint-3/F-14/benchmark-disposable-run.mjs"
+The wrapper still invoked the nonexistent autopilot/benchmark-disposable-run.mjs path; later assertions for authorization-probe wiring were not reached.
+The server test step failed. CI skipped client tests, both builds, Chromium install, browser tests, and Docker after the server failure.
+This is the intentional test-only RED. It is not benchmark measurement evidence.
