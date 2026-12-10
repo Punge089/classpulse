@@ -152,9 +152,10 @@ Clarification of BR-07: a question marked `required: false` may be left unanswer
 | 1.0 | 6 Nov 2026 | Initial SRS. |
 | 1.1 | 6 Nov 2026 | After the review of PR #12 by book6349: D-04 no longer attributes both BR-06 and BR-09 to one database constraint (BR-06 is the unique constraint, BR-09 is the API exposing no write route); NFR-01's verification now includes TEST-57, which checks that no plaintext password or session token reaches the server's logs. |
 | 1.2 | 25 Nov 2026 | Issue #87, A: revise BR-03/D-08 and add FR-19/BR-15 before tests/code for controlled reopening. Proposed on this date. B C3 was later recorded on #87 and the change released through #143. The old terminal behavior is retained in tag/history. Detailed AC-100..111/TEST-100..114 in [Lab 7 contract](labs/lab-07/maintenance-contract.md). |
+| 1.4 | 10 Dec 2026 | Issue #159, A: record released Sprint 3 behavior and remaining final acceptance checks in §13. Requirements and approved changes retain their IDs. |
 | 1.3 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: record the current product at the D2 candidate. FR-19/BR-15/BR-03/D-08 are accepted and released. BR-11 now states the F-08 v1.2 reopen and post-lock time rules. D-09 records the identified-only F-12 slice. Q-01 is resolved for identified export. §12 adds current delivery status. No ID is renumbered and no requirement is removed. |
 
-## 12. Current delivery status (D2 candidate `567b4fc`, 29 November 2026)
+## 12. Historical delivery status (D2 candidate `567b4fc`, 29 November 2026)
 
 | Requirements | Feature | Status |
 |---|---|---|
@@ -171,3 +172,13 @@ Clarification of BR-07: a question marked `required: false` may be left unanswer
 | NFR-06, NFR-07, NFR-10 | F-14 | Contract proposed (#99). Sprint 1 NFR-07 checks pass. One 500-response baseline measured, the rest not run |
 
 Per-AC and per-test results are in [traceability.md](traceability.md).
+
+## 13. Final Delivery status, 10 December 2026
+
+The deployed [main release](https://github.com/Punge089/classpulse/actions/runs/48389569765) at 92ca03adc87b439ad61c27e42fdd7b5628751124 delivers FR-16 through FR-18. The Sprint 1–2 requirements and the Lab 7 reopening extension remain in scope.
+
+- FR-16, BR-13, BR-14 and NFR-08. Identified mode is the default. Anonymous mode records participation separately from answers, keeps only the permitted participation view in respondent history, and releases whole-survey aggregates when five eligible respondents have submitted.
+- FR-17 and D-09. The identified-only slice was the initial delivery. The final F-12 release supports rating, single-choice, multiple-choice and text in owned identified CSV exports. Anonymous exports include whole-survey aggregates after the same submission threshold.
+- FR-18. Owners can filter identified aggregates by recorded section at submission and page through text answers for the selected population. Historical responses with no section are visible under All and Unassigned. The analysis route is limited to identified surveys.
+- NFR-06, NFR-07 and NFR-10. F-14 adds the measured performance check, applicable screen states and responsive regression checks. [Traceability](traceability.md#final-delivery-verification) records the measured scope.
+- NFR-05. Final same-record persistence readback remains pending on [Issue #159](https://github.com/Punge089/classpulse/issues/159).

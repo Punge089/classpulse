@@ -170,3 +170,58 @@ Results come from the D2 candidate `567b4fc`. Its release CI [46153110914](https
 |---|---|---|
 | 1.6 proposed | 25 Nov 2026 | Lab 7 mappings before implementation (record above). |
 | 1.7 | 29 Nov 2026 | Issue #153, A with Claude Opus 5.5: add the complete current matrix for every FR/BR/NFR at the D2 candidate, current coverage gaps and approved changes. Mark the Sprint 1 table and gaps as historical and the v1.6 proposal as accepted. No row or ID removed. |
+
+## Final Delivery verification
+
+Assessed commit: 92ca03adc87b439ad61c27e42fdd7b5628751124. [Required deployment workflow](https://github.com/Punge089/classpulse/actions/runs/48389569765) passed 366 server tests, 36 client tests and 55 Chromium cases, with zero failures and zero skips in those suites. Server and client builds, Docker build, migration and live smoke completed. The commands were npm test in server and client, then npm run test:e2e -- --reporter=line from the root. The verdicts below describe the evidence at this commit. Live UAT is tracked in [Issue #159](https://github.com/Punge089/classpulse/issues/159).
+
+| Requirement | Feature / sprint | AC or target | Planned verification | Test or evidence location | Result at release |
+| --- | --- | --- | --- | --- | --- |
+| FR-01 | F-01 / 1 | AC-01..04, 08, 09 | TEST-01..05, 08, 09, 55, 56 | auth.test.ts; auth.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-02 | F-03 / 1 | AC-10, 11 | TEST-10..12 | ownerSurveys.test.ts; surveyValidation.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-03 | F-03 / 1 | AC-10, 11 | TEST-10..12 | ownerSurveys.test.ts; surveyValidation.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-04 | F-03 / 1 | AC-13 | TEST-14 | ownerSurveys.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-05 | F-03 / 1 | AC-15 | TEST-17 | ownerSurveys.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-06 | F-04 / 1 | AC-20, 29 | TEST-22, 39 | responses.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-07 | F-04 / 1 | AC-21, 28 | TEST-23, 32, 40 | responses.test.ts; respond.spec.ts; journey.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-08 | F-05 / 1 | AC-30, 31, 33, 34 | TEST-33..35, 37, 38, 40 | summary.test.ts; journey.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-09 | F-03 / 1 | AC-18 | TEST-20 | ownerSurveys.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-10 | F-06 / 2 | AC-120..128 | TEST-120..131 | draftEditing.test.ts; draftEditing.test.tsx; draft-editing.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-11 | F-07 / 2 | AC-140..151 | TEST-140..151 | extendedQuestionTypes.test.ts/.tsx; responseValidation.test.ts; summary.test.ts; constraints.test.ts; responseHistory.test.ts; extended-question-types.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-12 | F-08 / 2 | AC-180..189 | TEST-180..198 | scheduledClosing.test.ts; unit/surveySchedule.test.ts; client scheduledClosing.test.tsx; scheduled-closing.spec.ts; TEST-191 evidence | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-13 | F-09 / 2 | AC-160..179 | TEST-160..179 | responseHistory.test.ts/.tsx; response-history.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-14 | F-10 / 2 | AC-200..204, 206, 207 | TEST-200..207, 210..212 | sectionEligibility.test.ts/.tsx; sectionEligibilityMigration.test.ts; section-eligibility.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-15 | F-10 / 2 | AC-205, 207, 208 | TEST-208, 209, 211..213 | sectionEligibility.test.ts/.tsx; section-eligibility.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-16 | F-11 / 3 | AC-220..228 | TEST-220..228 | anonymousMode.test.ts; anonymous-mode.spec.ts; migration-preservation.json | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-17 | F-12 / 3 | AC-240..248 | TEST-240..248 | ownerExport.test.ts; surveyCsv.test.ts; owner-export.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-18 | F-13 / 3 | AC-260..267 | TEST-260..267 | surveyAnalysis.test.ts; survey-analysis.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| FR-19 | F-03 Lab 7 | AC-100..111 | TEST-100..114 | surveyReopen.test.ts; unit/surveyLifecycle.test.ts; unit/surveyReopenValidation.test.ts; surveyReopen.test.tsx; survey-reopen.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-01 | F-06 / 2 | AC-120, 122..126 | TEST-120..126 | draftEditing.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-02 | F-03 / 1, F-06 / 2 | AC-11; AC-121 | TEST-11, 12; TEST-121, 122 | surveyValidation.test.ts; draftEditing.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-03 | F-03 / 1 + Lab 7 | AC-14; AC-100, 101, 103, 104 | TEST-15, 16; TEST-100, 103..106, 114 | ownerSurveys.test.ts; surveyReopen.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-04 | F-04 / 1; F-08 / 2; F-11 / 3 | AC-23, 184..187, 224 | TEST-26; TEST-184..190; TEST-224 | responses.test.ts; scheduledClosing.test.ts; anonymousMode.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-05 | F-04 / 1; F-10 / 2; F-11 / 3 | AC-24, 200..204, 224 | TEST-27; TEST-200..207; TEST-224 | responses.test.ts; sectionEligibility.test.ts; anonymousMode.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-06 | F-04 / 1, SR-01 / 1; F-11 / 3 | AC-22, 50, 223 | TEST-24, 25, 50; TEST-223 | responses.test.ts; constraints.test.ts; anonymousMode.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-07 | F-04 / 1; F-07 / 2; F-11 / 3 | AC-25, 142..145, 224 | TEST-28, 29; TEST-142..145; TEST-224 | responseValidation.test.ts; responses.test.ts; extendedQuestionTypes.test.ts; anonymousMode.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-08 | F-03 / 1; F-11..13 / 3 | AC-12, 225, 241, 264 | TEST-13, 225, 241, 264 | ownerSurveys.test.ts; anonymousMode.test.ts; ownerExport.test.ts; surveyAnalysis.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-09 | F-04 / 1; F-09 / 2; F-11 / 3 | AC-26, 160..179, 226 | TEST-30; TEST-160..179; TEST-226 | responses.test.ts; responseHistory.test.ts; anonymousMode.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-10 | F-04 / 1; F-11 / 3 | AC-28, 221 | TEST-32, 221 | respond.spec.ts; anonymous-mode.spec.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-11 | F-08 / 2 | AC-183..187 | TEST-184..190, 195..198 | scheduledClosing.test.ts; unit/surveySchedule.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-12 | F-07 / 2 | AC-142..145, 147 | TEST-141..145, 147 | responseValidation.test.ts; extendedQuestionTypes.test.ts; summary.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-13 | F-11 / 3 | AC-220, 222..224, 226..228 | TEST-220, 222..224, 226..228 | anonymousMode.test.ts; migration-preservation.json | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-14 | F-11..13 / 3 | AC-225, 227, 243, 265 | TEST-225, 227, 243, 265 | anonymousMode.test.ts; ownerExport.test.ts; surveyAnalysis.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| BR-15 | F-03 Lab 7 | AC-102..104, 106, 107, 109 | TEST-101, 102, 105, 106, 108, 109, 111 | surveyReopen.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-01 | F-01 / 1 | AC-06 | TEST-06, 57 | password.test.ts; auth.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-02 | F-01 / 1 | AC-07 | TEST-07 | unauthenticated.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-03 | F-01 / 1 and protected routes / 1..3 | Role and ownership denials, including AC-224..227, 241, 264 | Earlier access cases plus TEST-224..227, 241, 264 | Existing access suites; anonymousMode.test.ts; ownerExport.test.ts; surveyAnalysis.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-04 | F-01 / 1 | AC-04, 05 | TEST-04, 05 | auth.test.ts | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-05 | SR-01 / 1 and delivery pipeline | Saved data persists after restart and redeploy | DEMO-1; Lab 5 C-05; G3 matched pre/post readback | C-05 evidence; final run, revision and synthetic readback | INCOMPLETE on final release. Lab 5 C-05 passed on its earlier release. Final revision and smoke are verified; matched authenticated replay is pending. |
+| NFR-06 | F-14 / 3 | Summary p95 ≤ 500 ms for 500 responses | F-14 STS; T23 final run | Summary benchmark tool and actual sample/output record | PASS locally at the release commit. 74.5256 ms p95; see the benchmark artifact below. |
+| NFR-07 | F-14 / 1, 3 | Applicable loading, empty, error and validation states | Earlier browser/client suites and F-14 final state inventory | Client state suites; hardening.spec.ts; screen inventory | PASS for automated state coverage on the release. Independent live screen checks pending. |
+| NFR-08 | F-11..13 / 3 | Separate stores and safe summary, history, export and analysis | TEST-222, 223, 225..228, 243, 265 | anonymousMode.test.ts; ownerExport.test.ts; surveyAnalysis.test.ts; migration-preservation.json | PASS in release automated suite; independent live UAT pending where applicable. |
+| NFR-09 | SR-01 / 1 and final delivery | No secrets in repo, evidence or supplied bundle | PR checklist and final credential scan | Release PRs; redaction #151/#152; final review evidence | INCOMPLETE pending final artifact scan. Prior PRs #151 and #152 record release redaction work. |
+| NFR-10 | F-14 / 3 | Every assessed screen at 375 px without page-wide horizontal scroll | F-14 responsive STS and final screen inventory | hardening.spec.ts; viewport observations | PASS for automated 375 px cases on the release. Independent live checks pending. |
+
+[NFR-06 benchmark and samples](../evidence/sprint-3/F-14/final-release-benchmark.md) record 500 responses, 20 questions, five warmups and 20 authenticated HTTP measurements on disposable local PostgreSQL. The target is 500 ms p95.
+
+See the [Definition of Done and defect register](final-delivery-review.md) for live blockers and retest scope.
