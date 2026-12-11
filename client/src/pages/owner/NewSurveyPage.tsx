@@ -39,6 +39,7 @@ export function NewSurveyPage() {
     return () => { cancelled = true; };
   }, []);
 
+  const hasNoCourses = courses?.length === 0;
   const details: FieldError[] = error?.details ?? [];
   const messageFor = (field: string) => details.find(d => d.field === field)?.message;
   const invalid = (field: string) => (messageFor(field) ? " is-invalid" : "");
@@ -55,6 +56,7 @@ export function NewSurveyPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (hasNoCourses || sending) return;
     setSending(true);
     setError(null);
     try {
@@ -104,7 +106,8 @@ export function NewSurveyPage() {
           <label htmlFor="survey-course" className="form-label">Course</label>
           <select
             id="survey-course" className={"form-select" + invalid("courseId")} value={courseId}
-            aria-describedby={messageFor("courseId") ? "survey-course-error" : undefined}
+            disabled={hasNoCourses}
+            aria-describedby={hasNoCourses ? "survey-course-empty" : messageFor("courseId") ? "survey-course-error" : undefined}
             onChange={event => setCourseId(event.target.value)}
           >
             <option value="">Choose a course</option>
@@ -112,6 +115,11 @@ export function NewSurveyPage() {
               <option key={course.id} value={course.id}>{course.code} — {course.title}</option>
             ))}
           </select>
+          {hasNoCourses && (
+            <p id="survey-course-empty" role="status" className="form-text">
+              No courses are assigned to your account. Contact your administrator to get a course assigned.
+            </p>
+          )}
           {feedback("courseId", "survey-course-error")}
         </div>
 
@@ -233,7 +241,7 @@ export function NewSurveyPage() {
           <button type="button" className="btn btn-outline-secondary" onClick={() => setQuestions(c => [...c, newQuestion()])}>
             Add question
           </button>
-          <button type="submit" className="btn btn-primary" disabled={sending}>
+          <button type="submit" className="btn btn-primary" disabled={sending || hasNoCourses}>
             {sending ? "Creating…" : "Create survey"}
           </button>
           <Link to="/owner" className="btn btn-link">Cancel</Link>
