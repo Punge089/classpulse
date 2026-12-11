@@ -138,13 +138,13 @@ export function MyResponsesPage() {
             <p>Identified survey — your name is stored with your answers</p>
             <p>Submitted on <time dateTime={detail.submittedAt}>{new Date(detail.submittedAt).toLocaleString()}</time></p>
             <h2 className="h5">Your answers</h2>
-            <ol className="list-unstyled d-grid gap-3 mb-0">
+            <ol className="list-unstyled d-grid gap-3 mb-0 saved-response-content">
               {detail.answers.map(answer => (
                 <li key={answer.questionId}>
-                  <div className="fw-semibold">{answer.prompt}</div>
+                  <div className="fw-semibold saved-response-prompt">{answer.prompt}</div>
                   {answer.type === "RATING" ? (
                     <RatingDots name={`saved-response-${detail.id}-question-${answer.questionId}`} value={answer.ratingValue ?? null} readOnly />
-                  ) : answer.type === "TEXT" ? <div>{answer.textValue}</div>
+                  ) : answer.type === "TEXT" ? <div className="saved-response-value">{answer.textValue}</div>
                     : answer.type === "MULTI_CHOICE" ? <ul>{(answer.selectedOptions ?? []).map(option => <li key={option.optionId}>{option.label}</li>)}</ul>
                       : <div>{answer.optionLabel}</div>}
                 </li>
@@ -175,8 +175,8 @@ export function MyResponsesPage() {
         <ul className="list-unstyled mt-3 mb-0 d-grid gap-2">
           {history.responses.map(response => (
             <li key={historyKey(response)} className="cp-card p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-              <div>
-                {"id" in response ? <Link to={`/my-responses/${response.id}`} className="fw-semibold">{response.surveyTitle}</Link>
+              <div className="response-history-content">
+                {"id" in response ? <Link to={`/my-responses/${response.id}`} className="fw-semibold response-history-title">{response.surveyTitle}</Link>
                   : <span className="fw-semibold">{response.surveyTitle}</span>}
                 <div className="cp-muted small">
                   {response.courseCode} · {response.courseTitle} · {response.surveyStatus} · {"id" in response ? "Identified survey" : "Anonymous survey"}

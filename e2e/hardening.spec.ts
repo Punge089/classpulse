@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { seedPassword, signIn } from "./helpers";
 
 async function expectWithinViewport(page: Page, controls: Locator[]): Promise<void> {
@@ -1058,6 +1060,58 @@ test("TEST-285/286/287 respondent history preserves rows through keyboard pagina
   await expect(page.getByRole("button", { name: "Load more", exact: true })).toHaveCount(0);
   await expect(alert).toHaveCount(0);
   await expectWithinViewport(page, [heading, first, second]);
+});
+
+test("FINAL-14A respondent history and saved answer wrap long unbroken content at 375px", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const measurements: Array<{ route: string; clientWidth: number; scrollWidth: number }> = [];
+  const recordWidth = async (route: string) => {
+    const widths = await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
+    measurements.push({ route, ...widths });
+    expect(widths.scrollWidth - widths.clientWidth, `${route} widths: ${JSON.stringify(widths)}`).toBeLessThanOrEqual(1);
+  };
+  const title = "T".repeat(120);
+  const answerText = "A".repeat(500);
+  await page.route("**/api/auth/me", route => route.fulfill({ json: { user: {
+    id: 880201, email: "student1@classpulse.test", fullName: "Student One", role: "RESPONDENT"
+  } } }));
+  await page.route("**/api/responses/mine", route => route.fulfill({ json: { responses: [{
+    id: 880202, surveyId: 880203, surveyTitle: title, surveyStatus: "CLOSED",
+    courseCode: "CPE334", courseTitle: "Software Engineering", submittedAt: "2026-12-11T00:00:00.000Z"
+  }], nextCursor: null } }));
+  await page.route("**/api/responses/880202", route => route.fulfill({ json: { response: {
+    id: 880202, surveyId: 880203, submittedAt: "2026-12-11T00:00:00.000Z", answers: [{
+      questionId: 880204, prompt: "Long text answer", type: "TEXT", textValue: answerText
+    }]
+  } } }));
+
+  await page.goto("/my-responses");
+  const titleLink = page.getByRole("link", { name: title, exact: true });
+  await expect(titleLink).toBeVisible();
+  await expect(page.getByText("CPE334 · Software Engineering · CLOSED · Identified survey", { exact: true })).toBeVisible();
+  await expect(page.getByText(/2026/)).toBeVisible();
+  await recordWidth("/my-responses");
+  await expectWithinViewport(page, [page.getByRole("heading", { name: "My responses" }), titleLink]);
+  await titleLink.focus();
+  await expect(titleLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/my-responses\/880202$/);
+  const answer = page.getByText(answerText, { exact: true });
+  await expect(answer).toBeVisible();
+  await recordWidth("/my-responses/880202");
+  await expectWithinViewport(page, [page.getByRole("heading", { name: "Saved response" }), answer]);
+  await page.reload();
+  await expect(page.getByText(answerText, { exact: true })).toBeVisible();
+  await recordWidth("/my-responses/880202 after reload");
+  const back = page.getByRole("link", { name: "Back to my responses", exact: true });
+  await expectWithinViewport(page, [back]);
+  await back.focus();
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/my-responses$/);
+  await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
+  await writeFile(resolve(process.cwd(), "evidence/sprint-3/FINAL-14A-respondent-history/green-widths.json"), JSON.stringify(measurements, null, 2) + "\n");
+  await testInfo.attach("FINAL-14A-widths.json", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });
 });
 
 test("TEST-285/286 owner survey detail handles loading, service error and keyboard recovery at 375px", async ({ page }) => {

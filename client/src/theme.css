@@ -103,6 +103,17 @@ h1, h2, h3, .cp-brand {
   justify-self: end;
 }
 
+.response-history-content,
+.saved-response-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved-response-prompt,
+.saved-response-value {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 575.98px) {
   .owner-survey-row {
     grid-template-columns: minmax(0, 1fr);

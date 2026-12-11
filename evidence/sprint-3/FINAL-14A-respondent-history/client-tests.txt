@@ -1,0 +1,61 @@
+
+> classpulse-client@0.1.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Users/Jitvoottikrai/.codex/worktrees/f14a-183/classpulse-git/client
+
+stderr | tests/scheduledClosing.test.tsx > TEST-192 Bangkok local input round-trips across the UTC day boundary and persists after reload
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/extendedQuestionTypes.test.tsx > TEST-149 owner editor round-trips TEXT and ordered MULTI_CHOICE options
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/responseHistory.test.tsx > TEST-179 loading is announced before data and an empty history stays empty
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/surveyReopen.test.tsx > TEST-112 server validation keeps reason and shows its field error without retrying
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/sectionEligibility.test.tsx > TEST-211 announces loading, retries the course read and disables selected mode for a course without sections
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | tests/draftEditing.test.tsx > TEST-127 draft detail exposes a link to edit its questions
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/RatingDots.test.tsx (1 test) 494ms
+   ✓ TEST-54 rating exposes five radios, supports arrows and ignores read-only input 491ms
+ ✓ tests/extendedQuestionTypes.test.tsx (4 tests) 1253ms
+   ✓ TEST-149 owner editor round-trips TEXT and ordered MULTI_CHOICE options 342ms
+   ✓ TEST-149 respondent submits text and a multi-choice selection without losing the controls 829ms
+ ✓ tests/responseHistory.test.tsx (6 tests) 1306ms
+   ✓ TEST-178 respondent can keyboard-navigate My responses and return from saved detail 602ms
+ ✓ tests/sectionEligibility.test.tsx (5 tests) 1475ms
+   ✓ TEST-211 announces loading, retries the course read and disables selected mode for a course without sections 357ms
+   ✓ TEST-211 preserves selections during validation, pending requests and retry, and restores stored state on cancel 767ms
+ ✓ tests/scheduledClosing.test.tsx (4 tests) 2124ms
+   ✓ TEST-192 Bangkok local input round-trips across the UTC day boundary and persists after reload 737ms
+   ✓ TEST-192 clear sends null, while cancel restores the saved value without a request 613ms
+   ✓ TEST-192 400, 409 stale, network and pending states keep the input and never resubmit automatically 616ms
+ ✓ tests/draftEditing.test.tsx (7 tests) 2020ms
+   ✓ TEST-129 editing and saving sends the original token and replacement questions 588ms
+   ✓ TEST-129 validation and stale conflict preserve unsaved edits 444ms
+   ✓ TEST-129 network failure preserves edits and permits an explicit retry 440ms
+ ✓ tests/surveyReopen.test.tsx (9 tests) 3058ms
+   ✓ TEST-112 server validation keeps reason and shows its field error without retrying 858ms
+   ✓ TEST-112 confirms reopen with reason/current version then refreshes durable history 525ms
+   ✓ TEST-112 invalid reason and cancel never submit a mutation 434ms
+   ✓ TEST-112 stale version preserves reason and requires explicit reload without auto retry 526ms
+   ✓ TEST-112 network error preserves reason for an explicit retry 540ms
+
+ Test Files  7 passed (7)
+      Tests  36 passed (36)
+   Start at  14:03:52
+   Duration  7.53s (transform 822ms, setup 310ms, collect 10.39s, tests 11.73s, environment 15.94s, prepare 1.68s)
+
