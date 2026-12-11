@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -58,6 +58,7 @@ test("TEST-211 announces loading, retries the course read and disables selected 
   const audience = await screen.findByRole("region", { name: "Survey audience" });
   expect(within(audience).getByRole("status").textContent).toContain("Loading course sections");
   expect(within(audience).queryByRole("button", { name: "Save audience" })).toBeNull();
+  await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
   rejectLoad(new Error("offline"));
   expect((await within(audience).findByRole("alert")).textContent).toContain("Could not load course sections");
   await user.click(within(audience).getByRole("button", { name: "Retry sections" }));
