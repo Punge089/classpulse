@@ -54,3 +54,35 @@ test("TEST-21b an empty title shows a message under the title field and creates 
   await expect(page.locator("#survey-title-error")).toContainText(/title/i, { timeout: 5_000 });
   await expect(page).toHaveURL(/\/owner\/surveys\/new$/);
 });
+
+test("NFR-07 explains an empty course list and prevents survey creation at 375 px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/api/owner/courses", route => route.fulfill({ json: { courses: [] } }));
+  const createRequests: string[] = [];
+  await page.route("**/api/owner/surveys", async route => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    createRequests.push(route.request().method());
+    await route.fulfill({ status: 400, json: { error: { message: "Unexpected create request" } } });
+  });
+
+  await signIn(page, "ann.lee@classpulse.test", seedPassword());
+  await expect(page).toHaveURL(/\/owner$/);
+  await page.getByRole("link", { name: "New survey" }).click();
+
+  const course = page.getByLabel("Course", { exact: true });
+  const notice = page.getByRole("status").filter({ hasText: "No courses are assigned to your account." });
+  await expect(notice).toBeVisible();
+  await expect(course).toBeDisabled();
+  await expect(course).toHaveAccessibleDescription(/contact your administrator/i);
+  await expect(page.getByRole("button", { name: "Create survey" })).toBeDisabled();
+
+  await page.getByLabel("Title", { exact: true }).press("Enter");
+  await page.locator("form").evaluate(form => (form as HTMLFormElement).requestSubmit());
+  await expect(page).toHaveURL(/\/owner\/surveys\/new$/);
+  expect(createRequests).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+    .toBeLessThanOrEqual(1);
+});
