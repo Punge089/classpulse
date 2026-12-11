@@ -1,0 +1,51 @@
+
+> classpulse@0.1.0 test:e2e
+> playwright test --grep FINAL-14A respondent history
+
+[WebServer] (node:14776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:7500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 hardening.spec.ts:1064:5 › FINAL-14A respondent history and saved answer wrap long unbroken content at 375px (6.0s)
+
+
+  1) hardening.spec.ts:1064:5 › FINAL-14A respondent history and saved answer wrap long unbroken content at 375px 
+
+    Error: document horizontal overflow in CSS pixels
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m1[39m
+    Received:    [31m924[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      4 | async function expectWithinViewport(page: Page, controls: Locator[]): Promise<void> {
+      5 |   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    > 6 |   await expect.poll(() => page.evaluate(() => {
+        |   ^
+      7 |     const root = document.documentElement;
+      8 |     return root.scrollWidth - root.clientWidth;
+      9 |   }), { message: "document horizontal overflow in CSS pixels" }).toBeLessThanOrEqual(1);
+
+        at expectWithinViewport (C:\Users\Jitvoottikrai\.codex\worktrees\f14a-183\classpulse-git\e2e\hardening.spec.ts:6:3)
+        at C:\Users\Jitvoottikrai\.codex\worktrees\f14a-183\classpulse-git\e2e\hardening.spec.ts:1086:3
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\hardening-FINAL-14A-respon-13963-g-unbroken-content-at-375px\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\hardening-FINAL-14A-respon-13963-g-unbroken-content-at-375px\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    hardening.spec.ts:1064:5 › FINAL-14A respondent history and saved answer wrap long unbroken content at 375px 

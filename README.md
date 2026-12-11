@@ -1,13 +1,19 @@
 # ClassPulse
 
-Course feedback surveys: lecturers (Survey Owners) publish identified surveys for their courses,
-enrolled students (Respondents) answer once, and owners see aggregate results.
+Course feedback surveys: lecturers (Survey Owners) publish identified or anonymous surveys for their courses. Eligible students answer once. Owners can view results and export CSV within the survey mode's access rules.
 
 CPE 334 group project, theme #10 (Review, Feedback, and Survey System). Team: `Punge089`, `book6349`.
 
 - Plan and Issues: [`docs/plan.md`](docs/plan.md) · board: https://github.com/users/Punge089/projects/5
 - Design: [`docs/design.md`](docs/design.md)
 - Partner guide (Thai): [`docs/partner-guide.md`](docs/partner-guide.md)
+
+## Final Delivery app
+
+Open the [deployed ClassPulse app](https://classpulse-zdwglar6eq-as.a.run.app/). The [release workflow](https://github.com/Punge089/classpulse/actions/runs/48389569765) deployed main commit 92ca03adc87b439ad61c27e42fdd7b5628751124. [Issue #159](https://github.com/Punge089/classpulse/issues/159) records live validation and independent UAT.
+
+- [Requirements](docs/srs.md), [feature status](docs/features.md), [system design](docs/system-sds.md) and [verification](docs/traceability.md).
+- For local development, use the example environment files, migrations, synthetic seed and test commands below. Production deploys come from reviewed main releases.
 
 ## Local setup
 

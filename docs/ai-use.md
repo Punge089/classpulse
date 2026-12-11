@@ -423,3 +423,9 @@ A/Punge089 used Codex GPT-6.2 Sol to revise TEST-209 after B/book6349 requested 
 ## TEST-32 logout synchronization follow-up (Issue #126, PR #129)
 
 A used Codex GPT-6 to inspect the private CI trace and propose the TEST-32 logout synchronization fix. The trace is consistent with an early second login, and the root cause remains unconfirmed. B reviewed the wait for the actual logout response and login URL and requested an up-to-date merge candidate. A used Codex GPT-6.2 Sol to sync the branch to current staging and rerun verification. B retains review and merge responsibility.
+
+## Final Delivery consolidation, Student A, 10 December 2026
+
+A used OpenAI Codex GPT-6 to consolidate release, test, and benchmark evidence and prepare the T32 documentation for B's review. The assistant prepared the UAT case pack and sent its link in the existing team Discord channel at A's direction. A signed in privately and dispatched the same-release deploy workflow. Codex read the same synthetic survey before and after it, checked the Cloud Run revision and migration status, and recorded the G3 match. Independent human acceptance remains pending. A's assistant did not approve or merge the T32 change.
+
+Sprint 3 disclosures by feature: [F-11](../evidence/sprint-3/F-11/ai-use.md), [F-12](../evidence/sprint-3/F-12/ai-use.md), [F-13](../evidence/sprint-3/F-13/ai-use.md), and [F-14](../evidence/sprint-3/F-14/ai-use.md). These records preserve the author, review and merge evidence for the corresponding work.

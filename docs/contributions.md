@@ -34,3 +34,12 @@ Student A (`Punge089`) owns I-02, I-04, I-07 and I-10; Student B (`book6349`) ow
 - I wrote the I-03 System SDS and diagrams, then revised them after review.
 - I implemented the I-08 respondent flow and I-09 aggregate summary, including the API, UI, and tests.
 - I reviewed the SRS, traceability, PDF, authentication, survey-authoring, log-check, results-tooling, and journey PRs, running the checks reported in my reviews.
+
+## Final Delivery, Sprint 3
+
+| Member | Implementation and evidence | Peer review |
+| --- | --- | --- |
+| A (Punge089) | F-11 anonymous mode (#141), F-12 full CSV export (#165), release handoff (#179), UAT case pack and final documentation draft (#159) | Reviewed B's F-13/F-14 integration and verified the exact-release benchmark (#180) |
+| B (book6349) | F-13 identified analysis (#162), integrated F-14 hardening (#178), exact-release benchmark measurement (#180) | Reviewed A's F-11/F-12 integration and approved and merged release PR #179 |
+
+Independent tester acceptance and B's review of the final documents are tracked on [Issue #159](https://github.com/Punge089/classpulse/issues/159).

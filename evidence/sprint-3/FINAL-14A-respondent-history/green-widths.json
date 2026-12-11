@@ -1,0 +1,17 @@
+[
+  {
+    "route": "/my-responses",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "route": "/my-responses/880202",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  },
+  {
+    "route": "/my-responses/880202 after reload",
+    "clientWidth": 375,
+    "scrollWidth": 375
+  }
+]

@@ -159,7 +159,7 @@ Cloud deployment is planned for Lab 5, outside the Sprint 1 build: one Docker im
 
 ## 8. Lab 5 deployment architecture — as built and live
 
-**Status at v1.4 (29 Nov 2026):** this architecture is live. §§8.1–8.3 describe the deployed design. §8.4 keeps the v1.2 evidence status from 12 November as a historical record. The current deployment is in §8.5.
+**Status at v1.4 (29 Nov 2026):** this architecture is live. §§8.1–8.3 describe the deployed design. §8.4 keeps the v1.2 evidence status from 12 November as a historical record. The D2 deployment is in §8.5. Final Delivery is documented in §10.
 
 
 *Historical v1.2 context:* this addendum originally described the Lab 5 implementation integrated on `sprint-2-staging` at `9dae5997636687fa1ee0390bc66785a72262922f`. It does not change the Sprint 1 baseline or its fixed `v1.0.0-sprint1` tag. The release PR [#44](https://github.com/Punge089/classpulse/pull/44) is still a draft to `main`; no public service or live deployment result is claimed here.
@@ -192,7 +192,7 @@ The release workflow reads `GCP_PROJECT_ID`, `GCP_REGION`, `WIF_PROVIDER` and `W
 
 The approved `main` release, cloud resources and all live C-02/C-04/C-05/C-06 evidence remain pending. The course section is still unconfirmed (the user said likely 31); do not finalize the PDF filename until confirmed. The final report/PDF, both-student review and human LEB2 submission remain separate Issue #33 deliverables.
 
-### 8.5 Current deployment (v1.4)
+### 8.5 Historical D2 deployment (v1.4)
 
 - **Lab 5 acceptance:** C-05 persistence across restart, redeployment and compatible rollback/forward was verified after PRs #57/#63/#66. The approved main release was `1fe3e3b`, with revision `classpulse-00006-6w6` at 100% traffic.
 - **D2 candidate:** PR #150 merged `567b4fc`. The release PR CI (run 46153110914) and main-push Deploy (run 46155482624) each passed server 321, client 32 and Chromium 16, with 0 failed and 0 skipped.
@@ -239,6 +239,7 @@ F-06 uses `Survey.updatedAt` as the optimistic draft token and has no migration.
 
 | Version | Change | Reason |
 |---|---|---|
+| 1.5 | Record Final Delivery storage, access and deployment details in §10. | Issue #159 and the accepted Sprint 3 feature contracts. |
 | 1.4 | Mark Lab 5 deployment live (§8.5), keep v1.2 evidence as historical, add Sprint 2 / F-12 as-built data, API, UI and concurrency additions (§9), accept the Lab 7 v1.3 revision. | Issue #153 (A with Claude Opus 5.5; B reviews as document owner): bring the SDS in line with the D2 candidate `567b4fc`. |
 | 1.3 | Lab 7 controlled reopen and audit design (section below). | Issue #87. Proposed 25 Nov. B C3 recorded and released through #143. |
 | 1.2 | Added a Lab 5 as-built deployment architecture, CI/release flow, evidence status and human-gate boundaries while retaining the Sprint 1 baseline. | Issue #33; reflects merged staging head `9dae599`; no live deployment is claimed. |
@@ -260,3 +261,10 @@ Prepared by A within #87 Files; B remains system-document owner/reviewer. This s
 - Deployment (§7): additive reviewed migration, preserve historical data, no live seed/reset. Old-code rollback after new audit writes needs frozen lifecycle mutations and explicit review, because old code cannot maintain event completeness. Lab 6 active deployment remains coordinated separately.
 
 Version v1.3 proposed,25 Nov2026,A: introduce controlled reopen/audit impact before tests/code; B approval and actual implementation are pending.
+
+## 10. Final Delivery as built
+
+- **Storage.** Identified responses continue to use the Response and Answer tables. The anonymous path records eligibility and uniqueness with AnonymousParticipation and saves answer content in AnonymousAnswerBatch and its answer tables. No relation joins a participation row to an answer batch. The submission transaction commits both writes together. The aggregate and anonymous CSV use whole-survey results and a threshold of five.
+- **Reads.** Authenticated owners can read summaries and CSV for their own surveys. Identified exports include all four answer types. The identified analysis endpoint GET /api/owner/surveys/:id/analysis derives its aggregates and paginated text from one selected historical section population. The respondent can read their own identified response and permitted anonymous participation. The [Sprint 3 contracts](sprints/sprint-3/) specify the response fields and denial cases.
+- **Production.** Reviewed PR #179 deployed 92ca03adc87b439ad61c27e42fdd7b5628751124 to Cloud Run from main. [Workflow 48389569765](https://github.com/Punge089/classpulse/actions/runs/48389569765) passed migration, deployment and smoke checks. Console showed classpulse-00011-bhk serving 100% of traffic, with classpulse-migrate-xb4ns reporting one successful task. The AMD64 image digest is sha256:efabcb2a917da7f2c7a24f8a5019fa4af9abea45d4baafa2c6be2401e3b1066b.
+- **Durability.** Cloud SQL remains the durable database. The [human-initiated redeploy](https://github.com/Punge089/classpulse/actions/runs/48498267875) rebuilt the same source into classpulse-00012-wkr at 100% traffic. Its image digest is sha256:f9a928d0ebc80c7be39a0ffc72f2938ffdd1aab0df4edd2571e6f8802af9372d. Migration execution classpulse-migrate-4zt5v succeeded with one completed task. [G3 readback](https://github.com/Punge089/classpulse/issues/159#issuecomment-7579191306) passed on revision classpulse-00012-wkr. Synthetic survey #30 retained one response, a rating average of 4.00/5.00 and the same rating buckets and roster rate across the redeploy.
